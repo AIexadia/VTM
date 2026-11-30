@@ -615,3 +615,72 @@ V3.9.5
 -Skirmish Map Changes:
 -The map stays smooth with lots of shapes: the drawing is only redrawn when it changes (not every time a token moves), and walls are looked up by area instead of one by one, so line of sight, fog of war, sliding along walls and paths around them are much faster on big maps.
 -Circle and free-hand walls are cut into fewer straight pieces (still within a fraction of a pixel of what's drawn), which also speeds up everything that checks walls.
+
+V3.10
+-General:
+--Additions:
+---New setting under UI Options: Skirmish Shortcut (on by default). While you're in or hosting a room, a Skirmish Map button sits at the top of every view; it opens the room's map from anywhere.
+--Changes:
+---Notifications arrive within a second or so: friend requests and answers, room invitations (and rooms closing), sheets shared with you or changed, chronicle invitations, announcements, and being given access. The app keeps a live connection for them (the slower regular checks stay on in case it drops).
+---Joining a room clears its invitation notification, on every device you're signed in on.
+---The Action number on the roller goes back to 1 after every roll (from the roller, a sheet, or a quick roll).
+-Character Manager:
+--Fixes:
+---Fixed Story Progression jumping back to the first entry whenever the page redrew it (opening an entry to edit, leaving a field, or a sync), which could leave the entry you were writing out of view.
+--Additions:
+---Combination Disciplines (Lore of the Clans): they're listed under Disciplines on the Sheet tab. With Spend XP on, "Learn a combination" lists them all (your clan's first, searchable), with what each needs and its cost from the book, and buys one once your Disciplines are high enough. It goes in the XP log, and Undo refunds it. In Free-form edit, "Add combination" adds any of them, or a homebrew one by name, and × removes it.
+---Combinations can be planned too: with Planning on, "Plan a combination" puts one in the XP plan once your Disciplines, with what's planned for them, reach what it needs. In the plan it stays after the Discipline steps it needs, can't be confirmed before them, and goes when they're taken out of the plan.
+---The Disciplines tab shows each combination you know, with its text and system read from your own copy of Lore of the Clans (downloaded once, shared with the Rule Book), and a link to its page in the Rule Book.
+---Lore of the Clans and Rites of the Blood are used across the Character Manager too:
+----Merits and Flaws: the clan Merits and Flaws from Lore of the Clans (and Mark of Caine from Rites of the Blood) are in the suggestions, after the core book's, with their clan, cost and book; picking one fills in its cost.
+----Humanity or Path: the Paths of Enlightenment from Lore of the Clans (Entelechy, Ecstasy, the Warrior and the Paths of Paradox) are in the suggestions.
+----Thaumaturgy: the secondary paths from Rites of the Blood (Mastery of the Mortal Shell, the Focused Mind, the Levinbolt, Spirit Manipulation, and the Dur-An-Ki and Dark Thaumaturgy paths) are in the suggestions, and so are the new Thaumaturgy and Necromancy rituals from both books, with their level and book.
+----Disciplines tab: those paths show their powers up to your rating, and those rituals their text, read from your own copy of the book (downloaded once, shared with the Rule Book). It also shows the elder powers from Lore of the Clans for a Discipline once your rating reaches them (or with Show higher levels on), and Assamites see their caste's own Quietus powers.
+----Right-click look-ups also open the other books: a clan's chapter in Lore of the Clans, its Merits and Flaws, its elder powers, the new Paths and secondary paths, and Combination Disciplines.
+--Changes:
+---Story Progression entries are edited one at a time: press Edit on an entry (or double-click it) to open it, and Done to close it. Opening another closes the first. The entry being edited widens while it's open.
+---Story Progression can be ordered Oldest first or Newest first. The choice is kept for each character.
+---Close Combat Maneuvers have an Action field, like the main roller's: the Nth action divides each maneuver's pool by N. It goes back to 1 after the roll.
+---XP planning for Thaumaturgy (and other sorcery) secondary paths now counts the planned dots of the Discipline: a secondary path can be planned as high as the primary path will be. In the plan, each secondary path step stays after the Discipline step it needs (moving one moves the other along), it can't be confirmed before that step is, and taking a Discipline step out of the plan takes out the secondary path steps that needed it.
+-Dossier:
+--Additions:
+---Containers have an Auto-shrink switch in their right-click menu (on by default). Turned off, a container still grows to fit what's put in it, but never shrinks.
+-Initiative Tracker:
+--Fixes:
+---Fixed changing an initiative by hand (double-click) skipping the turns of everyone it moved past: the tracker now keeps track of who has acted this round, so actors who haven't gone yet still get their turn, wherever they end up in the order.
+---Fixed the joiners' tracker being laid out wrong (the rows squeezed to one side) when the NPCs section showed.
+--Additions:
+---Non-combatants: right-click an actor and choose Mark as Non-combatant (and Mark as Combatant to undo it). Non-combatants never roll initiative and have no turn, but stay on the Skirmish Map, where they move within their speed each round once the encounter has started. They're listed in their own NPCs section at the bottom of the tracker. Marking the actor whose turn it is passes the turn on; marking someone a Combatant again mid-encounter rolls their initiative straight away, and they act this round if their place hasn't come yet.
+---Joiners see Non-combatants as "NPC [n]" (and N1, N2... on the map). Before the encounter starts, everyone who isn't a player character shows that way too, in the NPCs section, so joiners can't tell who is going to fight. Once the encounter starts, the ones who fight become "Enemy [n]"; an NPC who joins the fight later gets the next Enemy number.
+--Changes:
+---Joiners don't see an enemy's Celerity until that enemy has used it in the encounter.
+-Rule Book:
+--Additions:
+---The Rule Book now has a tab for each book: Core Rulebook, Lore of the Clans and Rites of the Blood. Each has its own headings index (Lore of the Clans also lists what each combination needs and costs, so searching "Celerity 2" finds them), page numbers, full-text search and PDF, downloaded the first time its tab is opened and kept on the device. The last tab used and each book's page are remembered.
+-Skirmish Map:
+--Fixes:
+---Fixed a token pressed against a wall or door frame showing to players as if seen from another floor (with a gold outline) when only a sliver of it was in sight; it now shows as itself. Players and the host's Token view now always agree on whether a token is in sight.
+---Seeing tokens on another floor now matches the fog: a token shows only where the fog shows its floor, instead of its head sometimes being seen over the edge of a floor whose surface is still hidden.
+---Fixed the More menu in the drawing toolbar staying open over the Presets and Maps windows.
+--Additions:
+---Maps can have more than one floor. Each page looks at one floor at a time: switch with the floor buttons in the map's bottom-right corner, or Shift + mouse wheel (this only changes what you're looking at, never a token). A player's view starts on their token's floor.
+---New Ceiling tool: click inside an area closed in by walls or shapes (one shape, or several lines, squares and paths together) to put a ceiling over it; rectangles, circles and closed paths can also be switched to Ceiling in their right-click menu. There can only be one ceiling per room. The floor above exists only over ceilings, and while drawing it shows the floor below faintly to help line things up. While playing, an upper floor shows only its own edge, and past it, the floors below as they'd be seen from above.
+---New Stairs tool: drag from where the stairs start to where they arrive, and choose whether they go up or down. Taking them costs as much movement as their length, unless a set amount is chosen instead (in the toolbar, or later in their right-click menu). A token dropped on either end of the stairs goes to the other end; while it's held over one, it shows which floor it would go to and what the stairs cost. With Alt held, stairs snap to the nearest grid corner or middle of a square's side (shown while you point).
+---New Ladder tool: click where a ladder goes. It reaches the floor above, and can be extended a floor at a time from its right-click menu, where you can also pick the square next to it where it's stepped on and off on each floor (for climbing up the side of a building, say). A token dropped there gets a small menu to climb up or down a floor (or use its right-click menu); each floor climbed costs the same movement. A token that reaches a floor with no floor at that spot (the top of a ladder in mid-air) can't walk there: it can only climb on, or jump off.
+---The edge of an upper floor stops tokens (rooms with ceilings side by side make one floor: the walls between them below don't get in the way up there). Right-click just past the edge, close to a token, to drop it down to the floor below (not through a solid wall or a closed door).
+---The host can also move a token up or down a floor from its right-click menu.
+---Tokens can see between floors: from an upper floor out of a window (the closer to the edge, the more of the ground below shows; the floor itself hides what's under it), and from below up into a higher floor a little way past a window. The fog of war lifts on whatever a player's tokens can see of other floors, and it's remembered like the rest. Tokens seen on another floor also show on every other floor, marked with the floor they're on. The host's Token view follows the same rules.
+---Measuring works between floors: click a token, switch floors, then click a token or spot there. The distance counts the height between the floors, and it says whether there's a line of sight.
+---New Vehicles button (host): make vehicles with a name, size, Safe Speed and Max Speed (in km/h, or mph when the map is in feet), place them on the map, and keep them in your own vehicle list to place again in later scenes.
+---Drop a token on a vehicle to Get in or Hang on. Tokens inside are hidden from the map; tokens hanging on stay visible where they hold on. Moving the vehicle carries everyone with it without using up their own movement.
+---Click a vehicle for its menu: turn it 45°, edit, save it to your vehicle list, or delete it. Passengers… opens a small window listing everyone in or on it (who's driving, inside or hanging on), with what each of yours can do: drive, get out, climb in, let go, or let nobody drive.
+---During an encounter the driver moves it on their own turn (the host can always move it), up to its Max Speed per turn (3 seconds); while it's dragged, rings show the Safe and Max distances left (for players too) and going past Safe Speed is marked Over Safe Speed.
+---A vehicle's moves this round are drawn like a token's: hover one to see how far it went, click it to undo it (and the moves after it). The number of passengers on it always stays upright.
+---Getting out puts a ghost of the token on your cursor: click any square next to the vehicle to set it down there.
+--Changes:
+---Joiners only learn about an enemy (or anyone else who isn't a player character) once one of the players' tokens has had it in line of sight, whether or not the encounter has started. Until then it doesn't exist for them, on the map or in the Initiative tracker. After that it works as before (it shows while in sight, with its last known position when it isn't). Who has been seen carries from setting up the scene into the encounter, and is forgotten when the encounter ends. Hidden tokens work as before. With no player tokens on the map at all, enemies show once the encounter starts, as before.
+---The fog of war joiners have uncovered is kept for the scene instead of the room: closing the room and opening a new one keeps it, and so does the encounter starting. Ending the encounter starts the next scene with fresh fog (and the host's fog reset still clears it).
+---The fog of war is now drawn as one image, so it stays smooth however much of the map has been explored.
+---Only tokens on the same floor engage or get in the way of each other. Move lines, undo, measurements, pings, fog of war and last known positions are kept per floor.
+---Copies of the same character show their number on their token (E[1], E[2]) instead of a cut-off initial.
+---The browser's own right-click menu no longer opens on the Skirmish Map (text boxes on it keep theirs).
