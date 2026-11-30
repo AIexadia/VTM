@@ -2695,6 +2695,25 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
 .sm-nomap p { margin: 0; }
 
 .cqm-spec { margin: 10px 0 2px; }
+.power.hb .hb-tag { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); color: var(--accent); }
+/* V3.11: automatic successes beside Options, and a power's switch (homebrew Vigor, Resilience) above the roll */
+.auto-toggle { margin-left: auto; flex: none; }
+.act-box + .auto-toggle { margin-left: 2px; }
+.opts:has(.auto-box) { flex-wrap: wrap; align-items: center; }
+.mod.auto-box { margin-left: auto; }
+.switch.conv-sw small { display: none; }   /* details on hover */
+.switch.conv-sw { align-items: center; margin: 0 0 6px; padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--well); }
+/* V3.11: learned Discipline dots open that level on the Disciplines tab */
+.dot.disc-go { cursor: pointer; }
+.dot.disc-go:hover, .dot.disc-go:focus-visible { outline: 2px solid var(--focus, currentColor); outline-offset: 1px; }
+details.power.lv-flash > summary { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+/* V3.11: Dossier pins (strings can run through them) */
+.nb-bpin { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; z-index: 2000000001;
+  background: radial-gradient(circle at 35% 30%, #fff8 0 18%, transparent 22%), radial-gradient(circle at 50% 50%, #c9353a 0 60%, #7d1a1e 100%);
+  box-shadow: 2px 3px 3px rgba(0,0,0,0.45); cursor: grab; touch-action: none; }
+.nb-bpin::after { content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: rgba(0,0,0,0.35); }
+.nb-bpin.dragging { cursor: grabbing; transform: scale(1.15); }
+.nb-bpin.drop-on { outline: 3px solid var(--accent); outline-offset: 3px; transform: scale(1.25); }
 </style>
 <!-- CHARACTERS-MODULE:END css -->
 
@@ -2805,6 +2824,7 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
               <button type="button" id="actUp" aria-label="Later action">+</button>
             </div>
           </div>
+          <button type="button" class="mod-toggle auto-toggle" id="autoToggle" aria-pressed="false" aria-label="Show automatic successes" data-tip="Automatic successes: added to the result after the dice. Ones can&#39;t cancel them, and a roll with any can&#39;t botch.">&#10003;</button>
         </div>
         <div class="opts">
           <button type="button" class="opt" id="spec" aria-pressed="false" aria-label="Specialty: each 10 counts as 2 successes." data-tip="Specialty: each 10 counts as 2 successes.">
@@ -2815,9 +2835,18 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a8 8 0 0 0-5 14.2V21h10v-3.8A8 8 0 0 0 12 3z"></path><circle cx="9" cy="11.5" r="1.4" fill="currentColor" stroke="none"></circle><circle cx="15" cy="11.5" r="1.4" fill="currentColor" stroke="none"></circle><path d="M10 21v-2.5M14 21v-2.5"></path></svg>
             <span class="opt-word" aria-hidden="true">Botch</span>
           </button>
+          <div class="mod auto-box" id="autoBox" hidden>
+            <span class="mod-label" id="autoLabel">Auto</span>
+            <div class="mini-step">
+              <button type="button" id="autoDown" aria-label="One fewer automatic success">&minus;</button>
+              <input id="auto" type="number" inputmode="numeric" min="0" max="20" value="0" aria-labelledby="autoLabel">
+              <button type="button" id="autoUp" aria-label="One more automatic success">+</button>
+            </div>
+          </div>
         </div>
 </div>
 
+      <label class="switch conv-sw" for="convOn" id="convBox" hidden><input type="checkbox" role="switch" id="convOn"><span class="track" aria-hidden="true"></span><span class="txt"><strong id="convName"></strong><small id="convNote"></small></span></label>
       <dl class="parts avg-row" id="avgRow"></dl>
 
       <div class="roll-row">
@@ -2964,7 +2993,10 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
         </div>
 
         <div class="field">
-          <span class="label">Options</span>
+          <div class="field-head">
+            <span class="label">Options</span>
+            <button type="button" class="mod-toggle auto-toggle" id="dmgAutoToggle" aria-pressed="false" aria-label="Show automatic successes" data-tip="Automatic successes: added to the result after the dice. Ones can&#39;t cancel them, and a roll with any can&#39;t botch.">&#10003;</button>
+          </div>
           <div class="opts">
             <button type="button" class="opt" id="dmgBonus" aria-pressed="true" aria-label="Bonus dice: extra successes from your last roll add dice." data-tip="Bonus dice: extra successes from your last roll add dice.">
               <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4l6 6-6 11-6-11z"></path><path d="M19 3v6M16 6h6"></path></svg>
@@ -2978,9 +3010,18 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
               <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a8 8 0 0 0-5 14.2V21h10v-3.8A8 8 0 0 0 12 3z"></path><circle cx="9" cy="11.5" r="1.4" fill="currentColor" stroke="none"></circle><circle cx="15" cy="11.5" r="1.4" fill="currentColor" stroke="none"></circle><path d="M10 21v-2.5M14 21v-2.5"></path></svg>
             <span class="opt-word" aria-hidden="true">Botch</span>
             </button>
+            <div class="mod auto-box" id="dmgAutoBox" hidden>
+              <span class="mod-label" id="dmgAutoLabel">Auto</span>
+              <div class="mini-step">
+                <button type="button" id="dmgAutoDown" aria-label="One fewer automatic success">&minus;</button>
+                <input id="dmgAuto" type="number" inputmode="numeric" min="0" max="20" value="0" aria-labelledby="dmgAutoLabel">
+                <button type="button" id="dmgAutoUp" aria-label="One more automatic success">+</button>
+              </div>
+            </div>
           </div>
         </div>
 
+        <label class="switch conv-sw" for="dmgConvOn" id="dmgConvBox" hidden><input type="checkbox" role="switch" id="dmgConvOn"><span class="track" aria-hidden="true"></span><span class="txt"><strong id="dmgConvName"></strong><small id="dmgConvNote"></small></span></label>
         <div class="field">
           <h3 class="pre-h">
             <button type="button" class="pre-toggle plan" id="dmgPlanToggle" aria-expanded="false" aria-controls="dmgPlanBody">
@@ -3302,6 +3343,11 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
         <span class="track" aria-hidden="true"></span>
         <span class="txt"><strong>Aggravated Penalties</strong><small>Characters: wound penalties only count health levels lost to aggravated damage.</small></span>
       </label>
+      <label class="switch" for="cmHbPhys">
+        <input type="checkbox" role="switch" id="cmHbPhys">
+        <span class="track" aria-hidden="true"></span>
+        <span class="txt"><strong>Discipline Homebrew</strong><small>Levels 1 to 5 of the three physical Disciplines follow homebrew rules (their Disciplines tab shows it).</small></span>
+      </label>
       <label class="switch" for="cmArmorAtk">
         <input type="checkbox" role="switch" id="cmArmorAtk">
         <span class="track" aria-hidden="true"></span>
@@ -3440,7 +3486,7 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
     return Math.min(b, Math.max(a, n));
   }
 
-  var st = { pool: 6, diff: 6, spec: false, botch: true, want: 3, module: 'damage', presetsOpen: true, rollOnLoad: false, sound: true, dmgPool: 4, dmgDiff: 6, dmgSpec: false, dmgBotch: false, dmgBonus: true, dmgPlanOpen: false, dmgPresetsOpen: true, dmgRollOnLoad: false, mod: 0, dmgMod: 0, modOn: true, dmgModOn: true, accent: '', tint: '', botchLock: true, instant: false, cookieRefresh: true, quickBtn: true, showAvg: true, touched: [], wide: true, presetsMods: false, dmgPresetsMods: false, wordToggles: true, botchPrev: true, dmgBotchPrev: false, m20: true, diffInput: false, dmgDiffInput: false, dMod: 0, dmgDMod: 0, dModOn: true, dmgDModOn: true, presetsH: 180, dmgPresetsH: 180, presetsRecent: false, dmgPresetsRecent: false, actorPresets: [], actorSort: 'name', actorDesc: false, initAuto: false };
+  var st = { auto: 0, dmgAuto: 0, autoOn: false, dmgAutoOn: false, pool: 6, diff: 6, spec: false, botch: true, want: 3, module: 'damage', presetsOpen: true, rollOnLoad: false, sound: true, dmgPool: 4, dmgDiff: 6, dmgSpec: false, dmgBotch: false, dmgBonus: true, dmgPlanOpen: false, dmgPresetsOpen: true, dmgRollOnLoad: false, mod: 0, dmgMod: 0, modOn: true, dmgModOn: true, accent: '', tint: '', botchLock: true, instant: false, cookieRefresh: true, quickBtn: true, showAvg: true, touched: [], wide: true, presetsMods: false, dmgPresetsMods: false, wordToggles: true, botchPrev: true, dmgBotchPrev: false, m20: true, diffInput: false, dmgDiffInput: false, dMod: 0, dmgDMod: 0, dModOn: true, dmgDModOn: true, presetsH: 180, dmgPresetsH: 180, presetsRecent: false, dmgPresetsRecent: false, actorPresets: [], actorSort: 'name', actorDesc: false, initAuto: false };
   st.showMain = true; st.simple = false; st.showDamage = true; st.showProb = true; st.showInit = true; st.showChar = true; st.initPersist = false; st.initFresh = false;
   st.ini = { actors: [], round: 1, turn: 0, seq: 1, started: false, live: false, encounter: false, celerity: false };
   st.action = 1;
@@ -3467,6 +3513,8 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
       ['dMod', 'dmgDMod'].forEach(function (k) {
         if (isFinite(+saved[k])) st[k] = clamp(Math.round(+saved[k]), -8, 8);
       });
+      ['auto', 'dmgAuto'].forEach(function (k) { if (isFinite(+saved[k])) st[k] = clamp(Math.round(+saved[k]), 0, 20); });
+      ['autoOn', 'dmgAutoOn'].forEach(function (k) { if (typeof saved[k] === 'boolean') st[k] = saved[k]; });
       ['presetsH', 'dmgPresetsH'].forEach(function (k) {
         if (isFinite(+saved[k])) st[k] = clamp(+saved[k], 56, 720);
       });
@@ -3558,11 +3606,11 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
     var gross = hits + tens;
     var removed = roll.botch ? ones : 0;
     var raw = Math.max(0, gross - removed);
-    var extra = roll.extra || 0;
+    var extra = roll.extra || 0, auto = roll.auto || 0;   // automatic successes: after the ones, and no botch with any
     return {
-      hits: hits, tens: tens, ones: ones, gross: gross, removed: removed, raw: raw, extra: extra,
-      net: Math.max(0, raw - extra),
-      botched: roll.botch && gross === 0 && ones > 0
+      hits: hits, tens: tens, ones: ones, gross: gross, removed: removed, raw: raw, extra: extra, auto: auto,
+      net: Math.max(0, raw - extra) + auto,
+      botched: roll.botch && gross === 0 && ones > 0 && !auto
     };
   }
 
@@ -3596,17 +3644,39 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
   function diffText(base, mod, full, extra) { return 'difficulty ' + full + (mod ? ' (' + modText(base, mod) + ')' : '') + (extra ? ', needs ' + (extra + 1) + ' successes' : ''); }
   function modApplied() { return st.modOn ? st.mod : 0; }
   /* The pool actually rolled: the base pool plus the temporary bonus or penalty, never below 0. */
-  function effPool() { return Math.floor(clamp(st.pool + modApplied(), 0, 99) / (st.action || 1)); }   // the Nth action divides the pool by N
+  /* Automatic successes (V3.11): typed by hand, plus dice a power turns into successes (homebrew Vigor and Resilience),
+     offered by the Character Manager with each roll it sets up. A power's switch turns off again after each roll. */
+  var conv = { main: null, dmg: null };
+  function convDice(k, raw) { var c = conv[k]; return c && c.on ? Math.min(c.dice, Math.max(0, raw)) : 0; }
+  function rawPool() { return clamp(st.pool + modApplied(), 0, 99); }
+  function effPool() { return Math.floor((rawPool() - convDice('main', rawPool())) / (st.action || 1)); }   // the Nth action divides the pool by N
+  function autoApplied() { return (st.autoOn ? st.auto : 0) + Math.floor(convDice('main', rawPool()) / (st.action || 1)); }
+  function autoTxt(n) { return n + ' automatic success' + (n === 1 ? '' : 'es'); }
+  function syncConv(k) {
+    var p = k === 'main' ? 'conv' : 'dmgConv', c = conv[k], box = $(p + 'Box'); if (!box) return;
+    box.hidden = !c;
+    if (!c) return;
+    $(p + 'Name').textContent = c.name; $(p + 'Note').textContent = c.note; $(p + 'On').checked = !!c.on;
+    box.setAttribute('data-tip', c.note); $(p + 'On').setAttribute('aria-label', c.name + ': ' + c.note);   // the details show on hover
+  }
+  function syncAutoUI() {
+    [['', 'auto', 'autoOn'], ['dmg', 'dmgAuto', 'dmgAutoOn']].forEach(function (x) {
+      var b = $(x[0] ? 'dmgAutoBox' : 'autoBox'); if (!b) return;
+      b.hidden = !st[x[2]]; setPressed(x[0] ? 'dmgAutoToggle' : 'autoToggle', st[x[2]]); $(x[1]).value = st[x[1]];
+    });
+    syncConv('main'); syncConv('dmg');
+  }
 
   function updateLabels() {
     var n = effPool();
     $('diffHint').textContent = diffHintText(st.diff, dModApplied(), effDiff());
     var btn = $('rollBtn');
-    btn.disabled = n < 1;
-    btn.textContent = n < 1 ? (st.action > 1 ? 'Not enough dice for action ' + st.action : 'No dice to roll') : 'Roll ' + n + (n === 1 ? ' die' : ' dice');
+    var A0 = autoApplied();
+    btn.disabled = n < 1 && A0 < 1;
+    btn.textContent = n < 1 ? (A0 ? 'Take ' + autoTxt(A0) : st.action > 1 ? 'Not enough dice for action ' + st.action : 'No dice to roll') : (A0 ? 'Roll ' + n + ' + ' + A0 + ' auto' : 'Roll ' + n + (n === 1 ? ' die' : ' dice'));
     $('act').value = st.action;
     $('avgRow').hidden = !st.showAvg;
-    if (st.showAvg) fillRows($('avgRow'), [['Average successes expected', avgNet(n, effDiff(), st.spec, st.botch).toFixed(2)]]);
+    if (st.showAvg) fillRows($('avgRow'), [['Average successes expected', (avgNet(n, effDiff(), st.spec, st.botch) + A0).toFixed(2)]]);
     updateProb();
   }
 
@@ -3614,6 +3684,7 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
     $('pool').value = st.pool;
     setModUI(modCfg);
     setModUI(dModCfg);
+    syncAutoUI();
     syncDiffUI(diffCfg);
     setPressed('spec', st.spec);
     if (st.botchLock) st.botch = true;
@@ -3669,6 +3740,7 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
       roll.pool + (roll.pool === 1 ? ' die' : ' dice') +
       (roll.mod ? ' (' + modText(roll.basePool, roll.mod) + ')' : '') +
       (roll.action > 1 ? ' · action ' + roll.action + ' (pool ÷ ' + roll.action + ')' : '') +
+      (roll.auto ? ' · +' + autoTxt(roll.auto) + (roll.cvn ? ' (' + roll.cvn + ')' : '') : '') +
       (roll.hand ? ' (' + (roll.hand > 0 ? '+' : MINUS) + Math.abs(roll.hand) + ' by Single Roll)' : '') +
       ' · ' + diffText(roll.baseDiff, roll.dMod, roll.full, roll.extra) +
       ' · specialty ' + (roll.spec ? 'on' : 'off') +
@@ -3688,6 +3760,7 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
     if (roll.spec) rows.push(['Extra from tens', '+' + s.tens]);
     if (roll.botch) rows.push(['Removed by ones', MINUS + s.ones]);
     if (roll.extra) rows.push(['Spent on difficulty ' + roll.full, MINUS + Math.min(s.raw, roll.extra)]);
+    if (roll.auto) rows.push(['Automatic successes' + (roll.cvn ? ' (' + roll.cvn + ')' : ''), '+' + roll.auto]);
     var parts = $('parts');
     parts.textContent = '';
     rows.forEach(function (r) {
@@ -3822,9 +3895,13 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
     if (timer) { clearInterval(timer); timer = null; }
     if (animate) prepSound();
     var n = effPool();
-    if (n < 1) return;
+    if (n < 1 && autoApplied() < 1) return;
+    /* A power's automatic successes are paid for when the roll is made (the sheet spends the blood, or says why it can't). */
+    var cvUse = animate && !sample && convDice('main', rawPool()) > 0;
+    if (cvUse && window.cmConvUse && !window.cmConvUse(conv.main)) { conv.main.on = false; syncConv('main'); updateLabels(); return; }
     var full = effDiff(), rl = ruleOf(full);
-    var roll = { pool: n, diff: rl.die, extra: rl.extra, full: full, spec: st.spec, botch: st.botch, mod: modApplied(), basePool: st.pool, dMod: dModApplied(), baseDiff: st.diff, action: st.action || 1 };
+    var roll = { pool: n, diff: rl.die, extra: rl.extra, full: full, spec: st.spec, botch: st.botch, mod: modApplied(), basePool: st.pool, dMod: dModApplied(), baseDiff: st.diff, action: st.action || 1, auto: autoApplied(), cvn: convDice('main', rawPool()) ? conv.main.name : '' };
+    if (cvUse) { conv.main.on = false; syncConv('main'); }
     var values = [];
     for (var i = 0; i < roll.pool; i++) values.push(rand10());
     if (animate) applyFate(values, roll);
@@ -4009,16 +4086,19 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
     var dp = distribution(N, rule.die, st.spec, st.botch);
     var tails = new Array(dp.length + 1).fill(0);
     for (var i = dp.length - 1; i >= 0; i--) tails[i] = tails[i + 1] + dp[i];
+    var A = autoApplied();
     function atLeast(j) {
+      j -= A; if (j <= 0) return 1;   // automatic successes are already there
       var idx = N + j + ex;
       if (idx >= dp.length) return 0;
       return Math.min(1, tails[idx]);
     }
-    var max = Math.max(0, (st.spec ? 2 * N : N) - ex);
+    var max = Math.max(0, (st.spec ? 2 * N : N) - ex) + A;
     var p = atLeast(k);
 
     var avg = 0;
     for (var s = ex + 1; s <= 2 * N; s++) avg += (s - ex) * dp[N + s];
+    avg += A;
 
     $('pct').textContent = fmtPct(p);
     $('pctUnit').textContent = 'chance of ' + k + ' or more successes';
@@ -4037,7 +4117,7 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
       ['Average successes per roll', avg.toFixed(2)],
       ['Most successes possible', String(max)]
     ];
-    if (st.botch) {
+    if (st.botch && !A) {
       var pb = Math.pow((rule.die - 1) / 10, N) - Math.pow((rule.die - 2) / 10, N);
       rows.push(['Chance of a botch', fmtPct(pb)]);
     }
@@ -4052,8 +4132,9 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
     ].concat(st.action > 1 ? [['Action', st.action + ' (pool ÷ ' + st.action + ')']] : []).concat([
       ['Difficulty', dModApplied() ? d + ' (' + modText(st.diff, dModApplied()) + ')' : String(d)],
       ['Specialty', st.spec ? 'On' : 'Off'],
+    ].concat(A ? [['Automatic successes', '+' + A]] : []).concat([
       ['Botch', st.botch ? 'On' : 'Off']
-    ]).filter(function (r) { return !(st.botchLock && r[0] === 'Botch'); }).concat(ex ? [['M20 threshold', 'Dice ' + rule.die + '+, ' + (ex + 1) + ' for 1']] : []));
+    ])).filter(function (r) { return !(st.botchLock && r[0] === 'Botch'); }).concat(ex ? [['M20 threshold', 'Dice ' + rule.die + '+, ' + (ex + 1) + ' for 1']] : []));
 
     var lo, hi;
     if (k > max) {
@@ -5067,8 +5148,9 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
   function dmgEff() { return clamp(st.dmgPool + dmgModApplied(), 0, 99); }
 
   function dmgTotal() {
-    return Math.min(99, dmgEff() + dmgBonusDice());
+    return Math.min(99, dmgEff() - convDice('dmg', dmgEff()) + dmgBonusDice());
   }
+  function dmgAutoApplied() { return (st.dmgAutoOn ? st.dmgAuto : 0) + convDice('dmg', dmgEff()); }
 
   /* Expected successes of one roll under the current rules: the exact average over every possible set of dice. */
   function avgNet(N, full, spec, botch) {
@@ -5089,8 +5171,11 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
       rows.push(['Last roll', lastNet === null ? 'None yet' : lastNet + (lastNet === 1 ? ' success' : ' successes')]);
       rows.push(['Bonus dice', '+' + bonus]);
     }
+    var DA = dmgAutoApplied(), dcv = convDice('dmg', dmgEff());
+    if (dcv) rows.push([conv.dmg.name, MINUS + dcv + ' dice, +' + autoTxt(dcv)]);
     rows.push(['Total dice', String(total)]);
-    var avg = avgNet(total, dmgEffDiff(), st.dmgSpec, st.dmgBotch);
+    if (DA) rows.push(['Automatic successes', '+' + DA]);
+    var avg = avgNet(total, dmgEffDiff(), st.dmgSpec, st.dmgBotch) + DA;
     fillRows($('dmgPlan'), rows);
     var sum = (mod ? modText(st.dmgPool, mod) : String(st.dmgPool)) + (bonus > 0 ? ' + ' + bonus : '');
     /* With averages on, the header is just the average. With them off it describes the next roll's dice. */
@@ -5105,14 +5190,15 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
     $('dmgPlanNote').hidden = !note;
 
     var btn = $('dmgRollBtn');
-    btn.disabled = total < 1;
-    btn.textContent = total < 1 ? 'Add dice to roll' : 'Roll ' + total + ' damage ' + (total === 1 ? 'die' : 'dice');
+    btn.disabled = total < 1 && DA < 1;
+    btn.textContent = total < 1 ? (DA ? 'Take ' + DA + ' damage' : 'Add dice to roll') : 'Roll ' + total + (DA ? ' + ' + DA + ' auto' : ' damage ' + (total === 1 ? 'die' : 'dice'));
   }
 
   function syncDmg() {
     $('dmgPool').value = st.dmgPool;
     setModUI(dmgModCfg);
     setModUI(dmgDModCfg);
+    syncAutoUI();
     syncDiffUI(dmgDiffCfg);
     setPressed('dmgSpec', st.dmgSpec);
     if (st.botchLock) st.dmgBotch = true;
@@ -5172,6 +5258,7 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
     if (roll.spec) rows.push(['Extra from tens', '+' + s.tens]);
     if (roll.botch) rows.push(['Removed by ones', MINUS + s.ones]);
     if (roll.extra) rows.push(['Spent on difficulty ' + roll.full, MINUS + Math.min(s.raw, roll.extra)]);
+    if (roll.auto) rows.push(['Automatic successes' + (roll.cvn ? ' (' + roll.cvn + ')' : ''), '+' + roll.auto]);
     fillRows($('dmgParts'), rows);
     var note = s.botched ? 'No successes and ' + s.ones + (s.ones === 1 ? ' one' : ' ones') + ' rolled.' : '';
     if (!note && roll.extra && s.raw > 0 && s.net === 0) note = 'M20: difficulty ' + roll.full + ' needs ' + (roll.extra + 1) + ' successes to count as one. This roll had ' + s.raw + '.';
@@ -5180,8 +5267,10 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
   }
 
   function rollDamage(animate, sample) {
-    var total = dmgTotal();
-    if (total < 1) return;
+    var total = dmgTotal(), dcv = convDice('dmg', dmgEff());
+    if (total < 1 && dmgAutoApplied() < 1) return;
+    var cvUse = animate && !sample && dcv > 0;
+    if (cvUse && window.cmConvUse && !window.cmConvUse(conv.dmg)) { conv.dmg.on = false; syncConv('dmg'); updateDmg(); return; }
     var roll = {
       pool: total,
       diff: ruleOf(dmgEffDiff()).die,
@@ -5191,10 +5280,13 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
       baseDiff: st.dmgDiff,
       spec: st.dmgSpec,
       botch: st.dmgBotch,
-      base: dmgEff(),
-      bonus: total - dmgEff(),
-      mod: dmgModApplied()
+      base: dmgEff() - dcv,
+      bonus: Math.max(0, total - (dmgEff() - dcv)),
+      mod: dmgModApplied(),
+      auto: dmgAutoApplied(),
+      cvn: dcv ? conv.dmg.name : ''
     };
+    if (cvUse) { conv.dmg.on = false; syncConv('dmg'); updateDmg(); }
     var values = [];
     for (var i = 0; i < total; i++) values.push(rand10());
     if (animate) applyFate(values, roll);
@@ -5202,6 +5294,7 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
     $('dmgInfo').textContent = (sample ? 'Sample roll · ' : '') +
       total + (total === 1 ? ' die' : ' dice') +
       ' · ' + diffText(roll.baseDiff, roll.dMod, roll.full, roll.extra) +
+      (roll.auto ? ' · +' + autoTxt(roll.auto) + (roll.cvn ? ' (' + roll.cvn + ')' : '') : '') +
       ' · specialty ' + (roll.spec ? 'on' : 'off') +
       (st.botchLock ? '' : ' · botch ' + (roll.botch ? 'on' : 'off'));
     dmgBoard.run(values, roll, animate,
@@ -5233,6 +5326,17 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
   wireMod(dmgDModCfg);
   var dmgDiffCfg = { key: 'dmgDiff', inKey: 'dmgDiffInput', chips: 'dmgChips', box: 'dmgDiffInBox', num: 'dmgDiffNum', down: 'dmgDiffNumDown', up: 'dmgDiffNumUp', plus: 'dmgDiffPlus', chipPrefix: 'dmgdiff', update: function () { updateDmg(); } };
   wireDiff(dmgDiffCfg);
+  /* Automatic successes: a small number beside Options, shown with its ✓ button (hidden means none are added). */
+  [['', 'auto', 'autoOn', function () { updateLabels(); }], ['dmg', 'dmgAuto', 'dmgAutoOn', function () { updateDmg(); }]].forEach(function (x) {
+    var key = x[1], set = function (v) { st[key] = clamp(v, 0, 20); $(key).value = st[key]; x[3](); save(); };
+    $(key).addEventListener('input', function () { var v = parseInt(this.value, 10); if (isFinite(v)) { st[key] = clamp(v, 0, 20); x[3](); save(); } });
+    $(key).addEventListener('change', function () { this.value = st[key]; });
+    $(key + 'Down').addEventListener('click', function () { set(st[key] - 1); });
+    $(key + 'Up').addEventListener('click', function () { set(st[key] + 1); });
+    $(x[0] ? 'dmgAutoToggle' : 'autoToggle').addEventListener('click', function () { st[x[2]] = !st[x[2]]; syncAutoUI(); x[3](); save(); });
+  });
+  $('convOn').addEventListener('change', function () { if (conv.main) conv.main.on = this.checked; updateLabels(); });
+  $('dmgConvOn').addEventListener('change', function () { if (conv.dmg) conv.dmg.on = this.checked; updateDmg(); });
   $('dmgChips').addEventListener('change', function (e) {
     if (e.target && e.target.name === 'dmgdiff') { st.dmgDiff = +e.target.value; updateDmg(); save(); }
   });
@@ -5464,15 +5568,16 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
   /* CHARACTERS-MODULE:BEGIN ini-extra */
   /* Celerity dots spent on extra actions this turn don't add to initiative; set before the round, fixed while it runs. */
   /* Celerity actions used this round (locked in when the round starts). Actions planned for the next round don't move initiative until it starts. */
-  function celUsed(a) { return a.cd ? Math.min(a.cd, a.cu || 0) : 0; }
+  function celUsed(a) { return a.cd && !a.hb ? Math.min(a.cd, a.cu || 0) : 0; }   // homebrew Cat's Grace (hb): Celerity always counts
   function syncIx(a) { a.ix = a.ch || a.cd ? (a.wndA || 0) - celUsed(a) : 0; }
   /* Most Celerity actions an actor can take: its Celerity dots, and one blood point each (a linked sheet sends its blood as bl). */
-  function celMax(a) { var m = a.cd || 9; if (a.bl != null) m = Math.min(m, a.bl); return m; }
+  function celMax(a) { var m = a.hb ? (a.cx || 0) : (a.cd || 9); if (a.bl != null) m = Math.min(m, a.bl); return m; }   // homebrew: Rapidity 1, Fleetness 2
   /* A linked actor's wound penalty counts from the next round (like a bonus), or at once between rounds. */
   function linkSet(a, p) {
     var nm = clamp(Math.round(+p.mod || 0), -99, 99);
     if (ini.live && a.init !== null) { if (nm !== a.mod) a.modN = nm; else a.modN = null; } else { a.mod = nm; a.modN = null; }   // mid-round: the order moves at the next round
     a.cd = clamp(Math.round(+p.cd || 0), 0, 10); a.mn = String(p.mn || '').slice(0, 80);
+    a.hb = !!p.hb; a.cx = p.cx == null ? null : clamp(Math.round(+p.cx || 0), 0, 2);
     a.wnd = clamp(Math.round(+p.wnd || 0), -10, 0); if (!ini.live) a.wndA = a.wnd;
     a.inc = !!p.inc;   // Incapacitated
     a.bl = p.bl == null ? null : clamp(Math.round(+p.bl || 0), 0, 99);
@@ -5954,6 +6059,7 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
       kind: kind, by: c ? c.char : '', traits: c ? c.traits : '', note: c ? c.note : '', auto: c ? c.auto : [],
       spec: !!roll.spec, pool: roll.pool, mod: roll.mod || 0, bonus: roll.bonus || 0, action: roll.action || 1,
       diff: roll.full, baseDiff: roll.baseDiff, dMod: roll.dMod || 0, net: s.net, botch: !!s.botched, ones: s.ones || 0,
+      as: roll.auto || 0, cvn: roll.cvn || '',
       dice: (values || []).slice(0, 60).map(function (v) { return +v || 0; })
     };
     if (kind === 'damage') { rec.base = st.dmgPool; if (c) rec.manualPool = (st.dmgPool - c.pool) + ((roll.mod || 0) - (c.mod || 0)); }
@@ -6007,6 +6113,7 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
       auto: Array.isArray(r.auto) ? r.auto.slice(0, 12).map(function (x) { return t(x, 60); }) : [],
       spec: !!r.spec, pool: n(r.pool, 0, 99), base: n(r.base, 0, 99), mod: n(r.mod, -99, 99), bonus: n(r.bonus, -99, 99), action: n(r.action, 1, 9),
       diff: n(r.diff, 2, 30), baseDiff: n(r.baseDiff, 2, 30), dMod: n(r.dMod, -20, 20), net: n(r.net, -99, 99), botch: !!r.botch, ones: n(r.ones, 0, 99),
+      as: n(r.as, 0, 99), cvn: t(r.cvn, 30),
       dice: Array.isArray(r.dice) ? r.dice.slice(0, 60).map(function (v) { return n(v, 1, 10); }) : [] };
     if (r.manualPool != null) rec.manualPool = n(r.manualPool, -99, 99);
     if (r.manualDiff != null) rec.manualDiff = n(r.manualDiff, -30, 30);
@@ -6052,6 +6159,7 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
       ['Difficulty', escH(r.diff + ' (' + diff.join(', ') + ')')]
     ];
     if (r.dice && r.dice.length) rows.push(['Dice', diceHTML(r)]);
+    if (r.as) rows.push(['Automatic', escH('+' + r.as + (r.cvn ? ' (' + r.cvn + ')' : ''))]);
     rows.push(['Result', escH(resultText(r) + (r.ones && !r.botch ? ' · ' + r.ones + ' one' + (r.ones > 1 ? 's' : '') : ''))]);
     return '<dl class="rh-dl">' + rows.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + x[1] + '</dd>'; }).join('') + '</dl>';
   }
@@ -7515,6 +7623,11 @@ V1.5
 
   /* CHARACTERS-MODULE:BEGIN bridge */
   /* Lets the Character Manager set up rolls, damage and Initiative actors. */
+  /* A power the sheet offers with a roll: some of the pool's dice can become automatic successes (it pays when rolled). */
+  function convOf(c) {
+    if (!c || !(c.dice > 0)) return null;
+    return { id: String(c.id || ''), ch: String(c.ch || ''), name: String(c.name || '').slice(0, 30), note: String(c.note || '').slice(0, 160), dice: clamp(Math.round(c.dice), 1, 20), on: !!c.on, free: !!c.free };
+  }
   window.vtmRoller = {
     mainOn: function () { return st.showMain; },
     lockedDiff: function () { return lockedDiff(); },
@@ -7526,6 +7639,8 @@ V1.5
       if (d > 10 && st.m20) { st.diff = clamp(d, 2, 30); st.diffInput = true; } else st.diff = clamp(d, 2, 10);
       st.spec = !!o.spec;
       st.mod = clamp(o.mod || 0, -20, 20); if (st.mod) st.modOn = true;
+      st.auto = clamp(Math.round(o.auto || 0), 0, 20); if (st.auto) st.autoOn = true;
+      conv.main = convOf(o.conv);
       rollCtx = o.ctx ? { kind: o.ctx.kind === 'soak' ? 'soak' : 'generic', char: String(o.ctx.char || '').slice(0, 40), traits: String(o.ctx.traits || '').slice(0, 120), note: String(o.ctx.note || '').slice(0, 120), auto: (o.ctx.auto || []).map(function (x) { return String(x).slice(0, 60); }).slice(0, 12), pool: st.pool, mod: st.mod, diff: st.diff, dmod: st.dMod } : null;
       syncControls(); save();
       return true;
@@ -7534,6 +7649,8 @@ V1.5
     setDamage: function (o) {
       st.dmgPool = clamp(o.pool, 0, MAX_POOL); st.dmgDiff = clamp(o.diff || 6, 2, 10); st.dmgSpec = !!o.spec;
       st.dmgMod = clamp(o.mod || 0, -20, 20); if (st.dmgMod) st.dmgModOn = true;
+      st.dmgAuto = clamp(Math.round(o.auto || 0), 0, 20); if (st.dmgAuto) st.dmgAutoOn = true;
+      conv.dmg = convOf(o.conv);
       dmgCtx = o.ctx ? { char: String(o.ctx.char || '').slice(0, 40), traits: String(o.ctx.traits || '').slice(0, 120), note: String(o.ctx.note || '').slice(0, 120), auto: (o.ctx.auto || []).map(function (x) { return String(x).slice(0, 60); }).slice(0, 12), pool: st.dmgPool, mod: st.dmgMod } : null;
       syncDmg(); save();
     },
@@ -7637,7 +7754,7 @@ V1.5
     syncActor: function (ch, p) {
       var changed = false;
       ini.actors.forEach(function (a) {
-        if (a.ch !== ch || (a.inc === !!p.inc && (a.modN != null ? a.modN : a.mod) === p.mod && a.cd === (p.cd || 0) && (a.bl == null ? null : a.bl) === (p.bl == null ? null : p.bl) && a.wnd === (p.wnd || 0) && a.mn === (p.mn || '') && a.cel === !!p.cel && (a.ow ? a.type === 'player' : a.type === (p.type || '') && (a.type === 'enemy' || a.reveal === (!p.type && !!p.rev))))) return;
+        if (a.ch !== ch || (a.inc === !!p.inc && (a.modN != null ? a.modN : a.mod) === p.mod && a.cd === (p.cd || 0) && !!a.hb === !!p.hb && (a.cx == null ? null : a.cx) === (p.cx == null ? null : p.cx) && (a.bl == null ? null : a.bl) === (p.bl == null ? null : p.bl) && a.wnd === (p.wnd || 0) && a.mn === (p.mn || '') && a.cel === !!p.cel && (a.ow ? a.type === 'player' : a.type === (p.type || '') && (a.type === 'enemy' || a.reveal === (!p.type && !!p.rev))))) return;
         linkSet(a, p); recompute(a); changed = true;
       });
       if (changed) initChanged();
@@ -8467,7 +8584,7 @@ V1.5
   }
   var store = loadStore();
   /* Settings defaults apply to everyone (returning users too) unless they changed that setting themselves. */
-  var SETTING_DEFAULTS = { aggPen: true, armorAtk: false };
+  var SETTING_DEFAULTS = { aggPen: true, armorAtk: false, hbPhys: true };
   if (!store.settings) store.settings = {};
   if (!store.settings.touched) store.settings.touched = {};
   Object.keys(SETTING_DEFAULTS).forEach(function (k) { if (!store.settings.touched[k]) store.settings[k] = SETTING_DEFAULTS[k]; });
@@ -8870,7 +8987,23 @@ V1.5
   }
   /* Levels that count for the wound penalty: all of them, or only aggravated with Aggravated Penalties on. */
   function penLevels(c) { return store.settings.aggPen ? c.health.a : hTotal(c); }
-  function woundPenalty(c) { var t = Math.min(penLevels(c), hMax(c)), p = t === 0 ? 0 : hLevels(c)[t - 1][1]; return p && rageNow(c) ? 0 : p; }   // Rage: no wound penalty this round (Incapacitated stays)
+  /* Homebrew Endurance (Fortitude 2+): the wound penalty shrinks by the Fortitude rating. A level whose penalty drops to 0
+     doesn't slow the character either (Fortitude 5 clears even Crippled). Aegis (5): Incapacitated acts at a flat −3 and,
+     with every other penalty gone, moves at full speed. */
+  function endures(c, name) {
+    var fo = hbDisc(c, 'Fortitude'); if (fo < 2) return false;
+    if (name === 'Incapacitated') return fo >= 5;
+    var L = hLevels(c).filter(function (x) { return x[0] === name; })[0];
+    return !!(L && L[1] < 0 && L[1] + fo >= 0);
+  }
+  function woundPenalty(c) {
+    var t = Math.min(penLevels(c), hMax(c)), L = t === 0 ? null : hLevels(c)[t - 1], p = L ? L[1] : 0;
+    /* Homebrew Fortitude: Endurance (2) lowers the penalty by the Fortitude rating; Aegis (5) acts while Incapacitated at −3. */
+    var fo = hbDisc(c, 'Fortitude');
+    if (p === null && fo >= 5) p = -3;
+    else if (p && fo >= 2) p = Math.min(0, p + fo);
+    return p && rageNow(c) ? 0 : p;   // Rage: no wound penalty this round (Incapacitated stays)
+  }   // Rage: no wound penalty this round (Incapacitated stays)
   /* Initiative rating (V20 p. 271): Dexterity + Wits, plus Celerity dots not used for extra actions, minus wound penalties. */
   function iniInfo(c) {
     var dex = phys(c, 'dexterity'), wits = Math.max(0, (c.attrs.wits || 0) + tmodOf(c, 'wits')), cel = c.disc.Celerity || 0, wp = woundPenalty(c) || 0;
@@ -8953,9 +9086,13 @@ V1.5
     var pg = progOn() && activeTab() === 'sheet' ? progOf(c, p) : null;
     var pl = planMode && c.mode === 'play' && activeTab() === 'sheet' ? v + planCount(c, p) : v;   // planned dots, while Planning is on
     max = Math.max(max, v);
+    var tipAll = live ? '' : traitDotTip(c, p);   // every dot shows what the current rating means
     for (var i = 1; i <= max; i++) {
       var cls = 'dot' + (i <= v ? ' on' : i <= pl ? ' pl' : '') + (pg ? (i > v ? '' : i <= pg.base ? ' pg-b' : i <= pg.base + pg.fb ? ' fb' : ' pg-x') : (i <= v && i > v - f ? ' fb' : ''));
-      h += live ? '<button type="button" class="' + cls + '" data-n="' + i + '" aria-label="' + i + '"></button>' : '<span class="' + cls + '"></span>';
+      var dg = !live && i <= v && kind(p) === 'disc' ? split(p)[1] : '', tt = '';   // a learned Discipline dot: hover for the level, click to read it
+      h += live ? '<button type="button" class="' + cls + '" data-n="' + i + '" aria-label="' + i + '"></button>' :
+        dg ? '<span class="' + cls + ' disc-go" role="button" tabindex="0" data-act="discGo" data-d="' + esc(dg) + '" data-n="' + i + '" data-sum="' + esc(discDotTip(c, dg, i)) + '" aria-label="' + esc(dg + ' level ' + i + ': open on the Disciplines tab') + '"></span>' :
+        (tt = tipAll) ? '<span class="' + cls + ' dot-tip" data-sum="' + esc(tt) + '"></span>' : '<span class="' + cls + '"></span>';
     }
     var lost = pg ? detLost(c, p) : 0;
     if (lost) h += '<span class="pg-det" title="' + lost + ' ' + dotsWord(lost) + ' lost to Deterioration">−' + lost + '</span>';
@@ -8992,13 +9129,65 @@ V1.5
       return '<button type="button" data-act="prio" data-k="' + k + '" data-g="' + g + '" data-i="' + j + '" aria-pressed="' + (i === j) + '" title="' + names[j] + ': ' + n + ' dots">' + n + '</button>';
     }).join('') + '</span>';
   }
+  /* Nature and Demeanor hover text: the personality in a line, and (as a Nature) when it gets Willpower back. Our own words. */
+  var ARCH_SUM = {
+    'Architect': ['Driven by a purpose bigger than themselves: happiest building something of lasting value for others.', 'establishing something important or lasting'],
+    'Autocrat': ['Wants to be in charge for its own sake, not for the group\'s good.', 'taking control of a group or organization'],
+    'Bon Vivant': ['Life is meaningless, so enjoy it: lives for pleasure without being simply irresponsible.', 'truly enjoying themselves and fully showing it (a great revel may give more)'],
+    'Bravo': ['A tough and a bully: might makes right, and only power earns respect.', 'getting their way through brutishness or intimidation, physical or social'],
+    'Capitalist': ['The ultimate mercenary: anything can be bought and sold, and they know how to work the market.', 'making a successful "sale" of anything, goods, information or favors'],
+    'Caregiver': ['Finds comfort in comforting others; people bring them their troubles.', 'successfully protecting or nurturing someone'],
+    'Celebrant': ['Takes joy in a cause or passion, which gives them strength against adversity.', 'pursuing their passion or winning someone over to it (and loses Willpower when denied it)'],
+    'Chameleon': ['Studies everyone\'s ways so they can pass as someone else.', 'fooling someone into thinking they\'re someone else, for their own or their group\'s benefit'],
+    'Child': ['Immature: wants things now, and would rather someone else provided them.', 'getting someone to help or nurture them for nothing in return'],
+    'Competitor': ['Every task is a contest to win.', 'succeeding at a test or challenge (a whole dramatic situation, not just a roll)'],
+    'Conformist': ['A follower who finds security in others\' decisions and backs the group.', 'the group or their leader reaching a goal thanks to their support'],
+    'Conniver': ['Why work for it when someone else can be tricked into doing it?', 'tricking someone into doing something for them, or into helping against their own interests'],
+    'Creep Show': ['Shocks and disgusts with showy "evil" manners: all an act, to intimidate and control.', 'someone recoiling from them in horror or fear'],
+    'Curmudgeon': ['Bitter and cynical, finds fault with everything.', 'someone doing something bad, just as they predicted out loud beforehand'],
+    'Dabbler': ['Interested in everything, focused on nothing: flits between passions without finishing.', 'finding a new enthusiasm and dropping the old one completely'],
+    'Deviant': ['A misfit who rejects and flouts what society calls normal.', 'flouting accepted norms without being punished'],
+    'Director': ['Hates chaos; takes charge to bring order, their way.', 'helping a group or influential person through a difficult task'],
+    'Enigma': ['Acts in ways that baffle everyone else.', 'someone being baffled by something they did that later pays off'],
+    'Eye of the Storm': ['Looks calm while chaos and destruction swirl around them.', 'a ruckus, riot or other chaos breaking out around them'],
+    'Fanatic': ['Consumed by a purpose; anything else feels like a betrayal of it.', 'accomplishing a task that directly serves their cause'],
+    'Gallant': ['Flamboyant, craves attention and adoration.', 'successfully impressing someone (the Storyteller judges)'],
+    'Guru': ['Their enlightenment draws others, who look to them for guidance.', 'their spiritual guidance moving someone to an enlightened act, or reaching an epiphany themselves'],
+    'Idealist': ['Believes deeply in a higher goal or morality.', 'an action that brings their ideal closer'],
+    'Judge': ['Seeks to improve the system and reach the right conclusion from the facts.', 'solving a problem from the evidence, or uniting quarreling sides with an argument'],
+    'Loner': ['Stands apart and prefers their own company.', 'achieving something alone that still benefits their group'],
+    'Martyr': ['Suffers for a cause, believing it will improve others\' lot.', 'suffering harm or loss for their ideals or for someone else\'s gain'],
+    'Masochist': ['Tests how much pain they can take, finding meaning in suffering.', 'suffering that brings them a real gain (2 points for pain in a truly new way)'],
+    'Monster': ['Knows they are a creature of darkness and acts the part.', 'indulging their chosen kind of atrocity'],
+    'Pedagogue': ['Knows it all and needs to tell everyone.', 'learning that someone benefited from wisdom they shared'],
+    'Penitent': ['Seeks to atone for the sin of simply existing.', 'feeling absolved of a wrong, with penance matching the sin'],
+    'Perfectionist': ['Demands flawless work from themselves and others.', 'reaching a goal without any flaw, or inspiring someone to succeed by their example'],
+    'Rebel': ['A malcontent who hates authority and works to undermine it.', 'hurting the authority they oppose (chosen when the character is made)'],
+    'Rogue': ['Only looks out for themselves, though not necessarily a thug.', 'profiting from their self-centered ways (more if it doesn\'t expose their weaknesses)'],
+    'Sadist': ['Lives to cause pain, the slower the better.', 'inflicting pain purely for their own pleasure'],
+    'Scientist': ['Treats existence as a puzzle, approached logically and methodically.', 'a logical, systematic approach solving a problem, or logically gathered knowledge paying off later'],
+    'Sociopath': ['Sees lesser beings as fit only for extermination, without remorse.', 'being the biggest contributor to a body count once things settle'],
+    'Soldier': ['Lives by orders, but not blindly.', 'achieving the objectives of their orders (harder orders feel better)'],
+    'Survivor': ['Always pulls through, whatever the odds, refusing defeat.', 'surviving a threat through sheer tenacity, or getting someone else to persist through their counsel'],
+    'Thrill-Seeker': ['Lives for the rush of danger.', 'succeeding at a dangerous task they took on deliberately (not recklessly)'],
+    'Traditionalist': ['Prefers the tried-and-tested ways.', 'the proven way turning out best, or a stand they took proving wise'],
+    'Trickster': ['Finds the absurd in everything, and humor in the grimmest times.', 'lifting others\' spirits, especially while easing their own pain'],
+    'Visionary': ['Sees past the mundane to what could be, and pushes society toward it.', 'convincing others to believe in their vision and follow it']
+  };
+  function archTip(name, isNature) {
+    var a = null; for (var k in ARCH_SUM) if (k.toLowerCase() === String(name || '').trim().toLowerCase()) a = ARCH_SUM[k];
+    return a ? name + ': ' + a[0] + ' Regains Willpower by ' + a[1] + '.' : '';
+  }
+  function clanTip(c) { var cl = CLANS[c.info.clan]; return cl && cl.weak ? c.info.clan + ' weakness: ' + cl.weak : ''; }
+  function genTip(c) { var g = genInfo(c); return ord(c.info.generation) + ' Generation: blood pool up to ' + g.blood + ', up to ' + g.turn + ' blood a turn.'; }
   var BK_FLD = { 'info.nature': 'nature', 'info.demeanor': 'demeanor' };
   function fld(c, label, path, value, extra, ed) {
-    return '<label class="fld"><span class="cm-lbl"' + (BK_FLD[path] ? ' data-bk="' + BK_FLD[path] + '"' : '') + '>' + label + (c ? noteBtn(c, path, label, ed !== false) : '') + '</span><input data-f="' + path + '" value="' + esc(value) + '"' + (extra || '') + '></label>';
+    var tip = c && path === 'info.nature' ? archTip(value, true) : c && path === 'info.demeanor' ? archTip(value, false) : '';
+    return '<label class="fld"><span class="cm-lbl"' + (BK_FLD[path] ? ' data-bk="' + BK_FLD[path] + '"' : '') + (tip ? ' data-sum="' + esc(tip) + '"' : '') + '>' + label + (c ? noteBtn(c, path, label, ed !== false) : '') + '</span><input data-f="' + path + '" value="' + esc(value) + '"' + (extra || '') + '></label>';
   }
   function clanSelect(c) {
     if (isThinTpl(c)) return '<label class="fld"><span class="cm-lbl" data-bk="clan">Clan</span><select disabled aria-describedby="thinClanNote"><option>Caitiff</option></select><small class="muted" id="thinClanNote">Thin Blood is always Caitiff.</small></label>';
-    return '<label class="fld"><span class="cm-lbl" data-bk="clan">Clan' + noteBtn(c, 'info.clan', 'Clan', true) + '</span><select data-f="info.clan" data-rr><option value="">Choose…</option>' +
+    return '<label class="fld"><span class="cm-lbl" data-bk="clan"' + (clanTip(c) ? ' data-sum="' + esc(clanTip(c)) + '"' : '') + '>Clan' + noteBtn(c, 'info.clan', 'Clan', true) + '</span><select data-f="info.clan" data-rr><option value="">Choose…</option>' +
       Object.keys(CLANS).map(function (k) { return '<option' + (c.info.clan === k ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('') + '</select></label>';
   }
   function addCtl(k, ph, list, d) {
@@ -9044,18 +9233,19 @@ V1.5
         fld(c, 'Name', 'info.name', c.info.name) + fld(c, 'Player', 'info.player', c.info.player) + window.cmChrFld(c, fld(c, 'Chronicle', 'info.chronicle', c.info.chronicle)) +
         fld(c, 'Nature', 'info.nature', c.info.nature, ' list="dl-arch"') + fld(c, 'Demeanor', 'info.demeanor', c.info.demeanor, ' list="dl-arch"') + fld(c, 'Concept', 'info.concept', c.info.concept) +
         clanSelect(c) +
-        (c.mode === 'edit' ? '<label class="fld"><span class="cm-lbl">Generation</span><input type="number" min="3" max="15" data-f="info.generation" data-num data-rr value="' + c.info.generation + '"></label>' : '') +
+        (c.mode === 'edit' ? '<label class="fld"><span class="cm-lbl" data-sum="' + esc(genTip(c)) + '">Generation</span><input type="number" min="3" max="15" data-f="info.generation" data-num data-rr value="' + c.info.generation + '"></label>' : '') +
         fld(c, 'Sire', 'info.sire', c.info.sire) +
         '</div></div></section>';
     }
     var I = c.info;
     var items = [['Player', 'player'], ['Chronicle', 'chronicle'], ['Clan', 'clan'], ['Nature', 'nature'], ['Demeanor', 'demeanor'], ['Concept', 'concept'], ['Generation', null], ['Sire', 'sire']];
-    return '<section class="card" data-pv="sec:sheet:identity"><div class="card-head"><h2>' + dblF('info.name', I.name, esc(I.name || 'Unnamed'), { label: 'Name' }) + noteBtn(c, 'info.name', 'Name', notesEd) + '</h2>' + (I.clan ? '<span class="chip" data-pvc>' + esc(I.clan) + ' · ' + ord(I.generation) + ' generation</span>' : '') + '<span class="pv-a"></span></div>' +
+    return '<section class="card" data-pv="sec:sheet:identity"><div class="card-head"><h2>' + dblF('info.name', I.name, esc(I.name || 'Unnamed'), { label: 'Name' }) + noteBtn(c, 'info.name', 'Name', notesEd) + '</h2>' + (I.clan ? '<span class="chip" data-pvc data-sum="' + esc([clanTip(c), genTip(c)].filter(Boolean).join(' ')) + '">' + esc(I.clan) + ' · ' + ord(I.generation) + ' generation</span>' : '') + '<span class="pv-a"></span></div>' +
       '<div class="info-wrap">' + portraitHTML(c, false) + '<dl class="info-view">' + items.map(function (x) {
         var v = x[1] ? I[x[1]] : ord(I.generation);
         var shown = (x[1] && x[1] !== 'clan') ? dblF('info.' + x[1], v, esc(v || '—'), { label: x[0], list: (x[1] === 'nature' || x[1] === 'demeanor') ? 'dl-arch' : '' }) : esc(v || '—');
         if (x[1] === 'chronicle') shown = window.cmChrView(c, shown);   // locked while it's in a chronicle
-        return '<div><dt' + ({ clan: ' data-bk="clan"', nature: ' data-bk="nature"', demeanor: ' data-bk="demeanor"' }[x[1]] || '') + '>' + x[0] + '</dt><dd>' + shown + (x[1] ? noteBtn(c, 'info.' + x[1], x[0], notesEd) : '') + '</dd></div>';
+        var tip = x[1] === 'nature' ? archTip(v, true) : x[1] === 'demeanor' ? archTip(v, false) : x[1] === 'clan' ? clanTip(c) : !x[1] ? genTip(c) : '';
+        return '<div' + (tip ? ' class="info-tip" data-sum="' + esc(tip) + '"' : '') + '><dt' + ({ clan: ' data-bk="clan"', nature: ' data-bk="nature"', demeanor: ' data-bk="demeanor"' }[x[1]] || '') + '>' + x[0] + '</dt><dd>' + shown + (x[1] ? noteBtn(c, 'info.' + x[1], x[0], notesEd) : '') + '</dd></div>';
       }).join('') + '</dl></div></section>';
   }
   function attrSection(c, ctx, wizard) {
@@ -9344,7 +9534,7 @@ V1.5
     for (i = 0; i < c.willpower.perm; i++) wpBoxes += '<button type="button" class="box' + (i < c.willpower.cur ? ' on' : '') + '" data-act="pool" data-k="wp" data-i="' + i + '" aria-label="Willpower ' + (i + 1) + '"></button>';
     var fort = c.disc.Fortitude || 0, sta = phys(c, 'stamina'), arm = wornArmor(c), ar = arm ? (+arm.rating || 0) : 0, ap = arm ? (+arm.penalty || 0) : 0;
     var hung = hungry(c) ? '<span class="hungry" title="Blood pool is below 7 − ' + esc(virtLabel(c, 'selfControl')) + ' (' + (7 - c.virt.selfControl) + ')">Hungry</span>' : '';
-    var out = '<section class="card" data-pv="sec:play:vitals"><div class="card-head"><h2>' + esc(c.info.name || 'Unnamed') + '</h2><span class="inline">' + actingTag(c) + (c.info.clan ? '<span class="chip" data-pvc>' + esc(c.info.clan) + ' · ' + ord(c.info.generation) + '</span>' : '') + '<button type="button" class="btn small" data-act="toInit">Add to Initiative</button></span></div><div class="vit-grid">' +
+    var out = '<section class="card" data-pv="sec:play:vitals"><div class="card-head"><h2>' + esc(c.info.name || 'Unnamed') + '</h2><span class="inline">' + actingTag(c) + (c.info.clan ? '<span class="chip" data-pvc data-sum="' + esc([clanTip(c), genTip(c)].filter(Boolean).join(' ')) + '">' + esc(c.info.clan) + ' · ' + ord(c.info.generation) + '</span>' : '') + '<button type="button" class="btn small" data-act="toInit">Add to Initiative</button></span></div><div class="vit-grid">' +
       '<div class="vit" data-pv="sub:play:health"><h3 class="sub" data-bk="health">Health</h3><div class="htable">' + boxes + '</div><div class="status">' + esc(status) + '</div>' +
       healthButtons(c) + '</div>' +
       '<div class="vit"><div data-pv="sub:play:blood"><div class="pool-head"><h3 class="sub" data-bk="blood">Blood pool</h3>' + hung + '<strong>' + c.blood.cur + ' / ' + g.blood + '</strong></div><div class="boxes">' + bloodBoxes + '</div>' +
@@ -9352,25 +9542,26 @@ V1.5
         (bloodX(c) > 1 ? ' · <span title="Disciplines, healing and boosts cost double (' + esc(thinGen(c) === 15 ? 'Fifteenth Generation' : 'Thin Blood') + ')">thin blood: 2 per point</span>' : '') +
         (bloodReserve(c) && !pastReserve(c) ? ' · <span title="' + esc(reserveNote(c).replace(/^Past the /, 'The ')) + '">last ' + bloodReserve(c) + ' limited</span>' : '') +
         (pastReserve(c) ? '<span class="reserve-note" role="note">' + esc(reserveNote(c)) + '</span>' : '') +
-        '</div><div class="def-row cols-4" role="group" aria-label="Blood pool"><button class="btn small" data-act="poolAdj" data-k="blood" data-d="-1"' + (bloodX(c) > 1 ? ' title="Costs ' + bloodX(c) + ' blood (thin blood)"' : '') + '>Spend 1' + (bloodX(c) > 1 ? ' (' + bloodX(c) + ')' : '') + '</button><button class="btn small" data-act="poolAdj" data-k="blood" data-d="1">Feed +1</button><button class="btn small" data-act="boost" title="Spend blood to raise Physical Attributes">Boost</button>' +
-        (function () { var on = rageNow(c), enc = !!turnNow(); return '<button class="btn small rage-btn' + (on ? ' on' : '') + '" data-act="rage" aria-pressed="' + on + '"' + (on || !enc ? ' aria-disabled="true"' : '') +
-          ' title="' + (on ? 'Raging: wound penalties (dice and speed) are ignored for the rest of this round' : !enc ? 'Rage lasts one round of an encounter: start one in the Initiative tracker' : 'Spend 1 blood' + (bloodX(c) > 1 ? ' (' + bloodX(c) + ', thin blood)' : '') + ': ignore wound penalties, dice and speed, for this round') + '">' + (on ? 'Raging' : 'Rage') + '</button>'; })() +
-        '</div>' + boostLine(c) +
+        '</div><div class="def-row cols-3" role="group" aria-label="Blood pool"><button class="btn small" data-act="poolAdj" data-k="blood" data-d="-1"' + (bloodX(c) > 1 ? ' title="Costs ' + bloodX(c) + ' blood (thin blood)"' : '') + '>Spend 1' + (bloodX(c) > 1 ? ' (' + bloodX(c) + ')' : '') + '</button><button class="btn small" data-act="poolAdj" data-k="blood" data-d="1">Feed +1</button><button class="btn small" data-act="boost" title="Spend blood to raise Physical Attributes">Boost</button>' +
+'</div>' + boostLine(c) +
       '</div><div data-pv="sub:play:willpower"><div class="pool-head" style="margin-top:8px"><h3 class="sub" data-bk="wp">Willpower</h3><strong>' + c.willpower.cur + ' / ' + c.willpower.perm + '</strong></div><div class="boxes wp">' + wpBoxes + '</div>' +
-      '<div class="def-row" role="group" aria-label="Willpower"><button class="btn small" data-act="poolAdj" data-k="wp" data-d="-1">Spend 1</button><button class="btn small" data-act="poolAdj" data-k="wp" data-d="1">Regain 1</button></div></div></div>' +
+      '<div class="def-row cols-3" role="group" aria-label="Willpower"><button class="btn small" data-act="poolAdj" data-k="wp" data-d="-1">Spend 1</button><button class="btn small" data-act="poolAdj" data-k="wp" data-d="1">Regain 1</button>' +
+        (function () { var on = rageNow(c), enc = !!turnNow(); return '<button class="btn small rage-btn' + (on ? ' on' : '') + '" data-act="rage" aria-pressed="' + on + '"' + (on || !enc ? ' aria-disabled="true"' : '') +
+          ' title="' + (on ? 'Raging: wound penalties (dice and speed) are ignored for the rest of this round' : !enc ? 'Rage lasts one round of an encounter: start one in the Initiative tracker' : 'Spend 1 Willpower: ignore wound penalties, dice and speed, for this round') + '">' + (on ? 'Raging' : 'Rage') + '</button>'; })() +
+        '</div></div></div>' +
       /* Collapsible like the Damage module's "Average damage expected" row; the summary shows soak and initiative. */
       '<div class="vit" data-pv="sub:play:quick"><h3 class="pre-h"><button type="button" class="pre-toggle plan" data-act="qrefToggle" aria-expanded="' + qrefOpen() + '"><span class="plan-label">Quick reference</span>' +
       '<span class="plan-val">Soak ' + (sta + fort + ar) + ' · ' + iniText(c) + '</span><svg class="chev" viewBox="0 0 14 14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5l4 4 4-4"></path></svg></button></h3>' +
       '<dl class="stats"' + (qrefOpen() ? '' : ' hidden') + '>' +
-      '<dt>Initiative <span class="muted small">(' + esc(iniInfo(c).full) + (c.disc.Celerity ? '; Celerity dots used for extra actions don\'t count' : '') + ')</span></dt><dd>' + iniText(c) + '</dd>' +
+      '<dt>Initiative <span class="muted small">(' + esc(iniInfo(c).full) + (c.disc.Celerity && !hbPhys() ? '; Celerity dots used for extra actions don\'t count' : '') + ')</span></dt><dd>' + iniText(c) + '</dd>' +
       '<dt>Soak bashing / lethal</dt><dd>' + (sta + fort + ar) + '</dd>' +
-      '<dt>Soak aggravated: fangs &amp; claws</dt><dd>' + (fort + ar) + '</dd>' +
-      '<dt>Soak aggravated: fire &amp; sunlight</dt><dd>' + fort + '</dd>' +
+      '<dt>Soak aggravated: fangs &amp; claws</dt><dd>' + ((hbDisc(c, 'Fortitude') >= 5 ? sta : 0) + fort + ar) + '</dd>' +
+      '<dt>Soak aggravated: fire &amp; sunlight</dt><dd>' + ((hbDisc(c, 'Fortitude') >= 5 ? sta : 0) + fort) + '</dd>' +
       (arm ? '<dt>Armor: ' + esc(arm.name || 'worn') + (ap ? ' <span class="muted small">(penalty ' + (store.settings.armorAtk ? 'includes' : 'not on') + ' attacks &amp; damage)</span>' : '') + '</dt><dd>+' + ar + (ap ? ', −' + ap + ' Dex' : '') + '</dd>' : '') +
       (function () { var sp = smSpeeds(c); return sp ? '<dt>Movement per turn' + (sp.capped ? ' <span class="muted small">(slowed: ' + esc(sp.wound) + ')</span>' : '') + '</dt><dd>Walk ' + smNum(sp.walk) + ' · Jog ' + smNum(sp.jog) + ' · Run ' + smNum(sp.run) + ' Meters/Yards</dd>' : ''; })() +
       '<dt>Wound penalty</dt><dd>' + (wp === null ? '—' : wp === 0 ? '0' : '−' + (-wp)) + '</dd>' +
       '<dt>' + esc(c.morality.name || 'Humanity') + '</dt><dd>' + c.morality.dots + '</dd>' +
-      '<dt>Generation</dt><dd>' + ord(c.info.generation) + '</dd>' +
+      '<dt data-sum="' + esc(genTip(c)) + '">Generation</dt><dd data-sum="' + esc(genTip(c)) + '">' + ord(c.info.generation) + '</dd>' +
       '<dt>XP available</dt><dd>' + xpAvail(c) + '</dd></dl>' +
       (function () {   /* Temp Mod: at the far right, level with CQM / Soak / Defend */
         var n = (c.tmods || []).length, lst = (c.tmods || []).map(function (x) { return labelOf(c, 'attr.' + x.k) + ' ' + (x.n > 0 ? '+' : '−') + Math.abs(x.n) + (x.d ? ' (' + x.d + ')' : ''); }).join(', ');
@@ -9911,10 +10102,171 @@ V1.5
     var key = c.id + ':disc:' + d;
     return '<details class="card fold-sec disc-fold" data-pv="f:disc.' + esc(d) + '" data-fold="' + esc(key) + '"' + (foldOpen(key) ? ' open' : '') + '><summary>' + head + '</summary>';
   }
+  /* Hovering a learned Discipline dot shows that level in a line; clicking it opens the Disciplines tab at that level.
+     Summaries are our own words (the rulebook text itself is only read from the user's PDF, on the Disciplines tab). */
+  var DISC_LV = {
+    Animalism: ['Talk with an animal by meeting its eyes, and give it simple orders.', 'Call animals of one kind from the area to come to you.', 'Dampen a target\'s passions with a look or touch: mortals turn listless and passive.', 'Send your mind into an animal\'s body and control it.', 'Push your own frenzy onto someone nearby, who frenzies in your place.'],
+    Auspex: ['Sharpen all five senses far past human limits (sudden glare or noise can overwhelm them).', 'Read the colors of someone\'s aura: their mood, and hints of what they are.', 'Handle an object to pick up impressions of who held it and what happened around it.', 'Read a mind\'s surface thoughts, or send your own thoughts into it.', 'Leave your body and travel as an unseen astral form.'],
+    Chimerstry: ['A small, still illusion that fools one sense.', 'A still illusion that fools every sense.', 'Make an illusion move.', 'An illusion that stays even when you stop watching it.', 'An illusion so real to its target that it can hurt them.'],
+    Dementation: ['Stir up or dull a target\'s emotions.', 'Make a target see and hear unsettling things that aren\'t there.', 'Read meaning in chaos: a person\'s true nature, or a hidden pattern.', 'Your words drive listeners into a frenzy of rage or fear.', 'Fill a target\'s mind with madness (several derangements) for a time.'],
+    Dominate: ['A one-word order, obeyed at once (needs eye contact).', 'Plant a detailed command, which can wait for a trigger.', 'Erase, change or invent a target\'s memories.', 'Over time, make a target loyal and easier to Dominate.', 'Take over a mortal\'s body completely.'],
+    Obfuscate: ['Stay unseen while you keep still and in cover.', 'Move while unnoticed, as long as you don\'t draw attention.', 'Be seen as someone else, plain or a face you choose.', 'Vanish even while someone is watching you.', 'Hide others with you as well.'],
+    Obtenebration: ['Shape and move nearby shadows, or wrap yourself in them.', 'A cloud of supernatural darkness that blinds and chills.', 'Shadow tentacles that grab and crush.', 'Become partly shadow, with tentacles of your own.', 'Turn into living shadow, untouched by physical harm.'],
+    Presence: ['Everyone near is drawn to you and inclined to agree with you.', 'A terrifying display that makes a target flee or cower.', 'Make someone devoted to you for a time.', 'Call someone you\'ve met: they come to you.', 'So overwhelming that no one dares act against you.'],
+    Protean: ['See in total darkness (your eyes glow red).', 'Grow claws that deal aggravated damage.', 'Sink into bare earth to rest, safe from the sun.', 'Turn into a wolf or a bat.', 'Turn into mist, untouched by most harm.'],
+    Quietus: ['A zone of total silence around you.', 'Turn your blood into a poison that saps a target\'s Stamina.', 'After touching a target, make their own blood choke them.', 'Your blood on a weapon makes its wounds aggravated.', 'Spit caustic blood that deals aggravated damage.'],
+    Serpentis: ['A gaze that freezes a mortal in place.', 'A long, forked tongue that wounds and drinks blood.', 'Take a scaly, supple form: harder to hurt, able to squeeze through gaps.', 'Turn into a great black cobra.', 'Cut out your heart and hide it, so a stake can\'t paralyze you.'],
+    Vicissitude: ['Reshape your own face and body.', 'Reshape another\'s flesh.', 'Reshape bone too, yours or another\'s (it can wound).', 'Take a monstrous war form.', 'Turn parts of your body into blood.']
+  };
+  var DISC_LV_DOTS = {
+    Celerity: function (n) { return n + ' extra ' + (n === 1 ? 'die' : 'dice') + ' on Dexterity rolls, or blood spent on extra actions.'; },
+    Fortitude: function (n) { return n + ' extra ' + (n === 1 ? 'die' : 'dice') + ' to soak bashing, lethal and aggravated damage.'; },
+    Potence: function (n) { return n + ' extra ' + (n === 1 ? 'die' : 'dice') + ' on Strength rolls and Strength damage.'; }
+  };
+  function lvOf(r) { return r && r[3] ? +String(r[3]).replace(/\D/g, '') : 0; }
+  function discDotTip(c, d, n) {
+    var t = '';
+    if (hbPhys() && HB_PHYS[d] && n <= 5) {
+      var x = HB_PHYS[d].lv[n - 1]; t = x[0] + ' (homebrew): ' + x[1].split(/(?<=\.)\s/)[0];
+    } else if (SORCERY.indexOf(d) >= 0) {
+      var so = (c.sorc && c.sorc[d]) || {}, node = discNode(d), pk = pathKey(so.primary || ''), inP = false, nm = [];
+      if (node && pk) node.kids.forEach(function (r) { if (r[0] === 3) inP = pathKey(r[1]) === pk; else if (inP && lvOf(r) === n) nm.push(r[1]); });
+      t = so.primary ? 'Level ' + n + ' of ' + so.primary + (nm.length ? ': ' + nm.join(', ') : '') + '.' : 'Level ' + n + ' of your primary path.';
+    } else {
+      var nd = discNode(d), names = nd ? nd.kids.filter(function (r) { return lvOf(r) === n; }).map(function (r) { return r[1]; }) : [];
+      if (n === 6 && hbPhys() && HB_PHYS[d] && HB_PHYS[d].extra) names.unshift(HB_PHYS[d].extra[1] + ' (homebrew)');
+      var sum = n <= 5 && DISC_LV[d] ? DISC_LV[d][n - 1] : n <= 5 && DISC_LV_DOTS[d] ? DISC_LV_DOTS[d](n) : '';
+      t = names.length ? names.join(', ') + (sum ? ': ' + sum : '') : sum;
+    }
+    if (t && !/[.!?]$/.test(t)) t += '.';
+    return d + ' ' + n + (t ? ' · ' + t : '') + ' Click to read it on the Disciplines tab.';
+  }
+  /* Open the Disciplines tab at one level of a Discipline: its section unfolded, that level's powers opened and scrolled to. */
+  function discGo(el) {
+    var c = cur(), d = el.dataset.d, n = +el.dataset.n; if (!c || !d) return;
+    hideTip(); foldSet(c.id + ':disc:' + d, true);
+    if (activeTab() !== 'disc') { c.ui.tab = 'disc'; inline = null; save(); render(); }
+    var sec = Array.prototype.filter.call(document.querySelectorAll('#cmSheet details.disc-fold'), function (x) { return x.getAttribute('data-pv') === 'f:disc.' + d; })[0];
+    if (!sec) return;
+    sec.open = true;
+    var hits = Array.prototype.filter.call(sec.querySelectorAll('details.power'), function (p) {
+      var tag = p.querySelector(':scope > summary .cm-tag'); return tag && new RegExp('^Level ' + n + '(\\D|$)').test(tag.textContent.trim());
+    });
+    hits.forEach(function (p) { p.open = true; });
+    var go = hits[0] || sec;
+    go.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    var s = go.querySelector('summary'); if (s) { s.setAttribute('tabindex', '0'); s.focus({ preventScroll: true }); }
+    go.classList.add('lv-flash'); setTimeout(function () { go.classList.remove('lv-flash'); }, 1600);
+  }
+  document.addEventListener('keydown', function (e) { var g = (e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('disc-go') ? e.target : null; if (g) { e.preventDefault(); g.click(); } });
+  /* What a trait's rating means, following the V20 rulebook's dot descriptions (reworded, not quoted). Hovering any dot of a
+     trait shows the character's current rating; a rating whose description builds on lower ones (Resources) shows those too. */
+  var ATTR_LV = {
+    strength: ['Poor: can lift about 40 lbs (20 kg).', 'Average: can lift about 100 lbs (50 kg).', 'Good: can lift about 250 lbs (just over 100 kg).', 'Exceptional: can lift about 400 lbs (nearly 200 kg).', 'Outstanding: can lift about 650 lbs (nearly 300 kg), enough to crush a skull in one hand.'],
+    dexterity: ['Poor: clumsy and awkward, a danger with a gun.', 'Average: not clumsy, but no dancer either.', 'Good: some real athletic potential.', 'Exceptional: could be an acrobat.', 'Outstanding: moves with a fluid, almost superhuman grace.'],
+    stamina: ['Poor: bruises at the slightest knock.', 'Average: reasonably healthy, can take a punch or two.', 'Good: in good shape and rarely ill.', 'Exceptional: could run, and maybe win, any marathon.', 'Outstanding: a constitution of near-legendary toughness.'],
+    charisma: ['Poor: something about you seems a little shady.', 'Average: generally likable, with a few friends.', 'Good: people trust you without being asked to.', 'Exceptional: real personal magnetism.', 'Outstanding: whole peoples could follow your lead.'],
+    manipulation: ['Poor: few words, and they rarely work.', 'Average: can fool some people some of the time, like anyone.', 'Good: never pays full price.', 'Exceptional: could be a politician or a cult leader.', 'Outstanding: could talk someone into confessing to the Prince for you.'],
+    appearance: ['Poor: off-putting at first sight, unkempt or plain ugly.', 'Average: blends into a crowd.', 'Good: people want to buy you a drink.', 'Exceptional: people go out of their way to meet you.', 'Outstanding: unforgettable.'],
+    perception: ['Poor: oblivious, wrapped up in yourself.', 'Average: misses the subtle, but sees the big picture.', 'Good: picks up moods, textures and small changes around you.', 'Exceptional: almost nothing gets past you.', 'Outstanding: notices things almost beyond human senses.'],
+    intelligence: ['Poor: not the brightest.', 'Average: smart enough to know you\'re ordinary.', 'Good: more enlightened than most.', 'Exceptional: truly brilliant.', 'Outstanding: a certified genius.'],
+    wits: ['Poor: slow on the uptake, the butt of jokes.', 'Average: knows when to bet and when to fold.', 'Good: rarely surprised or lost for words.', 'Exceptional: the one whose comebacks others wish they\'d thought of.', 'Outstanding: thinks and reacts almost faster than you can act.']
+  };
+  var TS_LV = ['Novice', 'Practiced', 'Competent', 'Expert', 'Master'], K_LV = ['Student', 'College', 'Masters', 'Doctorate', 'Scholar'];
+  var ABIL_LV = {
+    alertness: ['not a mindless drone.', 'a habitual eavesdropper.', 'keeps a sharp eye on the surroundings.', 'rarely caught off guard, from caution or paranoia.', 'senses as keen as a wild animal\'s.'],
+    athletics: ['an active childhood.', 'high-school athlete level.', 'a talented lifelong amateur.', 'a professional athlete.', 'an Olympic medalist.'],
+    awareness: ['now and then feels that something is wrong.', 'sometimes gets odd vibes from a direction or a place.', 'walks into a room and knows something strange is going on there.', 'with focus, can tell whether someone or something in a group is supernatural.', 'knows by instinct whether something or someone is supernatural.'],
+    brawl: ['got picked on as a kid.', 'the odd bar fight.', 'fights regularly and usually walks away in better shape.', 'could compete seriously in mixed martial arts.', 'there\'s a video somewhere of you dropping three men in seconds.'],
+    empathy: ['offers the occasional shoulder to cry on.', 'sometimes feels another\'s pain as your own.', 'sharp insight into what drives people.', 'almost impossible to lie to.', 'no human soul holds secrets from you.'],
+    expression: ['past bad notebook poetry.', 'could lead a college debate team.', 'could make it as a writer.', 'award-winning work.', 'tech visionaries ask for your input.'],
+    intimidation: ['a shady teenager.', 'a street thug.', 'a drill sergeant.', 'your air of authority alone cows passersby.', 'can scare off vicious animals.'],
+    leadership: ['captained a kids\' sports team.', 'student body president.', 'an effective CEO.', 'presidential material.', 'could be a nation\'s beloved dictator.'],
+    streetwise: ['knows who\'s holding.', 'respected on the street.', 'could run a gang.', 'has little to fear in the worst neighborhoods.', 'if you haven\'t heard it, nobody said it.'],
+    subterfuge: ['tells the odd white lie.', 'lies as easily as any vampire.', 'a criminal lawyer.', 'a deep-cover agent.', 'the very last person anyone would suspect.'],
+    animalken: ['a domestic horse will let you pet it.', 'can housebreak a puppy.', 'could train a guide dog.', 'a circus trainer.', 'can tame wild beasts with no supernatural help.'],
+    crafts: ['high-school shop class.', 'developing a style of your own.', 'could open your own shop.', 'writes the manuals in your field.', 'craftsmanship and insight almost without peer.'],
+    drive: ['can handle an automatic.', 'can drive stick.', 'a professional trucker.', 'a stock-car racer or tank driver.', 'can make any car, cheap or exotic, sing.'],
+    etiquette: ['knows when to keep quiet.', 'has been to a black-tie event or two.', 'knows even the odd silverware.', 'royalty would find you charming.', 'with the right guests at dinner, could end a war, or start one.'],
+    firearms: ['had a BB gun as a kid.', 'spends the odd hour at the gun club.', 'has survived a firefight or two.', 'could shoot people for a living.', 'has practiced since the first repeating rifles.'],
+    larceny: ['can pick a simple lock.', 'could run a street-corner shell game.', 'can open an ordinary locked window from outside.', 'can doctor a passport or ID.', 'could get into (or out of) a major bank\'s central vault.'],
+    melee: ['holds a knife the right way.', 'the odd street fight.', 'could make a college fencing team.', 'could keep order in the Prince\'s court.', 'enemies would sooner face a SWAT team than your blade.'],
+    performance: ['could sing in a church choir.', 'online videos with a six-figure view count.', 'almost always has a gig booked.', 'talent for national fame.', 'a virtuoso without equal.'],
+    stealth: ['can hide in a dark room.', 'can shadow someone from streetlight to streetlight.', 'finds prey night after night with little trouble.', 'moves silently over dry leaves.', 'as stealthy as a Nosferatu elder.'],
+    survival: ['can get through a night outdoors.', 'roughs it regularly.', 'can tell edible forage from poisonous or spoiled.', 'could live for months in a hostile wilderness of your choice.', 'could be dropped naked in the mountains and do fine.'],
+    academics: ['knows a few basic dates and facts of history.', 'can quote the classics and tell cultural movements apart.', 'could publish in a scholarly journal.', 'a professor emeritus.', 'recognized worldwide as one of the leading experts of the age.'],
+    computer: ['can use touchscreens and point-and-click interfaces.', 'comfortable with common programs and the Internet.', 'at home at a text command prompt.', 'could make a very comfortable living as a consultant.', 'understands the toolkits and data structures of a huge range of programming languages.'],
+    finance: ['a few business classes.', 'some practical experience, keeps tidy books.', 'would make a good stockbroker.', 'corporations follow your financial lead.', 'could turn twenty dollars into a fortune.'],
+    investigation: ['can sift a web search for clues.', 'a police officer.', 'a private detective.', 'a federal agent.', 'a legendary detective.'],
+    law: ['knows how to plead a traffic ticket.', 'studying for, or just passed, the bar.', 'can make a living practicing law, and probably does.', 'partner material, if not already.', 'could find the loopholes in the Devil\'s own contracts.'],
+    medicine: ['has taken a CPR course.', 'premed or paramedic.', 'a general practitioner.', 'can perform transplants.', 'a pioneer respected by the world\'s medical community.'],
+    occult: ['runs a blog about the eerie.', 'suspects some of the rumors hold truth.', 'has heard a lot and seen a little firsthand.', 'can spot false sources and make good guesses about the rest.', 'knows most of the basic truths of the hidden world.'],
+    politics: ['an activist who can pay a fine online.', 'a political science major who can request public records.', 'a campaign manager or talk-radio host; clerks help you with the paperwork.', 'senator level: you get to see what the press doesn\'t.', 'could pick the next president; the archives are opened for you.'],
+    science: ['knows most high-school basics.', 'familiar with the major theories.', 'could teach high-school science.', 'can push your field\'s knowledge forward.', 'a Nobel Prize is waiting for you.'],
+    technology: ['simple modifications and repairs.', 'could earn a living in assembly or repair.', 'can design new technology to meet a set of requirements.', 'the question is never whether it can be done, only how.', 'a visionary who shapes how people use devices.']
+  };
+  var ABIL_OTHER = {   /* Hobby Talents, Professional Skills and Expert Knowledges (custom Abilities) */
+    talent: ['has dabbled.', 'a good grasp of the basics.', 'other practitioners see you as skilled.', 'knows the subtle nuances of the Talent.', 'could write the book on it, and maybe has.'],
+    skill: ['has apprenticed.', 'has a handle on the basics.', 'could make a modest living at it.', 'knows the esoteric uses and is rarely at a loss.', 'an acknowledged authority in the field.'],
+    knowledge: ['an undergraduate course or a few books.', 'perhaps a minor in the field.', 'might hold a degree; well read in what\'s been written.', 'well versed in what hasn\'t been written.', 'knows the hidden mysteries of the field.']
+  };
+  var BG_LV = {
+    'Allies': ['One ally of moderate influence and power.', 'Two allies, both of moderate power.', 'Three allies, one of them quite influential.', 'Four allies, one of them very influential.', 'Five allies, one of them extremely influential.'],
+    'Alternate Identity': ['New to the identity game: sometimes you slip and forget the other persona.', 'Well grounded in the identity: convincing as a doctor, lawyer, smuggler or capable spy.', 'A fair reputation as the persona, with name recognition where you\'ve infiltrated.', 'The identity has respect and trust where you\'ve infiltrated.', 'Commands respect where you\'ve infiltrated, with some influence and the trust of its leaders.'],
+    'Black Hand Membership': ['A grunt: can call on one Black Hand member once a story.', 'Known and respected: can call on two members once a story.', 'Held in regard: can call on five members once a story.', 'A hero of the Hand: can call on seven members twice a story (with just cause), and lead large numbers into action.', 'Black Hand legend: can call on twelve members twice a story (with just cause), and lead them into action.'],
+    'Contacts': ['One major contact.', 'Two major contacts.', 'Three major contacts.', 'Four major contacts.', 'Five major contacts.'],
+    'Domain': ['A single small building, like a house or a bar: enough for a basic haven.', 'A large structure (church, factory, warehouse) with easily controlled access.', 'A high-rise, city block or key intersection, with places to hide and controlled access.', 'A place with built-in protection: a sewer section, tunnel network, or hilltop enclave.', 'A whole neighborhood, ethnic district or suburb.'],
+    'Fame': ['Known to a select subculture.', 'A minor celebrity: random people start to recognize you.', 'Greater renown, like a senator or a hugely popular online entertainer.', 'A full-blown celebrity, recognized by the average person.', 'A household name: people name their children after you.'],
+    'Generation': ['Twelfth Generation: blood pool 11, 1 blood a turn.', 'Eleventh Generation: blood pool 12, 1 blood a turn.', 'Tenth Generation: blood pool 13, 1 blood a turn.', 'Ninth Generation: blood pool 14, 2 blood a turn.', 'Eighth Generation: blood pool 15, 3 blood a turn.'],
+    'Herd': ['Three vessels.', 'Seven vessels.', '15 vessels.', '30 vessels.', '60 vessels.'],
+    'Influence': ['Moderately influential: a factor in city politics.', 'Well connected: a force in state politics.', 'A position of influence: a factor in regional politics.', 'Broad personal power: a force in national politics.', 'Vastly influential: a factor in global politics.'],
+    'Mentor': ['An ancilla of little influence, or a Ductus or Pack Priest.', 'Respected: an elder or decorated veteran.', 'Heavily influential: a member of the Primogen or a Bishop.', 'Great power over the city: a Prince or Archbishop.', 'Extraordinarily powerful: perhaps a Justicar or Cardinal.'],
+    'Resources': ['Sufficient: a steady working-class home, with the odd splurge.', 'Moderate: comfortably middle class, a servant or hired help when needed; portable assets keep you at the 1-dot level anywhere for up to six months.', 'Comfortable: a prominent, established member of the community with land and an owned home and good credit; can live at the 1-dot level anywhere, indefinitely.', 'Wealthy: assets mostly in property and investments; when neglected, they keep you at the 3-dot level for a year and the 2-dot level indefinitely.', 'Extremely wealthy: the kind of fortune the media gossips about, with homes in several countries; you travel with 3-dot comforts or better.'],
+    'Retainers': ['One retainer.', 'Two retainers.', 'Three retainers.', 'Four retainers.', 'Five retainers.'],
+    'Rituals': ['Knows a few of the auctoritas ritae.', 'Knows some auctoritas ritae and a few ignoblis ritae.', 'Knows all the auctoritas ritae and some ignoblis ritae; can create new ignoblis ritae in time.', 'Knows all the auctoritas ritae and many ignoblis ritae; can create new ones, and knows of many regional and pack rites.', 'Knows all the auctoritas ritae and dozens of ignoblis ritae; can create new ones, and knows of almost every rite.'],
+    'Status': ['Known: a neonate, or Pack Priest.', 'Respected: an ancilla, or respected Ductus.', 'Influential: an elder, or Templar.', 'Powerful: a member of the Primogen, or a Bishop.', 'Luminary: a Prince, or Archbishop.']
+  };
+  var BG_REFS = { 'Resources': { 2: [1], 3: [1], 4: [3, 2], 5: [3] } };   // ratings whose description builds on lower ones
+  var VIRT_LV = {
+    conscience: ['Uncaring', 'Normal', 'Ethical', 'Righteous', 'Remorseful'],
+    selfControl: ['Unstable', 'Normal', 'Temperate', 'Hardened', 'Total self-mastery'],
+    courage: ['Timid', 'Normal', 'Bold', 'Resolute', 'Heroic']
+  };
+  var WP_LV = ['Spineless', 'Weak', 'Unassertive', 'Diffident', 'Certain', 'Confident', 'Determined', 'Controlled', 'Iron-willed', 'Unshakable'];
+  var HUM_LV = {
+    0: 'Lost to the Beast: no longer playable.',
+    1: 'Barely sentient, on the edge of oblivion: nothing is off-limits, and many can no longer speak sensibly.',
+    2: 'Others\' lives and property mean nothing; twisted pleasures and atrocities, and a pallid, corpselike look.',
+    4: 'Killing is fine if the victim "deserves" it; destruction, theft and injury are tools, and your own agenda comes first.',
+    5: 'Does what it takes to feed; doesn\'t seek out killing or destruction, but accepts them, and is unpleasant company.',
+    7: 'The human norm: follows ordinary morals (no hurting, killing or stealing), with some selfishness; can pass for mortal.',
+    8: 'More human than human: holds to a stricter code than most mortals, rare among Kindred.'
+  };
+  function humLv(n) { return HUM_LV[n] || HUM_LV[n === 3 ? 2 : n === 6 ? 5 : n >= 9 ? 8 : 0]; }
+  function traitDotTip(c, p) {
+    var k = kind(p), nm = split(p)[1], lab = labelOf(c, p), v = val(c, p);
+    if (!(v > 0)) return '';
+    var r = Math.min(v, 5), head = lab + ' ' + v + (v > 5 ? ' (the book describes up to 5)' : '') + ' · ';
+    if (k === 'attr') return ATTR_LV[nm] ? head + ATTR_LV[nm][r - 1] : '';
+    if (k === 'abil') {
+      var g = abilGroup(p), lvw = (g === 'knowledge' ? K_LV : TS_LV)[r - 1], L = ABIL_LV[nm] || ABIL_OTHER[g];
+      return L ? head + lvw + ': ' + L[r - 1].charAt(0).toUpperCase() + L[r - 1].slice(1) : '';
+    }
+    if (k === 'bg') {
+      var B = BG_LV[nm]; if (!B) return '';
+      var refs = (BG_REFS[nm] || {})[r] || [];
+      return head + B[r - 1] + refs.map(function (n) { return ' ' + n + ' dot' + (n > 1 ? 's' : '') + ': ' + B[n - 1]; }).join('');
+    }
+    if (k === 'virt') return VIRT_LV[nm] && virtLabel(c, nm) === { conscience: 'Conscience', selfControl: 'Self-Control', courage: 'Courage' }[nm] ? head + VIRT_LV[nm][r - 1] + '.' : '';
+    if (p === 'willpower') return 'Willpower ' + v + ' · ' + WP_LV[Math.min(v, 10) - 1] + '.';
+    if (p === 'morality') return /^humanity$/i.test((c.morality.name || 'Humanity').trim()) ? 'Humanity ' + v + ' · ' + humLv(Math.min(v, 10)) : '';
+    return '';
+  }
   function discCard(c, d) {
     var rating = c.disc[d] || 0, node = discNode(d);
     var head = '<div class="card-head"><h2>' + esc(d) + noteBtn(c, 'disc.' + d, d, false) + '</h2><span class="inline">' + dotsHTML(c, 'disc.' + d, false) +
       (inClan(c, d) ? '<span class="cm-tag">clan</span>' : '') + '</span></div>';
+    if (hbPhys() && HB_PHYS[d]) return hbDiscCard(c, d, head, node);   // homebrew Potence, Celerity, Fortitude
     if (!node) return discOpen(c, d, head) + '<p class="muted">' + esc(d) + ' isn\'t in the V20 core rulebook (homebrew?), so there\'s no text to show.</p></details>';
     if (SORCERY.indexOf(d) >= 0) return sorcCard(c, d, node, head, rating);
     var powers = node.kids.filter(function (r) { return r[3]; });
@@ -10478,9 +10830,26 @@ V1.5
   }
   function render() {
     sheetWatch();
+    /* Leaving Story Progression (another tab, another character, the Roller) ends editing an entry. */
+    if (jEdit) { var jc = store.view === 'chars' && !gated() ? cur() : null; if (!jc || jc.id !== jEdit.cid || activeTab() !== 'journal') jEdit = null; }
+    /* A redraw while typing (a sync, an account check) keeps the field being typed in: focus, caret and scroll. */
+    var ae = document.activeElement, keep = null;
+    if (ae && ae !== document.body && $('cmSheet') && $('cmSheet').contains(ae) && ae.getAttribute('data-f') && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) {
+      keep = { f: ae.getAttribute('data-f'), ss: null, se: null, st: ae.scrollTop, wy: window.scrollY, h: ae.style.height };
+      try { keep.ss = ae.selectionStart; keep.se = ae.selectionEnd; } catch (e) {}
+    }
     var openD = {}; Array.prototype.forEach.call(document.querySelectorAll('#cmView details[open] > summary, #cmModule details[open] > summary'), function (s) { openD[s.textContent.trim()] = 1; });
     renderInner();
     Array.prototype.forEach.call(document.querySelectorAll('#cmView details > summary, #cmModule details > summary'), function (s) { if (openD[s.textContent.trim()]) s.parentNode.open = true; });
+    if (keep) {
+      var el = $('cmSheet').querySelector('[data-f="' + keep.f.replace(/"/g, '\\"') + '"]');
+      if (el && document.activeElement !== el && !el.disabled && !el.readOnly) {
+        el.focus({ preventScroll: true });
+        try { if (keep.ss != null) el.setSelectionRange(keep.ss, keep.se); } catch (e) {}
+        el.scrollTop = keep.st;
+        if (Math.abs(window.scrollY - keep.wy) > 1) window.scrollTo(window.scrollX, keep.wy);
+      }
+    }
   }
   function renderInner() { shRenderLater = false; hideTip(); applyGate(); var c = gated() ? null : cur(); renderBar(); renderTabs(c); renderModes(c); renderSheet(); renderPick(); renderModule(); if (libOpen) { if (gated()) closeLib(); else renderLib(); } }  // renderLib keeps a folder name being typed
   function commit() { save(); render(); }
@@ -10891,13 +11260,9 @@ V1.5
       if (!t) return toast('Rage lasts one round of an encounter: start one in the Initiative tracker first.');
       if (rageNow(c)) return toast(nm + ' is already raging this round.');
       if (woundPenalty(c) === null) return toast(nm + ' is Incapacitated.');
-      var X = bloodX(c);
-      if (c.blood.cur < X) return toast('Not enough blood' + (X > 1 ? ': thin blood costs ' + X + ' per point' : '') + '.');
-      var wasPast = pastReserve(c);
-      c.blood.cur -= X; noteSpend(c, 1); c.rage = { eid: t.eid, round: t.round };
-      if (!wasPast && pastReserve(c)) toast(reserveNote(c));
-      var lim0 = genInfo(c).turn;
-      toast(spentNow(c) > lim0 ? 'That\'s ' + spentNow(c) + ' blood this turn; the limit for ' + ord(c.info.generation) + ' Generation is ' + lim0 + '.' : nm + ' rages: wound penalties are ignored this round.');
+      if (c.willpower.cur < 1) return toast('Not enough Willpower: Rage costs 1.');
+      c.willpower.cur -= 1; stAdd('wp', 1, c); c.rage = { eid: t.eid, round: t.round };
+      toast(nm + ' rages: wound penalties are ignored this round.');
       return commit();
     },
     poolAdj: function (el) {
@@ -11502,7 +11867,7 @@ V1.5
   $('viewChars').addEventListener('click', function () { setView('chars'); });
   /* The two Character Manager rules live in the roller's Settings > Rules. */
   function bindRollerSettings() {
-    [['cmAggPen', 'aggPen'], ['cmArmorAtk', 'armorAtk']].forEach(function (x) {
+    [['cmAggPen', 'aggPen'], ['cmArmorAtk', 'armorAtk'], ['cmHbPhys', 'hbPhys']].forEach(function (x) {
       var el = $(x[0]); if (!el) return;
       el.checked = !!store.settings[x[1]];
       el.addEventListener('change', function () { store.settings[x[1]] = this.checked; store.settings.touched[x[1]] = true; commit(); });
@@ -11535,10 +11900,12 @@ V1.5
   function knowledgeWarning(names) {
     return names.length ? '<p class="untrained-warn" role="note"><b>Untrained Knowledge:</b> ' + esc(names.join(' and ')) + ' has no dots. A Knowledge normally can\'t be rolled without at least one dot, unless your Storyteller allows it.</p>' : '';
   }
-  var DISC_DICE = [['Celerity', 'attr.dexterity'], ['Potence', 'attr.strength']];
+  var DISC_DICE0 = [['Celerity', 'attr.dexterity'], ['Potence', 'attr.strength']];
+  /* Homebrew Fortitude 4 (Resistance): Fortitude dice on other Stamina rolls too (soak already has them). */
+  function discDice(c) { return hbDisc(c, 'Fortitude') >= 4 ? DISC_DICE0.concat([['Fortitude', 'attr.stamina']]) : DISC_DICE0; }
   /* Celerity dots spent on extra actions this turn (set in the Initiative tracker) don't add to Dexterity rolls. */
   function disciplineBonus(c, paths) {
-    return DISC_DICE.filter(function (d) { return (c.disc[d[0]] || 0) > 0 && paths.indexOf(d[1]) >= 0; }).map(function (d) {
+    return discDice(c).filter(function (d) { return (c.disc[d[0]] || 0) > 0 && paths.indexOf(d[1]) >= 0; }).map(function (d) {
       var used = d[0] === 'Celerity' ? celUsedNow(c) : 0, n = Math.max(0, c.disc[d[0]] - used);
       return [d[0], n, used];
     }).filter(function (x) { return x[1] > 0 || x[2] > 0; });
@@ -11566,15 +11933,17 @@ V1.5
     });
     /* Disciplines that add dice per dot: Celerity to Dexterity rolls, Potence to Strength rolls (V20). */
     var picked = [pb.a, pb.b];
-    disciplineBonus(c, picked).forEach(function (x) { mod += x[1]; mods.push(x[0] + ' +' + x[1] + (x[2] ? ' (' + x[2] + ' on extra actions)' : '')); });
+    var pot = 0;
+    disciplineBonus(c, picked).forEach(function (x) { mod += x[1]; mods.push(x[0] + ' +' + x[1] + (x[2] ? ' (' + x[2] + ' on extra actions)' : '')); if (x[0] === 'Potence') pot = x[1]; });
     /* The roller's Action number (house rule) divides the pool, rounding down; shared with the main roller. */
     var act = R() ? R().getAction() : 1;
-    return { dice: dice, parts: parts, specs: specs, mod: mod, mods: mods, incap: incap, untrainedK: untrainedK, act: act, total: Math.floor(Math.max(0, dice + mod) / act) };
+    return { dice: dice, parts: parts, specs: specs, mod: mod, mods: mods, incap: incap, untrainedK: untrainedK, act: act, total: Math.floor(Math.max(0, dice + mod) / act), pot: pot };
   }
   function pickSummary(c) {
     var pi = poolInfo(c);
     if (!pb.a) return '';
     var sp = pi.specs.length ? '<label class="switch pb-switch"><input type="checkbox" role="switch" data-pbspec' + (pb.spec ? ' checked' : '') + '><span class="track" aria-hidden="true"></span><span class="txt"><strong>Specialty</strong><small>' + esc(pi.specs.join(', ')) + '</small></span></label>' : '';
+    sp += convSwitch('pb', convOffer(c, 'vigor', pi.pot), pb.vig);
     return '<div class="pick-info"><b>' + esc(pi.parts.join(' + ')) + '</b>' + (pi.mods.length ? ' <span class="muted small">' + esc(pi.mods.join(', ')) + '</span>' : '') +
       (pi.act > 1 ? ' <span class="muted small">Action ' + pi.act + ' (÷' + pi.act + ')</span>' : '') +
       ' <span class="cm-tag ' + (pi.total < 1 ? 'warn' : 'on') + '">' + (pi.total < 1 ? 'Not enough dice for action ' + pi.act : pi.total + ' dice') + '</span>' + (pi.incap ? ' <span class="cm-tag warn">Incapacitated</span>' : '') + '</div>' + knowledgeWarning(pi.untrainedK) +
@@ -11593,7 +11962,8 @@ V1.5
     var c = cur(), r = R(); if (!c || !pb.a) return;
     if (!r || !r.mainOn()) return toast('Turn on the Main Roller in Settings > Modules to roll from here.');
     var pi = poolInfo(c);
-    r.setMain({ pool: Math.max(1, pi.dice), diff: pb.diff, spec: pb.spec && pi.specs.length > 0, mod: pi.mod, dmod: 0, ctx: { kind: 'generic', char: c.info.name || 'Unnamed', traits: pi.parts.join(' + '), auto: pi.mods } });
+    r.setMain({ pool: Math.max(1, pi.dice), diff: pb.diff, spec: pb.spec && pi.specs.length > 0, mod: pi.mod, dmod: 0, conv: convOffer(c, 'vigor', pi.pot, pb.vig), ctx: { kind: 'generic', char: c.info.name || 'Unnamed', traits: pi.parts.join(' + '), auto: pi.mods } });
+    pb.vig = false;   // Vigor is paid per roll: the switch starts off again
     /* Remember the last few pools for one-tap reuse. */
     var rec = (c.ui.recent || []).filter(function (x) { return !(x.a === pb.a && x.b === pb.b); });
     rec.unshift({ a: pb.a, b: pb.b, diff: pb.diff, spec: pb.spec }); c.ui.recent = rec.slice(0, 6); save();
@@ -11618,7 +11988,7 @@ V1.5
     var who = c.info.name || 'Unnamed', note = 'Attack with ' + (w.name || 'a weapon') + (m.target ? ', targeting ' + m.label : '');
     r.setMain({ pool: Math.max(1, pool), diff: m.diff, tdiff: m.diffMod || 0, spec: false, mod: mod, dmod: 0, ctx: { kind: 'generic', char: who, traits: 'Dexterity ' + phys(c, 'dexterity') + ' + ' + LABELS[split(skill)[1]] + ' ' + val(c, skill), auto: auto, note: note } });
     var dp = dmgPool(c, w.dmg);
-    if (dp != null) r.setDamage({ pool: Math.max(0, dp + m.dmgMod), diff: 6, ctx: { char: who, traits: (w.name || 'Weapon') + ' ' + w.dmg + (usesStr(w.dmg) && c.disc.Potence ? ' (Potence ' + c.disc.Potence + ')' : ''), auto: m.dmgMod ? ['Targeting/armor ' + (m.dmgMod > 0 ? '+' : '') + m.dmgMod] : [], note: note } });
+    if (dp != null) r.setDamage({ pool: Math.max(0, dp + m.dmgMod), diff: 6, conv: usesStr(w.dmg) ? convOffer(c, 'vigor', c.disc.Potence || 0) : null, ctx: { char: who, traits: (w.name || 'Weapon') + ' ' + w.dmg + (usesStr(w.dmg) && c.disc.Potence ? ' (Potence ' + c.disc.Potence + ')' : ''), auto: m.dmgMod ? ['Targeting/armor ' + (m.dmgMod > 0 ? '+' : '') + m.dmgMod] : [], note: note } });
     var opened = dp != null && r.openModule('damage');
     setView('roller');
     toast((w.name || 'Weapon') + ': Dexterity + ' + LABELS[split(skill)[1]] + (c.disc.Celerity && c.disc.Celerity > celUsedNow(c) ? ' + Celerity ' + (c.disc.Celerity - celUsedNow(c)) : '') + ' at difficulty ' + m.diff + (dp != null ? (opened ? '; damage is ready in the Damage module.' : '; damage is set (the Damage module is off).') : '.'));
@@ -11636,7 +12006,8 @@ V1.5
   function iniPayload(c, name) {
     var i = iniInfo(c);
     var tk = c.tracker || {}, joiner = !!(c.temp && c.temp.remote), bl = bloodPts(c) + celPaidNow(c);
-    return { name: name, mod: i.mod, type: joiner ? 'player' : tk.type || '', cel: i.cel > 0, rev: !tk.type && !!tk.rev, ch: c.id, cd: i.cel, bl: bl, mn: i.note, wnd: i.wp, inc: woundPenalty(c) === null };   // inc: Incapacitated (no initiative, turn skipped)
+    var hb = hbPhys(), cx = hb ? hbCelMax(c) : null;   // homebrew: Rapidity / Fleetness set how many Celerity actions
+    return { hb: hb ? 1 : 0, cx: cx, name: name, mod: i.mod, type: joiner ? 'player' : tk.type || '', cel: hb ? cx > 0 : i.cel > 0, rev: !tk.type && !!tk.rev, ch: c.id, cd: i.cel, bl: bl, mn: i.note, wnd: i.wp, inc: woundPenalty(c) === null };   // inc: Incapacitated (no initiative, turn skipped)
   }
   /* After each save, characters already in the tracker pick up new wounds, Celerity or Dexterity/Wits. */
   function syncInitiative() {
@@ -11723,6 +12094,7 @@ V1.5
     if (t.id === 'cmModSel') { store.cur = t.value; xpMode = false; tabEdit = {}; pb.a = pb.b = null; commit(); return; }
     if (t.dataset && t.dataset.pb) { var c = cur(); pb[t.dataset.pb] = t.value || null; if (!pb.a && pb.b) { pb.a = pb.b; pb.b = null; } pb.spec = false; if (c) { renderModule(); renderPick(); } return; }
     if (t.hasAttribute && t.hasAttribute('data-pbspec')) { pb.spec = t.checked; return; }
+    if (t.dataset && t.dataset.conv === 'pb') { pb.vig = t.checked; return; }
     if (t.hasAttribute && t.hasAttribute('data-pbdiff')) { pb.diff = clamp(parseInt(t.value, 10) || 6, 2, 30); return; }
   });
   document.addEventListener('click', function (e) {
@@ -11744,27 +12116,35 @@ V1.5
      Aggravated needs Fortitude or worn armor; armor helps against fangs and claws, never fire or sunlight. */
   actions.soak = function () { var c = cur(); if (c) soakModal(c, false); };
   /* noArmor: leave worn armor out of this one soak (the window opens with it on again next time, while it's still worn). */
-  function soakModal(c, noArmor) {
-    var fort = c.disc.Fortitude || 0, worn = wornArmor(c), arm = noArmor ? null : worn, ar = arm ? (+arm.rating || 0) : 0, sta = phys(c, 'stamina');
+  var soakRes = false;   // homebrew Resilience switch in the Soak window
+  function soakModal(c, noArmor, keepRes) {
+    if (!keepRes) soakRes = false;
+    var fort = c.disc.Fortitude || 0, cvR = convOffer(c, 'resil', fort, soakRes), resOn = !!(cvR && (soakRes || cvR.free)), worn = wornArmor(c), arm = noArmor ? null : worn, ar = arm ? (+arm.rating || 0) : 0, sta = phys(c, 'stamina');
     var opts = [['normal', 'Normal', 'Bashing or lethal damage', sta + fort + ar, 'Stamina ' + sta + (boostOf(c, 'stamina') ? ' (+' + boostOf(c, 'stamina') + ' blood)' : '') + (fort ? ' + Fortitude ' + fort : '') + (ar ? ' + armor ' + ar : '')]];
     if (fort > 0 || ar > 0) {
-      opts.push(['claws', 'Aggravated: fangs & claws', 'Bites and claws (armor counts)', fort + ar, (fort ? 'Fortitude ' + fort : '') + (fort && ar ? ' + ' : '') + (ar ? 'armor ' + ar : '')]);
-      opts.push(['fire', 'Aggravated: fire & sunlight', 'Armor doesn\'t help here', fort, fort ? 'Fortitude ' + fort : 'Needs Fortitude']);
+      var ag = hbDisc(c, 'Fortitude') >= 5 ? sta : 0;   // homebrew Aegis: Stamina soaks aggravated damage too
+      opts.push(['claws', 'Aggravated: fangs & claws', 'Bites and claws (armor counts)', ag + fort + ar, (ag ? 'Stamina ' + ag + ' + ' : '') + (fort ? 'Fortitude ' + fort : '') + (fort && ar ? ' + ' : '') + (ar ? 'armor ' + ar : '')]);
+      opts.push(['fire', 'Aggravated: fire & sunlight', 'Armor doesn\'t help here', ag + fort, (ag ? 'Stamina ' + ag + ' + ' : '') + (fort ? 'Fortitude ' + fort : 'Needs Fortitude')]);
     }
     openModal('<h2>Soak</h2><p class="muted small">What kind of damage? The roll goes to the main roller at difficulty 6.</p>' +
       (worn ? '<label class="switch soak-arm" for="soakArm"><input type="checkbox" role="switch" id="soakArm"' + (noArmor ? '' : ' checked') + '><span class="track" aria-hidden="true"></span><span class="txt"><strong>Wear armor for this soak</strong><small>' + esc(worn.name || 'Armor') + ', rating ' + (+worn.rating || 0) + '</small></span></label>' : '') +
+      convSwitch('soak', cvR, soakRes) +
+      (hbDisc(c, 'Fortitude') >= 5 && !aegisOn(c) ? '<button type="button" class="btn small soak-aegis" id="soakAegis" title="Resilience on every soak this round, except against sunlight. The cost ignores the Generation limit.">Aegis: Resilience all round (2 blood, 1 Willpower)</button>' : '') +
       '<div class="soak-opts">' + opts.map(function (o) {
-      return '<button type="button" class="soak-opt" data-soak="' + o[0] + '" data-n="' + o[3] + '"' + (o[3] < 1 ? ' disabled' : '') + '><span><b>' + esc(o[1]) + '</b><small>' + esc(o[2]) + ' · ' + esc(o[4]) + '</small></span><span class="soak-n">' + o[3] + '<small>dice</small></span></button>';
+      var au = resOn ? Math.min(fort, o[3]) : 0, dn = o[3] - au;
+      return '<button type="button" class="soak-opt" data-soak="' + o[0] + '" data-n="' + o[3] + '"' + (o[3] < 1 ? ' disabled' : '') + '><span><b>' + esc(o[1]) + '</b><small>' + esc(o[2]) + ' · ' + esc(o[4]) + '</small></span><span class="soak-n">' + dn + '<small>' + (au ? 'dice +' + au + ' auto' : 'dice') + '</small></span></button>';
     }).join('') + '</div>' + (fort > 0 || ar > 0 ? '' : '<p class="muted small">Aggravated damage can only be soaked with Fortitude (or armor, against fangs and claws).</p>') +
       '<div class="acts"><button type="button" class="btn" id="mNo">Cancel</button></div>');
     $('mNo').onclick = closeModal;
-    var sa = $('soakArm'); if (sa) sa.onchange = function () { soakModal(c, !sa.checked); var s2 = $('soakArm'); if (s2) s2.focus(); };
+    var sa = $('soakArm'); if (sa) sa.onchange = function () { soakModal(c, !sa.checked, true); var s2 = $('soakArm'); if (s2) s2.focus(); };
+    var sr = $('cmModal').querySelector('[data-conv="soak"]'); if (sr) sr.onchange = function () { soakRes = this.checked; soakModal(c, noArmor, true); var f = $('cmModal').querySelector('[data-conv="soak"]'); if (f) f.focus(); };
+    if ($('soakAegis')) $('soakAegis').onclick = function () { aegisStart(c); if (aegisOn(c)) { soakModal(c, noArmor, true); var f = $('cmModal').querySelector('.soak-opt:not([disabled])'); if (f) f.focus(); } };
     Array.prototype.forEach.call($('cmModal').querySelectorAll('[data-soak]'), function (bt) {
       bt.onclick = function () {
         var n = +bt.dataset.n, r = R(); closeModal();
         if (!r || !r.mainOn()) return toast('Turn on the Main Roller in Settings > Modules to roll soak.');
         var so = opts.filter(function (o) { return o[0] === bt.dataset.soak; })[0] || [];
-        r.setMain({ pool: n, diff: 6, spec: false, mod: 0, dmod: 0, ctx: { kind: 'soak', char: c.info.name || 'Unnamed', traits: so[4] || '', note: so[1] || '' } });
+        r.setMain({ pool: n, diff: 6, spec: false, mod: 0, dmod: 0, conv: convOffer(c, 'resil', Math.min(fort, n), soakRes), ctx: { kind: 'soak', char: c.info.name || 'Unnamed', traits: so[4] || '', note: so[1] || '' } });
         setView('roller'); r.rollMain();
       };
     });
@@ -11806,16 +12186,23 @@ V1.5
     var z = gearDrag && e.target.closest && e.target.closest('#cmSheet [data-gzone]'); if (!z || z.dataset.gzone === gearDrag.from) return;
     e.preventDefault(); var g = gearDrag; gearDrag = null; moveGear(cur(), g.k, g.id, z.dataset.gzone);
   });
-  actions.defend = function () { var c = cur(); if (!c) return; dfs = { diff: 6, dmod: 0, mod: 0, prior: 0 }; defendModal(c); };
+  actions.defend = function () { var c = cur(); if (!c) return; dfs = { diff: 6, dmod: 0, mod: 0, prior: 0, grap: false }; defendModal(c); };
+  /* Homebrew Flow Like Blood (Celerity 4): dodges ignore the full-defense penalty, and Celerity dice are automatic successes
+     when avoiding a grapple. (Escaping one is left to the table.) */
+  function flowLB(c) { return hbDisc(c, 'Celerity') >= 4; }
   function defendPool(c, o) {
-    var skill = o[2], wp = woundPenalty(c), arm = wornArmor(c), ap = arm ? (+arm.penalty || 0) : 0, auto = [], mod = 0;
+    var skill = o[2], wp = woundPenalty(c), arm = wornArmor(c), ap = arm ? (+arm.penalty || 0) : 0, auto = [], mod = 0, cel = 0, as = 0;
     if (wp) { mod += wp; auto.push('Wounds ' + wp); }
     if (ap) { mod -= ap; auto.push('Armor −' + ap); }
     if (untrained(c, skill) === 'skill') { mod -= 1; auto.push('Untrained −1'); }
-    disciplineBonus(c, ['attr.dexterity']).forEach(function (x) { mod += x[1]; if (x[1]) auto.push(x[0] + ' +' + x[1]); });
-    if (dfs.prior) { mod -= dfs.prior; auto.push('Full defense, defense ' + (dfs.prior + 1) + ' −' + dfs.prior); }
+    disciplineBonus(c, ['attr.dexterity']).forEach(function (x) { mod += x[1]; if (x[1]) auto.push(x[0] + ' +' + x[1]); if (x[0] === 'Celerity') cel = x[1]; });
+    if (dfs.prior) {
+      if (o[0] === 'dodge' && flowLB(c)) auto.push('Flow Like Blood: full dodge pool');
+      else { mod -= dfs.prior; auto.push('Full defense, defense ' + (dfs.prior + 1) + ' −' + dfs.prior); }
+    }
+    if (flowLB(c) && dfs.grap && cel) { mod -= cel; as = cel; auto.push('Flow Like Blood: Celerity ' + cel + ' as auto'); }
     var base = phys(c, 'dexterity') + val(c, skill);
-    return { base: base, mod: mod, total: base + mod + dfs.mod, auto: auto, traits: 'Dexterity ' + phys(c, 'dexterity') + ' + ' + LABELS[split(skill)[1]] + ' ' + val(c, skill) };
+    return { base: base, mod: mod, total: base + mod + dfs.mod, auto: auto, as: as, traits: 'Dexterity ' + phys(c, 'dexterity') + ' + ' + LABELS[split(skill)[1]] + ' ' + val(c, skill) };
   }
   function defendModal(c) {
     var r = R(), lk = r && r.lockedDiff ? r.lockedDiff() : 0, incap = woundPenalty(c) === null;
@@ -11832,11 +12219,15 @@ V1.5
         step('dmod', 'Difficulty mod', sg(dfs.dmod), eff !== diff ? 'Rolls at ' + eff : '') +
         step('mod', 'Dice mod', sg(dfs.mod), '') +
         step('prior', 'Full defense', dfs.prior ? 'Defense ' + (dfs.prior + 1) : 'First', 'Defending all turn: −1 die per earlier defense') +
-      '</div><div class="soak-opts">' + DEF_OPTS.map(function (o) {
+      '</div>' +
+      (flowLB(c) && (c.disc.Celerity || 0) > 0 ? '<label class="switch pb-switch" data-tip="Flow Like Blood: Celerity dice become automatic successes against a clinch, hold or tackle"><input type="checkbox" role="switch" id="defGrap" aria-label="Avoiding a grapple: Flow Like Blood turns Celerity dice into automatic successes"' + (dfs.grap ? ' checked' : '') + '><span class="track" aria-hidden="true"></span><span class="txt"><strong>Avoiding a grapple</strong></span></label>' : '') +
+      '<div class="soak-opts">' + DEF_OPTS.map(function (o) {
         var p = defendPool(c, o), note = o[0] === 'parry' && !hasWeapon ? ' No melee weapon equipped.' : o[0] === 'block' && !(c.disc.Fortitude || wornArmor(c)) ? ' Bashing only, without Fortitude or armor.' : '';
-        return '<button type="button" class="soak-opt" data-def="' + o[0] + '"' + (incap || p.total < 1 ? ' disabled' : '') + '><span><b>' + o[1] + '</b><small>' + esc(p.traits) + (p.auto.length || dfs.mod ? ' · ' + esc(p.auto.concat(dfs.mod ? ['Mod ' + sg(dfs.mod)] : []).join(', ')) : '') + '</small><small>' + esc(o[3] + note) + '</small></span><span class="soak-n">' + Math.max(0, p.total) + '<small>dice</small></span></button>';
+        var dn = Math.max(0, p.total), au = p.as;
+        return '<button type="button" class="soak-opt" data-def="' + o[0] + '"' + (incap || dn + au < 1 ? ' disabled' : '') + '><span><b>' + o[1] + '</b><small>' + esc(p.traits) + (p.auto.length || dfs.mod ? ' · ' + esc(p.auto.concat(dfs.mod ? ['Mod ' + sg(dfs.mod)] : []).join(', ')) : '') + '</small><small>' + esc(o[3] + note) + '</small></span><span class="soak-n">' + dn + '<small>' + (au ? 'dice +' + au + ' auto' : 'dice') + '</small></span></button>';
       }).join('') + '</div><div class="acts"><button type="button" class="btn" id="mNo">Cancel</button></div>', 'cm-def');
     $('mNo').onclick = closeModal;
+    if ($('defGrap')) $('defGrap').onchange = function () { dfs.grap = this.checked; defendModal(c); $('defGrap').focus(); };
     Array.prototype.forEach.call($('cmModal').querySelectorAll('[data-dstep]'), function (b) {
       b.onclick = function () {
         var k = b.dataset.dstep, d = +b.dataset.d;
@@ -11852,7 +12243,7 @@ V1.5
       bt.onclick = function () {
         var o = DEF_OPTS.filter(function (x) { return x[0] === bt.dataset.def; })[0], p = defendPool(c, o), r2 = R(); closeModal();
         if (!r2 || !r2.mainOn()) return toast('Turn on the Main Roller in Settings > Modules to roll defenses.');
-        r2.setMain({ pool: Math.max(1, p.base), diff: dfs.diff, spec: false, mod: p.mod + dfs.mod, dmod: dfs.dmod, ctx: { kind: 'generic', char: c.info.name || 'Unnamed', traits: p.traits, auto: p.auto, note: 'Defensive maneuver: ' + o[1] } });
+        r2.setMain({ pool: Math.max(1, p.base), diff: dfs.diff, spec: false, mod: p.mod + dfs.mod, dmod: dfs.dmod, auto: p.as, ctx: { kind: 'generic', char: c.info.name || 'Unnamed', traits: p.traits, auto: p.auto, note: 'Defensive maneuver: ' + o[1] } });
         setView('roller'); r2.rollMain();
       };
     });
@@ -11900,7 +12291,7 @@ V1.5
     ['sweep', 'Sweep', 'dexterity', 'abil.brawl', 1, 0, 'Str', 'bashing', 'Knockdown: the target rolls Dexterity + Athletics (difficulty 8) or falls. With a staff or chain it\'s Melee and the weapon\'s damage.'],
     ['tackle', 'Tackle', 'strength', 'abil.brawl', 1, 0, 'Str+1', 'bashing', 'Knockdown: you both roll Dexterity + Athletics (difficulty 7) or fall. Even standing, the target has +1 difficulty next turn.']
   ];
-  actions.cqm = function () { var c = cur(); if (!c) return; cqs = { dmod: 0, mod: 0, spec: false }; cqmModal(c); };
+  actions.cqm = function () { var c = cur(); if (!c) return; cqs = { dmod: 0, mod: 0, spec: false, vig: false }; cqmModal(c); };
   function cqmWeapon(c) { return c.weapons.filter(function (w) { return w.equipped && w.kind === 'melee' && !w.natural; })[0] || null; }
   function cqmDmg(c, o) {
     if (!o[6]) return null;
@@ -11916,9 +12307,10 @@ V1.5
     if (ap) { mod -= ap; auto.push('Armor −' + ap); }
     if (o[5]) { mod += o[5]; auto.push('Accuracy +' + o[5]); }
     if (untrained(c, skill) === 'skill') { mod -= 1; auto.push('Untrained −1'); }
-    disciplineBonus(c, ['attr.' + attr]).forEach(function (x) { mod += x[1]; if (x[1]) auto.push(x[0] + ' +' + x[1]); });
+    var pot = 0;
+    disciplineBonus(c, ['attr.' + attr]).forEach(function (x) { mod += x[1]; if (x[1]) auto.push(x[0] + ' +' + x[1]); if (x[0] === 'Potence') pot = x[1]; });
     var base = phys(c, attr) + val(c, skill);
-    return { base: base, mod: mod, total: base + mod + cqs.mod, auto: auto, traits: LABELS[attr] + ' ' + phys(c, attr) + ' + ' + LABELS[split(skill)[1]] + ' ' + val(c, skill) };
+    return { pot: pot, base: base, mod: mod, total: base + mod + cqs.mod, auto: auto, traits: LABELS[attr] + ' ' + phys(c, attr) + ' + ' + LABELS[split(skill)[1]] + ' ' + val(c, skill) };
   }
   function cqmModal(c) {
     var incap = woundPenalty(c) === null, sg = function (n) { return (n > 0 ? '+' : n < 0 ? '−' : '±') + Math.abs(n); };
@@ -11933,13 +12325,15 @@ V1.5
         var sp = ['attr.strength', 'attr.dexterity', 'abil.brawl', 'abil.melee'].filter(function (k) { return c.spec[k] && specAllowed(c, k); }).map(function (k) { return LABELS[split(k)[1]] + ': ' + c.spec[k]; });
         return '<label class="switch pb-switch cqm-spec"><input type="checkbox" role="switch" id="cqmSpec"' + (cqs.spec ? ' checked' : '') + '><span class="track" aria-hidden="true"></span><span class="txt"><strong>Specialty</strong><small>' + (sp.length ? esc(sp.join(' · ')) : 'Tens count as two successes, if a specialty applies to the maneuver') + '</small></span></label>';
       })() +
+      (function () { var cv = convOffer(c, 'vigor', c.disc.Potence || 0); if (cv) cv.note = 'Clinch, Hold and Tackle: ' + cv.note.charAt(0).toLowerCase() + cv.note.slice(1); return convSwitch('cqm', cv, cqs.vig); })() +
       (act > 1 ? '<p class="muted small" style="margin:0">Action ' + act + ': each pool is divided by ' + act + ' (rounding down). It goes back to 1 after the roll.</p>' : '') + '<div class="soak-opts">' + CQM_OPTS.map(function (o) {
-        var p = cqmPool(c, o), d = cqmDmg(c, o), diff = clamp(6 + o[4] + cqs.dmod, 2, 10), n = Math.floor(Math.max(0, p.total) / act);
-        return '<button type="button" class="soak-opt" data-cqm="' + o[0] + '"' + (incap || n < 1 ? ' disabled' : '') + '><span><b>' + o[1] + '</b><small>' + esc(p.traits) + ' · difficulty ' + diff +
-          ' · ' + (d ? 'damage ' + esc(d.text) : o[0] === 'hold' ? 'no damage' : '') + (p.auto.length || cqs.mod ? ' · ' + esc(p.auto.concat(cqs.mod ? ['Mod ' + sg(cqs.mod)] : []).join(', ')) : '') + (act > 1 ? ' · action ' + act + ' (÷' + act + ')' : '') + '</small><small class="muted">' + esc(o[8]) + '</small></span><span class="soak-n">' + n + '</span></button>';
+        var p = cqmPool(c, o), d = cqmDmg(c, o), diff = clamp(6 + o[4] + cqs.dmod, 2, 10), vg = cqs.vig && o[2] === 'strength' && hbDisc(c, 'Potence') >= 1 ? Math.min(p.pot, Math.max(0, p.total)) : 0, n = Math.floor(Math.max(0, p.total - vg) / act), au = Math.floor(vg / act);
+        return '<button type="button" class="soak-opt" data-cqm="' + o[0] + '"' + (incap || n + au < 1 ? ' disabled' : '') + '><span><b>' + o[1] + '</b><small>' + esc(p.traits) + ' · difficulty ' + diff +
+          ' · ' + (d ? 'damage ' + esc(d.text) : o[0] === 'hold' ? 'no damage' : '') + (p.auto.length || cqs.mod ? ' · ' + esc(p.auto.concat(cqs.mod ? ['Mod ' + sg(cqs.mod)] : []).join(', ')) : '') + (act > 1 ? ' · action ' + act + ' (÷' + act + ')' : '') + '</small><small class="muted">' + esc(o[8]) + '</small></span><span class="soak-n">' + n + (au ? '<small>+' + au + ' auto</small>' : '') + '</span></button>';
       }).join('') + '</div><div class="acts"><button type="button" class="btn" id="mNo">Cancel</button></div>', 'cm-def');
     $('mNo').onclick = closeModal;
     $('cqmSpec').onchange = function () { cqs.spec = this.checked; };
+    var cqv = $('cmModal').querySelector('[data-conv="cqm"]'); if (cqv) cqv.onchange = function () { cqs.vig = this.checked; cqmModal(c); var f = $('cmModal').querySelector('[data-conv="cqm"]'); if (f) f.focus(); };
     Array.prototype.forEach.call($('cmModal').querySelectorAll('[data-qstep]'), function (b) {
       b.onclick = function () {
         var k = b.dataset.qstep, dd = +b.dataset.d;
@@ -11951,9 +12345,9 @@ V1.5
       bt.onclick = function () {
         var o = CQM_OPTS.filter(function (x) { return x[0] === bt.dataset.cqm; })[0], p = cqmPool(c, o), d = cqmDmg(c, o), r2 = R(), who = c.info.name || 'Unnamed'; closeModal();
         if (!r2 || !r2.mainOn()) return toast('Turn on the Main Roller in Settings > Modules to roll maneuvers.');
-        r2.setMain({ pool: Math.max(1, p.base), diff: 6 + o[4], tdiff: o[4], spec: !!cqs.spec, mod: p.mod + cqs.mod, dmod: cqs.dmod, ctx: { kind: 'generic', char: who, traits: p.traits, auto: p.auto, note: 'Close combat: ' + o[1] } });
+        r2.setMain({ pool: Math.max(1, p.base), diff: 6 + o[4], tdiff: o[4], spec: !!cqs.spec, mod: p.mod + cqs.mod, dmod: cqs.dmod, conv: o[2] === 'strength' ? convOffer(c, 'vigor', p.pot, cqs.vig) : null, ctx: { kind: 'generic', char: who, traits: p.traits, auto: p.auto, note: 'Close combat: ' + o[1] } });
         var opened = false;
-        if (d && d.pool != null) { r2.setDamage({ pool: Math.max(0, d.pool), diff: 6, ctx: { char: who, traits: o[1] + ': ' + d.text + (c.disc.Potence && /Strength/.test(d.text) ? ' (Potence ' + c.disc.Potence + ')' : ''), auto: [] } }); opened = r2.openModule('damage'); }
+        if (d && d.pool != null) { r2.setDamage({ pool: Math.max(0, d.pool), diff: 6, conv: /Strength/.test(d.text) ? convOffer(c, 'vigor', c.disc.Potence || 0) : null, ctx: { char: who, traits: o[1] + ': ' + d.text + (c.disc.Potence && /Strength/.test(d.text) ? ' (Potence ' + c.disc.Potence + ')' : ''), auto: [] } }); opened = r2.openModule('damage'); }
         setView('roller'); r2.rollMain();
         toast(o[1] + (d ? (opened ? ': damage (' + d.text + ') is ready in the Damage module.' : ': damage ' + d.text + '.') : o[0] === 'hold' ? ': no damage, the target is held.' : '.'));
       };
@@ -12022,7 +12416,8 @@ V1.5
   actions.qrAll = function () { qr.all = !qr.all; renderModule(); };
   actions.qrRecent = function (el) { var c = cur(), x = c && (c.ui.recent || [])[+el.dataset.i]; if (!x) return; pb.a = x.a; pb.b = x.b; pb.diff = x.diff || 6; pb.spec = !!x.spec; render(); };
   actions.pbRoll = function () { sendPool(true); };
-  actions.pbClear = function () { pb.a = pb.b = null; pb.spec = false; render(); };
+  actions.discGo = discGo;   // a learned Discipline dot: open that level on the Disciplines tab (js3)
+  actions.pbClear = function () { pb.a = pb.b = null; pb.spec = false; pb.vig = false; render(); };
   actions.attack = function (el) { var c = cur(), w = c && c.weapons.filter(function (x) { return x.id === el.dataset.id; })[0]; if (w) attack(c, w); };
   actions.toInit = function () { var c = cur(); if (c) addToInitiative(c); };
   /* Combination Disciplines picker: Free-form edit adds (any, or a homebrew name), Spend XP buys at the book's cost
@@ -12175,7 +12570,7 @@ V1.5
     if (store.view === 'chars' && cur() === c) renderSheet();
   };
   /* Host: a joiner's sheet can be looked at and rolled from, not changed. */
-  var RO_ACTS = { tab: 1, qrTab: 1, qrSame: 1, qrAll: 1, qrRecent: 1, pbSend: 1, pbRoll: 1, pbClear: 1, pbDiff: 1, pbAct: 1, qrefToggle: 1, attack: 1, goChars: 1, ruleGo: 1, soak: 1, defend: 1, newChar: 1, import: 1 };
+  var RO_ACTS = { tab: 1, qrTab: 1, qrSame: 1, qrAll: 1, qrRecent: 1, pbSend: 1, pbRoll: 1, discGo: 1, pbClear: 1, pbDiff: 1, pbAct: 1, qrefToggle: 1, attack: 1, goChars: 1, ruleGo: 1, soak: 1, defend: 1, newChar: 1, import: 1 };
   function roBlock(e) {
     var c = cur(); if (!isReadOnly(c) || !e.target.closest || !e.target.closest('#cmView, #cmModule') || e.target.closest('#cmModal, #cmBar')) return false;
     var t = e.target, a = t.closest('[data-act]');
@@ -12185,7 +12580,7 @@ V1.5
     }
     if (e.type === 'dblclick') { if (t.closest('[data-dbl]')) { e.stopImmediatePropagation(); return true; } return false; }
     /* input / change: picks and the module's character choice are fine; any edit is undone. */
-    if (t.id === 'cmModSel' || t.id === 'charSel' || t.hasAttribute('data-pbspec') || t.hasAttribute('data-pb')) return false;
+    if (t.id === 'cmModSel' || t.id === 'charSel' || t.hasAttribute('data-pbspec') || t.hasAttribute('data-pb') || t.hasAttribute('data-conv')) return false;
     if (t.hasAttribute('data-f') || t.hasAttribute('data-spec') || t.hasAttribute('data-target') || t.hasAttribute('data-trrev') || t.hasAttribute('data-bookweapon') || t.hasAttribute('data-armname')) {
       e.stopImmediatePropagation(); if (e.type === 'change') render(); return true;
     }
@@ -12217,13 +12612,69 @@ V1.5
   function turnNow() { var r = R(); if (!r || !r.turnInfo) return null; var t = r.turnInfo(); return t.encounter && t.eid ? t : null; }
   function actingTag(c) { var t = turnNow(); return t && t.live && t.cur === c.id ? '<span class="cm-tag on acting" title="It\'s this character\'s turn in the Initiative tracker">Acting now</span>' : ''; }
   function celPaidNow(c, t) { t = t || turnNow(); var p = c.celPaid; return t && t.live && p && p.eid === t.eid && p.round === t.round ? p.n : 0; }
-  function celUsedNow(c) { var r = R(); return r && r.celUsed ? r.celUsed(c.id) : 0; }
+  function celUsedNow(c) { if (hbPhys()) return 0; var r = R(); return r && r.celUsed ? r.celUsed(c.id) : 0; }   // homebrew Cat's Grace: Celerity dice always count
   /* Blood spent this turn (one tracker round), for the per-turn limit set by Generation. */
   function spentNow(c) { var t = turnNow(), s = c.spent; return t && s && s.eid === t.eid && s.round === t.round ? s.n : 0; }
-  /* Rage: one blood point (double for thin blood, still one towards the turn's limit) and wound penalties, dice and
+  /* Rage: one Willpower point and wound penalties, dice and
      speed, don't count for the rest of that round of the encounter. */
   function rageNow(c) { var t = turnNow(), g = c && c.rage; return !!(t && g && g.eid === t.eid && g.round === t.round); }
   function noteSpend(c, n) { stAdd('blood', n, c); var t = turnNow(); if (!t) return; c.spent = { eid: t.eid, round: t.round, n: spentNow(c) + n }; }
+  /* Homebrew Vigor (Potence 3) and Resilience (Fortitude 3): a roll's Potence or Fortitude dice become automatic successes
+     for 1 blood, paid when the roll is made. Puissance (Potence 5): one Vigor a round is free (outside an encounter there are
+     no rounds, so it's always free). Aegis (Fortitude 5): 2 blood and 1 Willpower make Resilience free for the whole round. */
+  function sameRound(g) { var t = turnNow(); return !!(t && g && g.eid === t.eid && g.round === t.round); }
+  function vigorFree(c) { return hbDisc(c, 'Potence') >= 5 && !sameRound(c.vigorFree); }
+  function aegisOn(c) { return hbDisc(c, 'Fortitude') >= 5 && sameRound(c.aegis); }
+  function bloodTxt(c) { return bloodX(c) > 1 ? '1 blood (2 points, thin blood)' : '1 blood'; }
+  function convOffer(c, id, dice, on) {
+    if (!c || !(dice > 0)) return null;
+    if (id === 'vigor' && hbDisc(c, 'Potence') < 3) return null;   // Vigor is Potence 3
+    if (id === 'resil' && hbDisc(c, 'Fortitude') < 3) return null;   // Resilience is Fortitude 3
+    var free = id === 'vigor' ? vigorFree(c) : aegisOn(c), what = id === 'vigor' ? 'Potence' : 'Fortitude';
+    return { id: id, ch: c.id, name: id === 'vigor' ? 'Vigor' : 'Resilience', dice: dice, on: !!on || (id === 'resil' && free), free: free,
+      note: what + ' ' + dice + (dice === 1 ? ' die becomes an automatic success' : ' dice become automatic successes') + ' · ' +
+        (free ? (id === 'vigor' ? 'free (Puissance, once a round)' : 'free (Aegis, this round)') : bloodTxt(c)) + (id === 'resil' ? '. Not against sunlight.' : '.') };
+  }
+  function convSwitch(key, cv, on) {
+    if (!cv) return '';
+    /* Just the name; what it does and costs shows on hover (and is read out with the switch). */
+    return '<label class="switch pb-switch conv-pick" data-tip="' + esc(cv.note) + '"><input type="checkbox" role="switch" data-conv="' + key + '" aria-label="' + esc(cv.name + ': ' + cv.note) + '"' + (on || (cv.id === 'resil' && cv.free) ? ' checked' : '') + (cv.id === 'resil' && cv.free ? ' disabled' : '') + '><span class="track" aria-hidden="true"></span><span class="txt"><strong>' + cv.name + '</strong></span></label>';
+  }
+  /* The roller calls this when a roll with a power's switch on is made: pays for it, or says why it can't (no roll then). */
+  window.cmConvUse = function (cv) {
+    var c = cv && store.chars[cv.ch]; if (!c) return true;
+    var nm = c.info.name || 'This character';
+    if (isReadOnly(c)) { toast('This sheet is view only, so ' + cv.name + ' can\'t be paid for.'); return false; }
+    if (cv.id === 'resil' && aegisOn(c)) return true;
+    if (cv.id === 'vigor' && vigorFree(c)) {
+      var t = turnNow(); if (t) { c.vigorFree = { eid: t.eid, round: t.round }; commit(); toast(nm + ': Vigor is free this round (Puissance).'); }
+      return true;
+    }
+    var X = bloodX(c), lim = genInfo(c).turn;
+    if (c.blood.cur < X) { toast('Not enough blood for ' + cv.name + (X > 1 ? ': thin blood costs ' + X + ' per point' : '') + '.'); return false; }
+    /* Vigor and Resilience count toward the Generation's blood-per-turn limit (only Aegis and Celerity ignore it). */
+    if (spentNow(c) + 1 > lim) { toast(nm + ' has already spent ' + spentNow(c) + ' blood this turn, the limit for ' + ord(c.info.generation) + ' Generation: no ' + cv.name + ' until next turn.'); return false; }
+    var wasPast = pastReserve(c);
+    c.blood.cur -= X; noteSpend(c, 1);
+    if (!wasPast && pastReserve(c)) toast(reserveNote(c));
+    else toast(nm + ': ' + cv.name + ', 1 blood spent (' + spentNow(c) + ' of ' + lim + ' this turn).');
+    commit();
+    return true;
+  };
+  /* Aegis: Resilience on every soak (not sunlight) for the rest of this round. It ignores the Generation limit. */
+  function aegisStart(c) {
+    var t = turnNow(), nm = c.info.name || 'This character';
+    if (isReadOnly(c)) return toast('This sheet is view only.');
+    if (!t) return toast('Aegis lasts one round of an encounter: start one in the Initiative tracker first.');
+    if (aegisOn(c)) return toast(nm + '\'s Aegis is already on this round.');
+    var X = 2 * bloodX(c);
+    if (c.blood.cur < X) return toast('Not enough blood: Aegis costs 2' + (X > 2 ? ' (' + X + ' points, thin blood)' : '') + '.');
+    if (c.willpower.cur < 1) return toast('Not enough Willpower: Aegis costs 1.');
+    c.blood.cur -= X; c.willpower.cur -= 1; stAdd('blood', 2, c); stAdd('wp', 1, c);
+    c.aegis = { eid: t.eid, round: t.round };
+    toast(nm + ': Aegis, Resilience on every soak this round.');
+    commit();
+  }
   function dupNumber(orig) {
     var used = {};
     Object.keys(store.chars).forEach(function (id) { var x = store.chars[id]; if (x.temp && x.temp.of === orig.id) used[x.temp.n] = true; });
@@ -13219,7 +13670,8 @@ V1.5
         shConnectAll(); loadFriends(); syncNow();
       } else if (before && !signedIn()) shCloseAll();
       else if (wasTier !== myTier() && signedIn()) toast('Your account is a' + (/^[aeiou]/i.test(TIER_LBL[myTier()]) ? 'n ' : ' ') + TIER_LBL[myTier()] + ' account now.');
-      renderAcct(); checkUsername(); render();
+      renderAcct(); checkUsername();
+      if (before !== signedIn() || wasTier !== myTier()) render();   // only when access or tier changed (it used to redraw the open sheet every few minutes)
       if (myTier() === 'admin' && window.vtmAdmin) window.vtmAdmin.check().catch(function () {});
       else if ($('admBack')) $('admBack').hidden = true;
     }, function () {});
@@ -14613,6 +15065,78 @@ V1.5
     return '';
   }
 
+  /* ================= HOMEBREW: POTENCE, CELERITY AND FORTITUDE (Settings > Rules) =================
+     Levels 1 to 5 of the three physical Disciplines replaced by the table's own rules. Where the app already handles a
+     part of them it follows the homebrew (dice, initiative, extra actions, movement, wound penalties, soak); the rest
+     is shown on the Disciplines tab for players to apply at the table. */
+  function hbPhys() { return !!(store.settings && store.settings.hbPhys); }
+  function hbDisc(c, d) { return hbPhys() && c && c.disc ? (c.disc[d] || 0) : 0; }
+  /* Rapidity (3): one extra action for a blood point; Fleetness (6): a second one. Fewer than 3 dots: none. */
+  function hbCelMax(c) { var n = hbDisc(c, 'Celerity'); return n >= 6 ? 2 : n >= 3 ? 1 : 0; }
+  var HB_PHYS = {
+    Potence: {
+      intro: 'This power\'s mechanics for levels 1 to 5 are replaced entirely by the following. Specific level 6+ powers are unchanged, though there is no generic option.',
+      lv: [
+        ['Prowess', 'The Kindred may add their Potence to all their Strength rolls, including Strength-based damage, and to their Strength for Lifting/Breaking.'],
+        ['Might', 'The Kindred can jump Potence level × 3 yards vertically, and Potence level × 5 yards horizontally as part of another action, though you cannot jump farther, and it\'s generally a Masquerade breach if witnessed. They may also freely deal lethal damage unarmed or with any Strength-based weapon that normally deals bashing.'],
+        ['Vigor', 'The Kindred may reflexively spend 1 Blood Point when making a Strength roll to turn the bonus dice from Potence into automatic successes.'],
+        ['Intensity', 'The Kindred\'s Strength-based attacks ignore any and all mundane armor, and they may spend 1 Blood Point to double their Potence for purposes of a single use of Lifting/Breaking.'],
+        ['Puissance', 'The vampire\'s Vigor ability and their Intensity bonus on Lifting/Breaking may each be used for free once per round. Additionally, they may do aggravated damage with any and all Strength-based damage rolls if they so choose. At ST discretion, doing this with a weapon may damage or destroy flimsier weapons.']
+      ],
+      app: ['Prowess: Potence dice are added to Strength rolls and Strength-based damage.', 'Vigor: a Vigor switch comes with every Strength roll and Strength-based damage roll (quick rolls, Close Combat, attacks). With it on, the Potence dice become automatic successes and 1 blood is spent when you roll.', 'Puissance: the first Vigor each round of an encounter is free (outside an encounter it\'s always free).']
+    },
+    Celerity: {
+      intro: 'This power\'s mechanics for levels 1 to 5 are replaced entirely by the following. Specific level 6+ powers are unchanged, but there is no generic “just get more actions” option, though there is an additional level 6 power, Fleetness.',
+      lv: [
+        ['Cat\'s Grace', 'The Kindred may add their Celerity to all Dexterity-based dice pools at all times, and to Dexterity for determining movement speed.'],
+        ['Swiftness', 'The Kindred may multiply their running speed by their level of Celerity (so a vampire with Celerity 3 moves at triple normal speed). If the Kindred takes multiple actions, this applies to each of them individually.'],
+        ['Rapidity', 'The Kindred may spend 1 Blood Point and take one (and only one) additional action at the end of the turn (as discussed in the official Celerity rules). The cost of this power ignores Generation limits.'],
+        ['Flow Like Blood', 'When the Kindred declares a full defense action they can ignore the penalties for sequential dodges, dodging all attacks in a round with their full dice pool. They may do this and take any Celerity actions. Additionally, when avoiding or escaping a grapple, they may treat their Celerity dice as automatic successes.'],
+        ['Split Second', 'The Kindred may spend 1 Blood Point to preempt another action. In combat this means they can take their action immediately after someone declares what they are doing but before they do it; outside of combat this allows them to do one quick thing, such as darting through a door, avoiding an ambush, or moving out of the way of an explosion. The Kindred must have the action in order to do this, but can use their Celerity actions, and may move as normal for an action, potentially preempting melee attacks entirely. Other people with Split Second can spend 1 Blood Point to counter this effect if it is applied in response to them. The cost of this power ignores Generation limits.']
+      ],
+      extra: [6, 'Fleetness', 'When Rapidity is used, the Kindred takes a second extra action at the cost of an additional Blood Point (a total of 2 additional actions).'],
+      app: ['Cat\'s Grace: Celerity dice go on every Dexterity roll and on initiative, even when Celerity actions are taken, and Celerity counts toward movement.', 'Swiftness: running speed on the Skirmish Map is multiplied by Celerity.', 'Rapidity: the Initiative tracker allows one Celerity action (two with Fleetness at 6), for a blood point each.', 'Flow Like Blood: in Defend, dodges ignore the full-defense penalty; "Avoiding a grapple" turns the Celerity dice into automatic successes. Escaping a grapple is left to the table.']
+    },
+    Fortitude: {
+      intro: 'This power\'s mechanics for levels 1 to 5 are replaced entirely by the following. Specific level 6+ powers are unchanged, though there is no generic option.',
+      lv: [
+        ['Mettle', 'The Kindred may add their Fortitude to their rolls to soak all damage, including allowing soaking aggravated damage, albeit only with Fortitude, and may add half their Fortitude (rounded up) to the difficulty of all mind-affecting Disciplines, such as Dominate, Dementation or Presence, that target them (to a maximum of 10).'],
+        ['Endurance', 'The Kindred lowers their pain penalties, including Wound Penalties, by their Fortitude. A Wound Penalty lowered to 0 no longer slows their movement either, so at Fortitude 5 even Crippled doesn\'t slow them. This applies to other pain-based penalties separately.'],
+        ['Resilience', 'The Kindred may reflexively spend 1 Blood Point when making a soak roll to turn the bonus dice from Fortitude into automatic successes. This may not be used against damage from sunlight.'],
+        ['Resistance', 'The Kindred may now add their Fortitude to other Stamina rolls as well as soak, and to all rolls to prevent them from being forcibly moved (though Resilience may still only be applied to soak rolls).'],
+        ['Aegis', 'The vampire may act while at the Incapacitated health level at a −3 penalty, and may soak aggravated damage with their Stamina as well as Fortitude. Additionally, by spending 2 Blood Points and 1 Willpower, the Kindred may apply the effects of Resilience to all soak rolls not involving sunlight for an entire turn. The cost of this power ignores Generation limits.']
+      ],
+      app: ['Mettle: Fortitude soaks bashing, lethal and aggravated damage.', 'Endurance: wound penalties are lowered by the Fortitude rating (Crippled −5 becomes −3 with Fortitude 2, 0 with Fortitude 5). A penalty lowered to 0 doesn\'t slow movement either.', 'Resistance: Fortitude dice go on other Stamina rolls too.', 'Resilience: the Soak window has a Resilience switch: the Fortitude dice become automatic successes, and 1 blood is spent when you roll.', 'Aegis: an Incapacitated character can still act at −3 (wound-penalty rolls only) and moves at full speed (Rage clears the −3). Stamina soaks aggravated damage too. The Soak window\'s Aegis button (2 blood, 1 Willpower) makes Resilience free on every soak for the rest of the round.']
+    }
+  };
+  /* The Disciplines tab: the homebrew levels in place of the book's generic text; the book's level 6+ powers stay. */
+  function hbDiscCard(c, d, head, node) {
+    var H = HB_PHYS[d], rating = c.disc[d] || 0;
+    var lv = H.lv.map(function (x, i) { return [i + 1, x[0], x[1]]; });
+    if (H.extra) lv.push(H.extra);
+    var one = function (x) {
+      var locked = x[0] > rating;
+      if (locked && !discShowAll) return '';
+      return '<details class="power hb' + (locked ? ' locked' : '') + '"><summary><span class="pdots" aria-hidden="true">' + '•'.repeat(x[0]) + '</span><span>' + esc(x[1]) + '</span><span class="cm-tag">Level ' + x[0] + (locked ? ' · not learned' : '') + '</span><span class="cm-tag hb-tag">Homebrew</span></summary><div class="ptext"><p>' + esc(x[2]) + '</p></div></details>';
+    };
+    var h = discOpen(c, d, head);
+    h += '<details class="power hb"><summary><span>How ' + esc(d) + ' works here</span><span class="cm-tag hb-tag">Homebrew</span></summary><div class="ptext"><p>' + esc(H.intro) + '</p>' +
+      '<p class="muted small"><b>What the app does for you:</b> ' + esc(H.app.join(' ')) + ' Anything else here is for you and your Storyteller to apply at the table.</p></div></details>';
+    var shownLv = lv.map(one).join(''), hidden = lv.filter(function (x) { return x[0] > rating; }).length;
+    h += '<div class="plist">' + shownLv;
+    /* The book's own powers from level 6 up (unchanged). */
+    if (node) {
+      var powers = node.kids.filter(function (r) { return r[3] && +String(r[3]).replace(/\D/g, '') >= 6; });
+      var shown = powers.filter(function (r) { return discShowAll || +String(r[3]).replace(/\D/g, '') <= rating; });
+      h += shown.map(function (r) { return powerHTML(r, rating, false); }).join('');
+      hidden += powers.length - shown.length;
+    }
+    h += '</div>';
+    if (hidden && !discShowAll) h += '<p class="muted small" style="margin:0">' + hidden + ' higher-level ' + (hidden === 1 ? 'power' : 'powers') + ' hidden. Turn on “Show higher levels” to read ' + (hidden === 1 ? 'it' : 'them') + '.</p>';
+    var xs = typeof xPowers === 'function' ? xPowers(c, d) : [], xShown = xs.filter(function (x) { return discShowAll || x[2] <= rating; });
+    if (xShown.length) h += '<h3 class="sub">From Lore of the Clans</h3><div class="plist">' + xShown.map(function (x) { return xPowerHTML(x[3], x[1], x[4], x[2], rating, [x[5] || x[6]]); }).join('') + '</div>';
+    return h + '</details>';
+  }
   /* ================= THE BOOK: page links and Merits & Flaws ================= */
   /* Uses the Rule Book's headings index ([depth, title, PDF page, extra]): no book text is copied here. */
   function bookIdx() { return (window.vtmRules && window.vtmRules.index) || []; }
@@ -15764,7 +16288,7 @@ V1.5
       '<div class="nb-stage" id="nbStage"></div><p class="nb-empty" id="nbEmpty" hidden>' + (lk ? 'This board is empty. Turn on Edit to add things.' : ro ? 'This board is empty.' : 'Right-click the board (or press and hold) to add a note, a container or some text.') + '</p></div>' +
       '<p class="hint" id="nbHelp">' + (lk ? 'Edit is off: drag the board to look around, Ctrl + scroll to zoom, Ctrl+click something to fit it on screen. Turn on Edit (above) to change the board.' : ro ? 'Drag the board to look around; Ctrl + scroll or the buttons above to zoom.' :
         'Right-click (or press and hold) the empty board to add a note, a container or text, and anything on it to change its shape, colour and so on. Double-click anything to edit its text. ' +
-        'Drag notes to move them, and into a container to put them inside. Drag the tack on a note\'s edge onto another note to tie them with string. ' +
+        'Drag notes to move them, and into a container to put them inside. Drag the tack on a note\'s edge onto another note to tie them with string. Add a pin from the board\'s menu, then drag a string onto it to run the string through it (a string can go through several pins). ' +
         'Shift-click or Shift-drag a box to select several things; Ctrl+Z undoes. Drag the empty board or scroll to look around; Ctrl + scroll to zoom.') + '</p></section>';
   }
 
@@ -15823,6 +16347,7 @@ V1.5
     /* Strings are drawn over everything (nbLinks); where you can click them sits under the notes (nbHits). */
     var html = '<svg class="nb-hits" id="nbHits" aria-hidden="true"></svg><svg class="nb-links" id="nbLinks" aria-hidden="true"></svg>';
     html += vis.map(function (id) { return nbNodeHTML(nb, id, ro); }).join('');
+    var pins0 = nbPinsOf(nb); html += Object.keys(pins0).map(function (k) { return nbPinHTML(k, pins0[k]); }).join('');
     stage.innerHTML = html;
     dimgFill(stage);
     nbPrivMark(c);
@@ -16110,6 +16635,74 @@ V1.5
     }
     return best;
   }
+  /* ---- Pins: tacks on the board that strings can be drawn through on their way between notes ----
+     Pins live in c.notes.pn (by id, board coordinates); a string lists the pins it goes through, in order, in l.v. */
+  var NB_PINS = 200, nbGhost = null;   // nbGhost: while a string is being dragged, the point it's pulled to
+  function nbPinsOf(nb) { return nb.pn && typeof nb.pn === 'object' ? nb.pn : {}; }
+  function nbPinHTML(id, pn) { return '<div class="nb-bpin" data-pin="' + id + '" style="left:' + pn.x + 'px;top:' + pn.y + 'px" title="Pin: drag a string onto it to run the string through it"></div>'; }
+  function nbPinAdd(pt) {
+    var c = nbC(); if (!c || nbRO(c)) return;
+    var nb = nbOf(c); if (!c.notes || !c.notes.n) c.notes = nb;
+    if (!nb.pn || typeof nb.pn !== 'object') nb.pn = {};
+    if (Object.keys(nb.pn).length >= NB_PINS) return toast('A board holds up to ' + NB_PINS + ' pins.');
+    if (nbFull(c, 60)) return toast('This board is full.');
+    nb.pn[rid()] = { x: Math.round(pt.x), y: Math.round(pt.y) };
+    nbChanged(); nbDraw();
+  }
+  function nbPinDel(pid) {
+    var c = nbC(); if (!c) return; var nb = nbOf(c); if (!nb.pn || !nb.pn[pid]) return;
+    delete nb.pn[pid];
+    Object.keys(nb.l).forEach(function (k) { var l = nb.l[k]; if (Array.isArray(l.v)) { l.v = l.v.filter(function (x) { return x !== pid; }); if (!l.v.length) delete l.v; } });
+    nbChanged(); nbDraw();
+  }
+  function nbPinStrings(nb, pid) { return Object.keys(nb.l).filter(function (k) { return Array.isArray(nb.l[k].v) && nb.l[k].v.indexOf(pid) >= 0; }); }
+  /* Where a new point goes among a string's stops (its two notes and its pins): the place that adds the least length. */
+  function nbBestAt(stops, pt) {
+    var best = 1, add = Infinity;
+    for (var i = 0; i < stops.length - 1; i++) {
+      var a = stops[i], b = stops[i + 1], d = Math.hypot(pt[0] - a[0], pt[1] - a[1]) + Math.hypot(b[0] - pt[0], b[1] - pt[1]) - Math.hypot(b[0] - a[0], b[1] - a[1]);
+      if (d < add) { add = d; best = i + 1; }
+    }
+    return best - 1;   // index into the pin list
+  }
+  /* A string through pins: it hangs a little between each pair of stops. */
+  function nbPinPath(W) {
+    var d = '', pts = [];
+    for (var i = 0; i < W.length - 1; i++) { var s = nbQPath(W[i], W[i + 1], 0); d += (d ? ' ' : '') + s.d; pts = pts.concat(i ? s.pts.slice(1) : s.pts); }
+    return { p: W[0], q: W[W.length - 1], d: d, pts: pts, pins: W.slice(1, -1) };
+  }
+  /* The points a string goes through, in order: its pins, plus the point it's being pulled to while dragged. */
+  function nbViaPts(nb, lid, A, B) {
+    var l = nb.l[lid], pn = nbPinsOf(nb), P = (Array.isArray(l.v) ? l.v : []).filter(function (k) { return pn[k]; }).map(function (k) { return [pn[k].x, pn[k].y]; });
+    if (nbGhost && nbGhost.lid === lid) {
+      var stops = [[A.x + A.w / 2, A.y + A.h / 2]].concat(P, [[B.x + B.w / 2, B.y + B.h / 2]]);
+      P.splice(nbBestAt(stops, nbGhost.pt), 0, nbGhost.pt);
+    }
+    return P;
+  }
+  /* A string dropped on a pin goes through it (at the place along the string that fits best). */
+  function nbPinAttach(lid, pid) {
+    var c = nbC(); if (!c) return false; var nb = nbOf(c), l = nb.l[lid], pn = nbPinsOf(nb); if (!l || !pn[pid]) return false;
+    var v = Array.isArray(l.v) ? l.v.filter(function (k) { return pn[k]; }) : [];
+    if (v.indexOf(pid) >= 0) { toast('That string already goes through this pin.'); return false; }
+    var A = nbBox(nbHider(nb, l.a) || l.a), B = nbBox(nbHider(nb, l.b) || l.b); if (!A || !B) return false;
+    var stops = [[A.x + A.w / 2, A.y + A.h / 2]].concat(v.map(function (k) { return [pn[k].x, pn[k].y]; }), [[B.x + B.w / 2, B.y + B.h / 2]]);
+    v.splice(nbBestAt(stops, [pn[pid].x, pn[pid].y]), 0, pid); l.v = v;
+    nbChanged(); return true;
+  }
+  function nbPinUnhook(lid, pid) {
+    var c = nbC(); if (!c) return; var l = nbOf(c).l[lid]; if (!l || !Array.isArray(l.v)) return;
+    l.v = pid ? l.v.filter(function (k) { return k !== pid; }) : []; if (!l.v.length) delete l.v;
+    nbChanged(); nbDraw();
+  }
+  /* The pin under the pointer (or the nearest within reach of a fingertip). */
+  function nbPinAt(e) {
+    var el = document.elementsFromPoint(e.clientX, e.clientY).filter(function (x) { return x.classList && x.classList.contains('nb-bpin'); })[0];
+    if (el) return el.getAttribute('data-pin');
+    var c = nbC(), nb = nbOf(c), pn = nbPinsOf(nb), p = nbPt(e), z = nbV(c).z, best = '', bd = 22 / z;
+    Object.keys(pn).forEach(function (k) { var d = Math.hypot(pn[k].x - p.x, pn[k].y - p.y); if (d < bd) { bd = d; best = k; } });
+    return best;
+  }
   function nbLinks(quick) {
     var c = nbC(), svg = $('nbLinks'); if (!c || !svg) return;
     var nb = nbOf(c), seen = {}, h = '', hits = '', boxes = {}, lbls = [], placed = [], fast = !!(quick || nbDrag);
@@ -16120,7 +16713,7 @@ V1.5
     var solidIds = fast ? [] : Object.keys(nb.n).filter(function (k) { return !nb.n[k].tx && !nbHider(nb, k); });
     /* Nothing moved since the last time the ways were worked out: keep them. */
     if (!fast) {
-      var sig = solidIds.map(function (k) { var r = bx(k); return r ? k + r.x + ',' + r.y + ',' + r.w + ',' + r.h : k; }).join(';') + '|' + Object.keys(nb.l).map(function (k) { return k + nb.l[k].a + nb.l[k].b; }).join(';');
+      var sig = solidIds.map(function (k) { var r = bx(k); return r ? k + r.x + ',' + r.y + ',' + r.w + ',' + r.h : k; }).join(';') + '|' + Object.keys(nb.l).map(function (k) { return k + nb.l[k].a + nb.l[k].b + (nb.l[k].v || []).join(','); }).join(';') + '|' + JSON.stringify(nb.pn || {});
       if (sig === nbLinkSig) fast = true; else nbLinkSig = sig;
     }
     Object.keys(nb.l).forEach(function (lid) {
@@ -16128,8 +16721,11 @@ V1.5
       var key = a < b ? a + '|' + b : b + '|' + a; if (seen[key]) return; seen[key] = 1;
       var A = bx(a), B = bx(b); if (!A || !B) return;
       var p = nbEnd(A, B.x + B.w / 2, B.y + B.h / 2), q = nbEnd(B, A.x + A.w / 2, A.y + A.h / 2), S;
-      var ca = [A.x + A.w / 2, A.y + A.h / 2], cb = [B.x + B.w / 2, B.y + B.h / 2], kept = nbBend[lid];
-      if (!fast) {
+      var ca = [A.x + A.w / 2, A.y + A.h / 2], cb = [B.x + B.w / 2, B.y + B.h / 2], kept = nbBend[lid], via = nbViaPts(nb, lid, A, B);
+      if (via.length) {   /* through its pins (and the point it's being pulled to) */
+        S = nbPinPath([nbEnd(A, via[0][0], via[0][1])].concat(via, [nbEnd(B, via[via.length - 1][0], via[via.length - 1][1])]));
+        S.b = nbBB(S.pts); placed.push(S);
+      } else if (!fast) {
         var skip = ups(a).concat(ups(b)), obs = [];
         solidIds.forEach(function (k) { if (skip.indexOf(k) >= 0) return; var r = bx(k); if (r) obs.push({ x: r.x - 6, y: r.y - 6, w: r.w + 12, h: r.h + 12 }); });
         S = nbPlan(A, B, p, q, obs, placed); placed.push(S);
@@ -16139,12 +16735,12 @@ V1.5
         var w2 = kept.wp.slice(); w2[0] = nbNear(A, w2[1]); w2[w2.length - 1] = nbNear(B, w2[w2.length - 2]); S = nbWPath(w2);
       } else S = nbQPath(p, q, kept && !kept.wp ? kept.o : 0);
       p = S.p; q = S.q;
-      var sel = nbSel && nbSel.k === 'l' && nbSel.id === lid, d = S.d, via = a !== l.a || b !== l.b;
+      var sel = nbSel && nbSel.k === 'l' && nbSel.id === lid, d = S.d, viaBox = a !== l.a || b !== l.b;
       var col = nbStrCol(l.c), lp = nbLblPos(S.pts, 0.5), mid = lp.m, ang = lp.ang, side = lp.side, off = 12;
       nbLblAt[lid] = lp.at;
       if (l.t) lbls.push({ lid: lid, pts: S.pts });
       var lhit = nbQ && l.t && l.t.toLowerCase().indexOf(nbQ) >= 0, dim = nbMatch && !lhit && !(nbMatch[a] || nbMatch[b]);
-      h += '<g class="nb-str' + (dim ? ' dim' : '') + '"><path class="nb-sh" d="' + d + '"></path><path class="nb-ln' + (sel ? ' sel' : '') + (via ? ' via' : '') + '" style="stroke:' + col + '" d="' + d + '"></path>';
+      h += '<g class="nb-str' + (dim ? ' dim' : '') + '"><path class="nb-sh" d="' + d + '"></path><path class="nb-ln' + (sel ? ' sel' : '') + (viaBox ? ' via' : '') + '" style="stroke:' + col + '" d="' + d + '"></path>';
       hits += '<path class="nb-hit" data-lid="' + lid + '" d="' + d + '"></path>';
       [p, q].forEach(function (e) { h += '<circle class="nb-tack" style="fill:' + col + '" cx="' + e[0].toFixed(1) + '" cy="' + e[1].toFixed(1) + '" r="4.5"></circle>'; });
       /* Its label: a paper tag at the middle of the string. */
@@ -16641,6 +17237,7 @@ V1.5
     function add(kind) { return function () { nbAdd(kind, { x: pt.x - (kind === 'text' ? 10 : 20), y: pt.y - 14 }, box ? inside : ''); }; }
     var out = [{ label: 'Add note' + where, run: add('note') }, { label: 'Add image' + where + '…', run: function () { nbImageNew({ x: pt.x - 20, y: pt.y - 14 }, box ? inside : ''); } }, { label: 'Add container' + where, run: add('box') }, { label: 'Add text', run: add('text') }];
     /* On a chronicle's Grand Dossier: a card for one of your characters (or one shared with you) that opens its sheet. */
+    if (!box) out.push({ label: 'Add pin', run: function () { nbPinAdd(pt); } });
     if (c && c.chrRefs) out.splice(1, 0, { label: 'Add a character' + where + '…', run: function () { chrGdPick(function (cid) { nbAdd('note', { x: pt.x - 20, y: pt.y - 14 }, box ? inside : '', cid); }); } });
     return out;
   }
@@ -16726,13 +17323,19 @@ V1.5
   function nbMenuAtEl(t, cx, cy) {
     var c = nbC(); if (!c) return;
     var v = nbV(c), pt = { x: (cx - v.x) / v.z, y: (cy - v.y) / v.z };
-    var lg = t.closest && t.closest('.nb-lbl');
+    var lg = t.closest && t.closest('.nb-lbl'), pinEl = t.closest && t.closest('.nb-bpin');
+    if (pinEl) {
+      var pid = pinEl.getAttribute('data-pin'), ps = nbPinStrings(nbOf(c), pid);
+      return nbMenuOpen(cx, cy, (ps.length ? [{ label: 'Take the string' + (ps.length > 1 ? 's' : '') + ' off', run: function () { ps.forEach(function (k) { var lk = nbOf(c).l[k]; if (lk && lk.v) { lk.v = lk.v.filter(function (x) { return x !== pid; }); if (!lk.v.length) delete lk.v; } }); nbChanged(); nbDraw(); } }, null] : []).concat([{ label: 'Remove pin', danger: true, run: function () { nbPinDel(pid); } }]), 'Pin');
+    }
     if ((t.classList && t.classList.contains('nb-hit')) || lg) {
       var lid = (lg || t).getAttribute('data-lid'), l = nbOf(c).l[lid]; if (!l) return;
       nbSelect({ k: 'l', id: lid });
       var cols = NB_STRINGS.map(function (k) { return { label: k[1], on: (l.c || '') === k[0], sw: k[2], run: function () { var lk = nbOf(c).l[lid]; if (!lk) return; if (k[0]) lk.c = k[0]; else delete lk.c; nbSetLastStr(k[0]); nbChanged(); nbDraw(); } }; });
       var li = [{ label: l.t ? 'Edit label' : 'Add label', run: function () { nbLabelEdit(lid); } }].concat(l.t ? [{ label: 'Remove label', run: function () { var lk = nbOf(c).l[lid]; if (lk) { delete lk.t; nbChanged(); nbDraw(); } } }] : []);
-      return nbMenuOpen(cx, cy, li.concat([{ label: 'Colour', sub: cols }, null, { label: 'Remove string', danger: true, run: function () { nbUnlink(lid); } }]), 'String');
+      var pv0 = (Array.isArray(l.v) ? l.v : []).filter(function (k) { return nbPinsOf(nbOf(c))[k]; });
+      var pinIt = pv0.length ? [{ label: 'Take off pin', sub: pv0.map(function (k, i) { return { label: 'Pin ' + (i + 1) + ' of ' + pv0.length, run: function () { nbPinUnhook(lid, k); } }; }).concat(pv0.length > 1 ? [{ label: 'All pins', run: function () { nbPinUnhook(lid, ''); } }] : []) }] : [];
+      return nbMenuOpen(cx, cy, li.concat([{ label: 'Colour', sub: cols }], pinIt, [null, { label: 'Remove string', danger: true, run: function () { nbUnlink(lid); } }]), 'String');
     }
     var ne = t.closest && t.closest('.nb-node');
     if (!ne) {
@@ -16842,6 +17445,10 @@ V1.5
     } else if (!ro && t.classList.contains('nb-size') && ne) {
       var id0 = ne.getAttribute('data-nid'), o0 = nb.n[id0];
       nbDrag = { m: 'size', id: id0, px: p.x, py: p.y, sc: o0.b || o0.tx ? 1 : (o0.sc || 100) / 100, th: ne.offsetHeight, w: o0.w, h: o0.h || 0, fs: o0.fs || 0 };
+    } else if (!ro && t.closest && t.closest('.nb-bpin')) {
+      var pe0 = t.closest('.nb-bpin'), pid0 = pe0.getAttribute('data-pin'), pp0 = nbPinsOf(nb)[pid0];
+      if (pp0) nbDrag = { m: 'pin', id: pid0, el: pe0, ox: pp0.x - p.x, oy: pp0.y - p.y, sx: e.clientX, sy: e.clientY, moved: false };
+      else { var vp = nbV(c); nbDrag = { m: 'pan', sx: e.clientX, sy: e.clientY, vx: vp.x, vy: vp.y, moved: false }; }
     } else if (ne && !boxBody) {
       var nid = ne.getAttribute('data-nid');
       if (nbEdit === nid) return;
@@ -16891,6 +17498,21 @@ V1.5
       return;
     }
     var p = nbPt(e);
+    if (d.m === 'pin') {
+      if (!d.moved) return;
+      var pq = nbPinsOf(nb)[d.id]; if (!pq) return;
+      pq.x = Math.round(p.x + d.ox); pq.y = Math.round(p.y + d.oy);
+      var pel = $('nbStage').querySelector('.nb-bpin[data-pin="' + d.id + '"]'); if (pel) { pel.style.left = pq.x + 'px'; pel.style.top = pq.y + 'px'; pel.classList.add('dragging'); }
+      nbLinks(true); return;
+    }
+    if (d.m === 'linkpick' && !nbRO(c) && nb.l[d.id]) {
+      if (!d.moved) return;
+      /* Pulling a string: it bends to the pointer; let go over a pin to run it through that pin. */
+      nbGhost = { lid: d.id, pt: [p.x, p.y] };
+      var hp = nbPinAt(e); $('nbStage').querySelectorAll('.nb-bpin.drop-on').forEach(function (x) { x.classList.remove('drop-on'); });
+      if (hp) { var he = $('nbStage').querySelector('.nb-bpin[data-pin="' + hp + '"]'); if (he) he.classList.add('drop-on'); }
+      nbLinks(true); return;
+    }
     if (d.m === 'node' && d.moved) {
       var dx = p.x - d.px, dy = p.y - d.py; d.px = p.x; d.py = p.y;
       (d.group || [d.id]).forEach(function (gid) {
@@ -16969,6 +17591,17 @@ V1.5
       var left2 = Object.keys(nbPick);
       nbSel = null; nbSelect(left2.length ? { k: 'n', id: left2[0] } : null, true);
       return;
+    }
+    if (d.m === 'pin') {
+      var pel2 = $('nbStage').querySelector('.nb-bpin[data-pin="' + d.id + '"]'); if (pel2) pel2.classList.remove('dragging');
+      if (d.moved) { nbChanged(); nbLinkSig = ''; nbLinks(); }
+      return;
+    }
+    if (d.m === 'linkpick' && d.moved && nbGhost) {
+      var onPin = nbPinAt(e); nbGhost = null;
+      $('nbStage').querySelectorAll('.nb-bpin.drop-on').forEach(function (x) { x.classList.remove('drop-on'); });
+      if (onPin && nbPinAttach(d.id, onPin)) { nbSelect({ k: 'l', id: d.id }); toast('The string now runs through that pin.'); }
+      nbLinkSig = ''; nbLinks(); return;
     }
     if (d.m === 'linkpick') {
       /* Double-click a string (or its label) to write its label. */
@@ -18129,8 +18762,11 @@ V1.5
      boosts and every Celerity dot (movement is per round: extra actions don't add more). Wounds slow a character down. */
   function smSpeeds(c) {
     if (!c || !c.attrs) return null;
-    var dex = phys(c, 'dexterity') + ((c.disc && c.disc.Celerity) || 0), run = 20 + 3 * dex, w = smWound(c), rg = rageNow(c) && w !== 'Incapacitated';
+    var dex = phys(c, 'dexterity') + ((c.disc && c.disc.Celerity) || 0), run = 20 + 3 * dex, w = smWound(c);
+    var rg = rageNow(c) && (w !== 'Incapacitated' || endures(c, w));
     if (rg) w = '';   // Rage: wounds don't slow them this round
+    if (hbDisc(c, 'Celerity') >= 2) run *= hbDisc(c, 'Celerity');   // homebrew Swiftness: running speed × Celerity
+    if (endures(c, w)) w = '';   // homebrew Endurance: a penalty Fortitude lowers to 0 doesn't slow them (Aegis: nor Incapacitated)
     var cap = { Injured: run / 2, Wounded: 7, Mauled: 3, Crippled: 1, Incapacitated: 0 }[w];
     var lim = function (v) { return cap == null ? v : Math.min(v, cap); };
     return { walk: lim(7), jog: lim(12 + dex), run: lim(run), wound: w, capped: cap != null, rage: rg };

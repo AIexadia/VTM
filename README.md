@@ -703,10 +703,32 @@ V3.10.1
 ---Black lines and shapes have a pale edge, so they stand out on every map background (not just parchment).
 ---Putting a token down on stairs no longer takes them straight away: a menu asks whether to go up (or down) them, with what it costs, or stay where it is, like a ladder's.
 
-V3.10.2
--Character Manager:
+V3.11
+-General:
 --Additions:
+---New Rules setting, Discipline Homebrew (on by default): levels 1 to 5 of those Disciplines follow the table's homebrew. The Disciplines tab shows the homebrew powers (book powers from level 6 stay), and the app applies it where it already handles them: Celerity always adds to Dexterity rolls and initiative, Celerity actions are one at level 3 and two at level 6 (Fleetness), running on the Skirmish Map is multiplied by Celerity, Fortitude lowers wound penalties by its rating (a penalty lowered to 0 doesn't slow movement either), adds to other Stamina rolls at level 4, and at level 5 lets an Incapacitated character act at −3 and adds Stamina to aggravated soak.
+---Automatic successes in the main roller and the Damage module: the ✓ button beside Options shows an Auto number. They're added after the dice, ones can't cancel them, and a roll with any can't botch. Averages, the Probability module and the host's roll history count them.
+---Discipline Homebrew also handles:
+----Vigor (Potence 3): Strength rolls and Strength-based damage (quick rolls, Close Combat Maneuvers, attacks) come with a Vigor switch. With it on, the Potence dice become automatic successes and 1 blood is spent when the roll is made.
+----Vigor and Resilience count toward the Generation's blood-per-turn limit: once it's reached, the roll isn't made and nothing is spent until the next turn. (Aegis and Celerity ignore the limit.)
+----Puissance: the first Vigor each round of an encounter is free (outside an encounter it's always free).
+----Resilience (Fortitude 3): the Soak window has a Resilience switch that turns the Fortitude dice into automatic successes for 1 blood.
+----Aegis: the Soak window's Aegis button (2 blood, 1 Willpower, ignoring the Generation limit) makes Resilience free on every soak for the rest of the round. An Incapacitated character with Aegis moves at full speed on the Skirmish Map, and Rage clears the −3.
+----Flow Like Blood: in Defend, dodges ignore the full-defense penalty, "Avoiding a grapple" turns the Celerity dice into automatic successes.
+-Character Manager:
+--Fixes:
+---Fixed typing in Story Progression (or any other field on a sheet) every so often being thrown out of the text box and back to the top: a background account check redrew the sheet. The field being typed in now keeps its place, caret and scroll through any redraw.
+--Additions:
+---Hovering a learned Discipline dot shows a short summary of that level (homebrew levels when Discipline Homebrew is on); clicking it opens the Disciplines tab at that level.
+---Hovering any dot of an Attribute, Ability, Background, Virtue, Humanity or Willpower shows what the character's current rating means, following the rulebook's description for that rating (Resources also shows the lower ratings its description refers to).
+---Hovering Nature or Demeanor shows a summary of the archetype and how it regains Willpower; hovering Clan shows its weakness; hovering Generation shows the blood pool maximum and blood per turn.
 ---Close Combat Maneuvers have a Specialty switch (it shows the character's Strength, Dexterity, Brawl and Melee specialties): tens count as two successes on the maneuver's roll.
+--Changes:
+---Leaving the Story Progression tab (another tab, another character or the Roller) ends editing an entry.
+---Rage costs 1 Willpower instead of 1 blood, and its button moved to the Willpower row.
+-Dossier:
+--Additions:
+---Pins: add one from the board's right-click menu (Add pin), then drag a string onto it to run the string through it on its way between the two notes. A string can go through several pins (in the order that fits best), and a pin can hold several strings. Pins can be dragged around; right-click a pin to take its strings off or remove it, or a string to take it off one of its pins.
 -Skirmish Map:
 --Fixes:
 ---Fixed the map showing floors that don't exist (and opening slowly, on the wrong floor) when a new token took the number of an old one that had been on an upper floor. Tokens are never on a floor the drawing doesn't have.
