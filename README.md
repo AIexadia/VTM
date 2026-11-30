@@ -702,3 +702,16 @@ V3.10.1
 ---A map with no tokens on it still shows its drawing.
 ---Black lines and shapes have a pale edge, so they stand out on every map background (not just parchment).
 ---Putting a token down on stairs no longer takes them straight away: a menu asks whether to go up (or down) them, with what it costs, or stay where it is, like a ladder's.
+
+V3.10.2
+-Character Manager:
+--Additions:
+---Close Combat Maneuvers have a Specialty switch (it shows the character's Strength, Dexterity, Brawl and Melee specialties): tens count as two successes on the maneuver's roll.
+-Skirmish Map:
+--Fixes:
+---Fixed the map showing floors that don't exist (and opening slowly, on the wrong floor) when a new token took the number of an old one that had been on an upper floor. Tokens are never on a floor the drawing doesn't have.
+--Additions:
+---Presets and maps can be exported to a file and imported again: Export all (in the explorer's top bar), or Export / Export folder from a card's or folder's ⋯ menu; Import… adds a file's presets or maps to the folder you're in, with the folders they were in. Maps keep their Starting Zone.
+--Changes:
+---Players only see the map once one of their characters is on it; until then it tells them to add one.
+---Players can only add a character to the encounter once the host has set a Starting Zone (the Actors list says so until then).

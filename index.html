@@ -2690,6 +2690,11 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
 .sm-shp-halo { fill: none; stroke: rgba(239, 232, 216, 0.6); stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .sm-stage.sty-parch .sm-shp-halo { stroke: rgba(239, 232, 216, 0.35); }
 .sm-shp-halo.ghost { opacity: 0.55; stroke-dasharray: 0.25 0.12; }
+
+.sm-nomap { display: grid; place-content: center; gap: 4px; min-height: 260px; padding: 24px; text-align: center; border: 1px dashed var(--line-strong); border-radius: 12px; }
+.sm-nomap p { margin: 0; }
+
+.cqm-spec { margin: 10px 0 2px; }
 </style>
 <!-- CHARACTERS-MODULE:END css -->
 
@@ -5626,6 +5631,7 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
   /* Host: what a joiner asks for, checked here. They can only touch their own actors. */
   function onJoinerAct(pid, a) {
     if (!a || typeof a !== 'object' || !/^[a-f0-9]{16,64}$/.test(String(pid))) return;
+    if (a.k === 'add' && window.cmMapZone && !window.cmMapZone()) return;   // no Starting Zone: a joiner can't add a character yet
     if (a.k === 'add' || a.k === 'sheet') { if (window.cmRemoteSheet) window.cmRemoteSheet(pid, a.sheet, a.k === 'add', a.sid); return; }
     if (a.k === 'roll') { joinerRolled(pid, a.rec); return; }
     if (a.k === 'map') { if (window.cmMapAct) window.cmMapAct(pid, a); return; }   // CHARACTERS-MODULE: Skirmish Map moves
@@ -11894,7 +11900,7 @@ V1.5
     ['sweep', 'Sweep', 'dexterity', 'abil.brawl', 1, 0, 'Str', 'bashing', 'Knockdown: the target rolls Dexterity + Athletics (difficulty 8) or falls. With a staff or chain it\'s Melee and the weapon\'s damage.'],
     ['tackle', 'Tackle', 'strength', 'abil.brawl', 1, 0, 'Str+1', 'bashing', 'Knockdown: you both roll Dexterity + Athletics (difficulty 7) or fall. Even standing, the target has +1 difficulty next turn.']
   ];
-  actions.cqm = function () { var c = cur(); if (!c) return; cqs = { dmod: 0, mod: 0 }; cqmModal(c); };
+  actions.cqm = function () { var c = cur(); if (!c) return; cqs = { dmod: 0, mod: 0, spec: false }; cqmModal(c); };
   function cqmWeapon(c) { return c.weapons.filter(function (w) { return w.equipped && w.kind === 'melee' && !w.natural; })[0] || null; }
   function cqmDmg(c, o) {
     if (!o[6]) return null;
@@ -11923,12 +11929,17 @@ V1.5
     openModal('<h2>Close Combat Maneuvers</h2><p class="muted small">The attack rolls at once in the main roller; its damage is made ready in the Damage module. Wound penalties, Celerity and Potence are added for you' + (store.settings.armorAtk ? ', and armor (Armor Penalty on Attacks is on)' : '') + '.</p>' +
       (incap ? '<p class="untrained-warn">' + esc(c.info.name || 'This character') + ' is Incapacitated and can\'t attack.</p>' : '') +
       '<div class="def-steps">' + step('dmod', 'Difficulty mod', sg(cqs.dmod)) + step('mod', 'Dice mod', sg(cqs.mod)) + (R() ? step('act', 'Action', act) : '') + '</div>' +
+      (function () {   // Specialty: tens count twice, for any maneuver it applies to (the Storyteller's call)
+        var sp = ['attr.strength', 'attr.dexterity', 'abil.brawl', 'abil.melee'].filter(function (k) { return c.spec[k] && specAllowed(c, k); }).map(function (k) { return LABELS[split(k)[1]] + ': ' + c.spec[k]; });
+        return '<label class="switch pb-switch cqm-spec"><input type="checkbox" role="switch" id="cqmSpec"' + (cqs.spec ? ' checked' : '') + '><span class="track" aria-hidden="true"></span><span class="txt"><strong>Specialty</strong><small>' + (sp.length ? esc(sp.join(' · ')) : 'Tens count as two successes, if a specialty applies to the maneuver') + '</small></span></label>';
+      })() +
       (act > 1 ? '<p class="muted small" style="margin:0">Action ' + act + ': each pool is divided by ' + act + ' (rounding down). It goes back to 1 after the roll.</p>' : '') + '<div class="soak-opts">' + CQM_OPTS.map(function (o) {
         var p = cqmPool(c, o), d = cqmDmg(c, o), diff = clamp(6 + o[4] + cqs.dmod, 2, 10), n = Math.floor(Math.max(0, p.total) / act);
         return '<button type="button" class="soak-opt" data-cqm="' + o[0] + '"' + (incap || n < 1 ? ' disabled' : '') + '><span><b>' + o[1] + '</b><small>' + esc(p.traits) + ' · difficulty ' + diff +
           ' · ' + (d ? 'damage ' + esc(d.text) : o[0] === 'hold' ? 'no damage' : '') + (p.auto.length || cqs.mod ? ' · ' + esc(p.auto.concat(cqs.mod ? ['Mod ' + sg(cqs.mod)] : []).join(', ')) : '') + (act > 1 ? ' · action ' + act + ' (÷' + act + ')' : '') + '</small><small class="muted">' + esc(o[8]) + '</small></span><span class="soak-n">' + n + '</span></button>';
       }).join('') + '</div><div class="acts"><button type="button" class="btn" id="mNo">Cancel</button></div>', 'cm-def');
     $('mNo').onclick = closeModal;
+    $('cqmSpec').onchange = function () { cqs.spec = this.checked; };
     Array.prototype.forEach.call($('cmModal').querySelectorAll('[data-qstep]'), function (b) {
       b.onclick = function () {
         var k = b.dataset.qstep, dd = +b.dataset.d;
@@ -11940,7 +11951,7 @@ V1.5
       bt.onclick = function () {
         var o = CQM_OPTS.filter(function (x) { return x[0] === bt.dataset.cqm; })[0], p = cqmPool(c, o), d = cqmDmg(c, o), r2 = R(), who = c.info.name || 'Unnamed'; closeModal();
         if (!r2 || !r2.mainOn()) return toast('Turn on the Main Roller in Settings > Modules to roll maneuvers.');
-        r2.setMain({ pool: Math.max(1, p.base), diff: 6 + o[4], tdiff: o[4], spec: false, mod: p.mod + cqs.mod, dmod: cqs.dmod, ctx: { kind: 'generic', char: who, traits: p.traits, auto: p.auto, note: 'Close combat: ' + o[1] } });
+        r2.setMain({ pool: Math.max(1, p.base), diff: 6 + o[4], tdiff: o[4], spec: !!cqs.spec, mod: p.mod + cqs.mod, dmod: cqs.dmod, ctx: { kind: 'generic', char: who, traits: p.traits, auto: p.auto, note: 'Close combat: ' + o[1] } });
         var opened = false;
         if (d && d.pool != null) { r2.setDamage({ pool: Math.max(0, d.pool), diff: 6, ctx: { char: who, traits: o[1] + ': ' + d.text + (c.disc.Potence && /Strength/.test(d.text) ? ' (Potence ' + c.disc.Potence + ')' : ''), auto: [] } }); opened = r2.openModule('damage'); }
         setView('roller'); r2.rollMain();
@@ -14824,7 +14835,8 @@ V1.5
     if (isTemp(c)) return '';
     if (libPick === 'join') {
       var r0 = R(), mine = r0 && r0.mine ? r0.mine() : [], inJ = mine.indexOf(id) >= 0;
-      return '<div class="lib-add"><button type="button" class="btn" data-lib="addJ" data-id="' + id + '"' + (inJ ? ' disabled title="Already in the host\'s encounter"' : ' title="Add ' + nm + ' to the host\'s encounter as a Persistent Player that you control"') + '>Add to encounter</button></div>';
+      var noZone = !inJ && window.cmMapZoneRemote && !window.cmMapZoneRemote();   // no Starting Zone yet: nowhere to put it
+      return '<div class="lib-add"><button type="button" class="btn" data-lib="addJ" data-id="' + id + '"' + (inJ ? ' disabled title="Already in the host\'s encounter"' : noZone ? ' disabled title="The host hasn\'t set a Starting Zone on the Skirmish Map yet"' : ' title="Add ' + nm + ' to the host\'s encounter as a Persistent Player that you control"') + '>Add to encounter</button></div>';
     }
     var inE = encounterIds().indexOf(id) >= 0;
     return '<div class="lib-add"><button type="button" class="btn" data-lib="addO" data-id="' + id + '"' + (inE ? ' disabled title="Already in this encounter: an original can only be added once"' : ' title="Add ' + nm + ' itself: changes in the encounter change the sheet"') + '>Original</button>' +
@@ -15007,6 +15019,8 @@ V1.5
   window.cmActorsUnpick = unpickLib;
   /* The character browser, picking characters to add somewhere: have (ids already there, or not allowed), title, done(id)
      for each one added, one: close after the first. */
+  /* The Skirmish Map asks for the list to be drawn again (its Add buttons follow the host's Starting Zone). */
+  window.cmLibRefresh = function () { if (libPick && libOpen) renderLib(); };
   window.cmLibChoose = function (have, title, done, one, gotLbl) {
     openLib('');
     libChoose = { have: have.slice(), done: done, one: !!one, gotLbl: gotLbl || 'Already here' };
@@ -15086,6 +15100,7 @@ V1.5
       return;
     }
     if (a === 'addJ') {
+      if (window.cmMapZoneRemote && !window.cmMapZoneRemote()) { if ($('actorsMsg')) $('actorsMsg').textContent = 'The host hasn\'t set a Starting Zone on the Skirmish Map yet.'; return; }
       var jc = store.chars[id], ok = jc && pushSheet(jc, 'add');
       if ($('actorsMsg')) $('actorsMsg').textContent = ok ? 'Sent ' + (jc.info.name || 'Unnamed') + ' to the host.' : 'Couldn\'t send it: check the connection to the room.';
       return;
@@ -18169,8 +18184,9 @@ V1.5
       if (!sm.pos[k]) {   // the first free spot in its row: player characters, others, then enemies
         var y = a.type === 'player' ? 0 : a.type === 'enemy' ? 6 : 3, n = 0;
         while (Object.keys(sm.pos).some(function (q) { return smDist(sm.pos[q], [n * 1.5, y]) < 0.9; })) n++;
-        sm.pos[k] = [n * 1.5, y]; smSave();
+        sm.pos[k] = [n * 1.5, y]; delete sm.fl[k]; smSave();   // on the ground floor (not a floor left over from an earlier token with this number)
       }
+      if (+sm.fl[k] && +sm.fl[k] > smFlTopShapes()) { delete sm.fl[k]; smSave(); }   // a floor the drawing doesn't have (any more): it's on the ground floor
       out.push({ k: k, a: a, c: c, name: a.name, pub: rev ? a.name : a.type !== 'player' && (a.nc || !s.ini.encounter) ? 'N' + (a.npn || '?') : 'E' + (a.pn || '?'), rev: rev, pl: a.type === 'player', x: sm.pos[k][0], y: sm.pos[k][1], pic: smPicFor(c), hu: smHurt(c), own: true, hid: !!sm.hid[k], ow: a.ow || '', f: Math.max(0, Math.min(9, +sm.fl[k] || 0)) });
     });
     return out;
@@ -18334,6 +18350,7 @@ V1.5
     var ids = {}; s.ini.actors.forEach(function (a) { ids[String(a.id)] = 1; });
     var ch = false;
     Object.keys(sm.pos).forEach(function (k) { if (!ids[k]) { delete sm.pos[k]; ch = true; } });
+    Object.keys(sm.fl).forEach(function (k) { if (!ids[k]) { delete sm.fl[k]; ch = true; } });   // and which floor it was on
     var rd = s.ini.round, n = sm.lines.length;
     sm.lines = sm.lines.filter(function (l) { return ids[l.a] && l.r === rd; });
     if (sm.lines.length !== n) ch = true;
@@ -18361,7 +18378,7 @@ V1.5
        ending starts the next scene with fresh fog. */
     var encNow = !!s.ini.encounter; if (sm.fenc && !encNow) { sm.fsc = (sm.fsc || 0) + 1; } if (!!sm.fenc !== encNow) { sm.fenc = encNow; smSave(); }
     var fk = sm.fid + ':' + (sm.fsc || 0);
-    return { v: smVehPub(okK), fk: fk, pg: pg, fe: fe, u: sm.units, uf: sm.uf === false ? 0 : 1, uy: sm.uy === false ? 0 : 1, any: sm.any, dj: sm.dj ? 1 : 0, t: t, pp: smPeople(), a: sm.aoe.filter(function (a) { return !a.h && !hk(a.k); }).map(smAoePub), l: sm.lines.filter(function (l) { return !hk(l.a); }).map(smLnPub), ms: meas, d: sm.drag && !hk(sm.drag.k) ? { k: sm.drag.k, by: sm.drag.by, f: sm.drag.from ? sm.drag.from.map(smNum2) : null } : null };
+    return { sz: sm.sz ? 1 : 0, v: smVehPub(okK), fk: fk, pg: pg, fe: fe, u: sm.units, uf: sm.uf === false ? 0 : 1, uy: sm.uy === false ? 0 : 1, any: sm.any, dj: sm.dj ? 1 : 0, t: t, pp: smPeople(), a: sm.aoe.filter(function (a) { return !a.h && !hk(a.k); }).map(smAoePub), l: sm.lines.filter(function (l) { return !hk(l.a); }).map(smLnPub), ms: meas, d: sm.drag && !hk(sm.drag.k) ? { k: sm.drag.k, by: sm.drag.by, f: sm.drag.from ? sm.drag.from.map(smNum2) : null } : null };
   };
   /* One token as watchers get it. */
   function smPubTok(x, pics) {
@@ -18855,6 +18872,11 @@ V1.5
     smSetDraw();
     var body = smQ('smBody');
     if (mode === 'join' && !rm) { body.innerHTML = '<p class="hint">The host\'s tracker doesn\'t share a map.</p>'; return; }
+    /* A player sees the map only once a character of theirs is on it. */
+    if (mode === 'join' && !smJoinTokens(true).some(function (t) { return t.own; })) {
+      body.innerHTML = '<div class="sm-nomap"><p><b>Add your character to see the map.</b></p><p class="hint">' + (rm.sz ? 'Open the Actors list and add one of your characters: it starts in the host\'s Starting Zone.' : 'The host hasn\'t set a Starting Zone yet. Once they have, add one of your characters from the Actors list.') + '</p></div>';
+      var tb0 = smQ('smDtools'); if (tb0) tb0.innerHTML = ''; return;
+    }
     if (!body.querySelector('svg')) {
       body.innerHTML = '<div class="sm-stage" id="smStage"><div class="sm-pat" aria-hidden="true"></div><svg class="sm-svg" id="smSvg" role="application" aria-label="Skirmish Map: drag your tokens; click a token to measure from it" tabindex="0"></svg><svg class="sm-fogsvg" id="smFogSvg" aria-hidden="true"></svg><div class="sm-tip" id="smTip" hidden></div><div class="sm-menu" id="smMenu" hidden></div><div class="sm-aoe-pop" id="smAoe" role="dialog" aria-label="Areas of effect" hidden></div><div class="sm-aoe-pop sm-dlg" id="smDlg" role="dialog" aria-label="Saved drawings" hidden></div></div><p class="hint sm-help" id="smHelp"></p>';
     }
@@ -21168,6 +21190,14 @@ V1.5
     smTokens0().forEach(function (t) { if (t.f > top) top = t.f; });
     return Math.min(SMF_MAX, top);
   }
+  /* The highest floor the drawing makes (ceilings, stairs, ladders): no token can be above it. */
+  var smFlTopC = { k: '', v: 0 };
+  function smFlTopShapes() {
+    var k = smCeilKey(); if (smFlTopC.k === k) return smFlTopC.v;
+    var top = 0;
+    smShapes().forEach(function (s) { var f = smFlOf(s); if (f > top) top = f; if (s.cl && f + 1 > top) top = f + 1; if (s.t === 's' && +s.sf > top) top = +s.sf; if (s.t === 'd' && +s.lt > top) top = +s.lt; });
+    smFlTopC = { k: k, v: Math.min(SMF_MAX, top) }; return smFlTopC.v;
+  }
   function smTokens0() { return smMode() === 'join' ? smJoinTokens() : smHostTokens(); }
   /* The floor this page looks at. */
   function smVF() {
@@ -22235,6 +22265,8 @@ V1.5
       '<input type="search" id="smxQ" placeholder="Search ' + (kind === 'p' ? 'presets' : 'maps') + '…" aria-label="Search" value="' + esc(smX.q) + '">' +
       '<select id="smxSort" aria-label="Sort"><option value="name"' + (smX.sort === 'name' ? ' selected' : '') + '>Name</option><option value="new"' + (smX.sort === 'new' ? ' selected' : '') + '>Newest</option><option value="size"' + (smX.sort === 'size' ? ' selected' : '') + '>Most shapes</option></select>' +
       '<button type="button" class="btn-sec" data-sm="xNewF">New folder</button>' +
+      '<button type="button" class="btn-sec" data-sm="xImp" title="Add presets or maps from a file exported here (or sent to you)">Import…</button>' +
+      '<button type="button" class="btn-sec" data-sm="xExpAll" title="Save every ' + (kind === 'p' ? 'preset' : 'map') + ' in this tab (with their folders) to a file"' + (smd()[kind].length ? '' : ' disabled') + '>Export all</button>' +
       '<button type="button" class="btn-sec ap-x" data-sm="dwClose" aria-label="Close">&times;</button></div>' +
       '<div class="lib-body smx-body">' + smXBody() + '</div>' +
       '<div class="smx-foot"><div class="sm-dlg-save"><input id="smDrName" maxlength="40" placeholder="' + (kind === 'p' ? 'Name for the selected shapes' : 'Name for this drawing') + '"' + (canSave ? '' : ' disabled') + ' aria-label="Name" value="' + esc(nmv) + '"><button type="button" class="btn-sec" data-sm="dwSave"' + (canSave ? '' : ' disabled') + '>Save ' + (kind === 'p' ? 'preset' : 'map') + '</button></div>' +
@@ -22293,6 +22325,7 @@ V1.5
     } else {
       h = '<button type="button" class="btn-sec" role="menuitem" data-sm="xRen">Rename</button>' +
         '<button type="button" class="btn-sec" role="menuitem" data-sm="xMove" aria-haspopup="menu">Move to…</button>' +
+        '<button type="button" class="btn-sec" role="menuitem" data-sm="xExp">' + (what === 'f' ? 'Export folder' : 'Export') + '</button>' +
         '<button type="button" class="btn-sec danger" role="menuitem" data-sm="xDel">' + (what === 'f' ? 'Delete folder (keeps what\'s in it)' : 'Delete') + '</button>';
     }
     m.innerHTML = h + '<button type="button" class="btn-sec" role="menuitem" data-sm="xMenuX">Cancel</button>';
@@ -22318,9 +22351,17 @@ V1.5
     }
     if (a === 'xMore' || a === 'xFMore') { smXMenu(b, a === 'xFMore' ? 'f' : 'i', id); return true; }
     if (a === 'xMenuX') { smXMenuClose(); return true; }
+    if (a === 'xImp') { smXImportPick(); return true; }
+    if (a === 'xExpAll') { smXExport(k, D[k], '', k === 'p' ? 'all presets' : 'all maps'); return true; }
     var M = smX.menu; if (!M) return /^x[A-Z]/.test(a);
     if (a === 'xMove') { var src = smQ('smDlg').querySelector('[data-sm="' + (M.what === 'f' ? 'xFMore' : 'xMore') + '"][data-id="' + M.id + '"]'); smXMenu(src || b, M.what, M.id, 'move'); return true; }
     if (a === 'xMoveTo') { smXMenuClose(); smXMoveTo(M.what, M.id, b.getAttribute('data-v')); return true; }
+    if (a === 'xExp') {
+      smXMenuClose();
+      if (M.what === 'f') { var ef = smXFolder(M.id); if (ef) smXExport(k, D[k].filter(function (y) { return (y.fd || '') === ef.id || smXInside(y.fd || '', ef.id); }), ef.id, ef.n); }
+      else { var ei = D[k].filter(function (y) { return y.id === M.id; })[0]; if (ei) smXExport(k, [ei], ei.fd || '', ei.n); }
+      return true;
+    }
     if (a === 'xRen') { smXMenuClose(); smX.edit = { id: M.id, k: k, folder: M.what === 'f' }; smDrDlg(smDw.dlg); return true; }
     if (a === 'xDel') {
       if (b.getAttribute('data-sure') !== '1') { b.setAttribute('data-sure', '1'); b.textContent = M.what === 'f' ? 'Delete the folder?' : 'Delete it?'; return true; }
@@ -22365,6 +22406,62 @@ V1.5
     box.addEventListener('dragleave', function (e) { var t = e.target.closest && e.target.closest('.drop-on'); if (t && !t.contains(e.relatedTarget)) t.classList.remove('drop-on'); });
     box.addEventListener('drop', function (e) { var t = target(e); if (!t) return; e.preventDefault(); var d = smX.drag; smX.drag = null; if (d.i) smXMoveTo('i', d.i, t.fid); else smXMoveTo('f', d.f, t.fid); });
   }
+  /* ---- export and import: a file of presets or maps (with the folders they're in, below the one exported from) ---- */
+  function smXFileName(t) { return String(t || 'export').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'export'; }
+  function smXExport(k, list, base, title) {
+    if (!list.length) { toast('Nothing to export there.'); return; }
+    var rel = function (fd) { var P = smXPath(fd || ''), i = base ? P.map(function (f) { return f.id; }).indexOf(base) : -1; return P.slice(i + 1).map(function (f) { return f.n; }); };
+    var out = { app: 'VTM Player Companion', what: k === 'p' ? 'skirmish-presets' : 'skirmish-maps', v: 1, at: new Date().toISOString(),
+      items: list.map(function (x) { var o = { n: x.n, sh: x.sh }; if (x.sz) o.sz = x.sz; var fp = rel(x.fd); if (fp.length) o.fp = fp; return o; }) };
+    var blob = new Blob([JSON.stringify(out)], { type: 'application/json' }), doc = smDoc(), win = doc.defaultView || window, url = (win.URL || URL).createObjectURL(blob);
+    var a = doc.createElement('a'); a.href = url; a.download = 'VTM ' + (k === 'p' ? 'presets' : 'maps') + ' - ' + smXFileName(title) + '.json';
+    doc.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); (win.URL || URL).revokeObjectURL(url); }, 1500);
+    toast('Exported ' + list.length + (k === 'p' ? ' preset' : ' map') + (list.length === 1 ? '' : 's') + '.');
+  }
+  function smXImportPick() {
+    var doc = smDoc(), inp = doc.createElement('input');
+    inp.type = 'file'; inp.accept = '.json,application/json'; inp.style.display = 'none';
+    inp.onchange = function () {
+      var f = inp.files && inp.files[0]; inp.remove(); if (!f) return;
+      if (f.size > 4000000) { toast('That file is too big to be presets or maps.'); return; }
+      var rd = new FileReader();
+      rd.onload = function () { smXImport(String(rd.result || ''), f.name); };
+      rd.onerror = function () { toast('Couldn\'t read that file.'); };
+      rd.readAsText(f);
+    };
+    doc.body.appendChild(inp); inp.click();
+  }
+  /* Everything in the file is checked like a drawing sent by someone else; new ids are given out. */
+  function smXImport(txt, fname) {
+    var d = null; try { d = JSON.parse(txt); } catch (e) {}
+    var k = d && d.what === 'skirmish-presets' ? 'p' : d && d.what === 'skirmish-maps' ? 'm' : '';
+    if (!k || !Array.isArray(d.items)) { toast('That isn\'t a presets or maps file from the Skirmish Map.'); return; }
+    var D = smXData(), base = smX.dir[k] && smXFolder(smX.dir[k]) ? smX.dir[k] : '', made = 0, skipped = 0, room = true;
+    var folderFor = function (fp) {   // the folders it was in, made under the one being looked at (reusing ones of the same name)
+      var par = base;
+      (Array.isArray(fp) ? fp.slice(0, 12) : []).forEach(function (n0) {
+        var n = String(n0 == null ? '' : n0).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 40); if (!n) return;
+        var f = D.f.filter(function (g) { return g.k === k && g.par === par && g.n.toLowerCase() === n.toLowerCase(); })[0];
+        if (!f) { f = { id: 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), n: n, par: par, k: k }; D.f.push(f); }
+        par = f.id;
+      });
+      return par;
+    };
+    d.items.slice(0, 500).forEach(function (x) {
+      if (!room || !x || typeof x !== 'object' || !Array.isArray(x.sh)) { skipped++; return; }
+      var sh = x.sh.slice(0, 1500).map(function (s0) { var c = smDrClean(Object.assign({}, s0, { i: 'tmp' })); if (c) c.i = smDrId(); return c; }).filter(Boolean);
+      if (!sh.length) { skipped++; return; }
+      var item = { id: 'k' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), n: String(x.n == null ? '' : x.n).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 40) || 'Imported', sh: sh };
+      if (k === 'm' && x.sz && typeof smSzClean === 'function') { var z = smSzClean(x.sz); if (z) item.sz = z; }
+      if (JSON.stringify(D).length + JSON.stringify(item).length > SMD_SAVE_MAX) { room = false; skipped++; return; }
+      var fd = folderFor(x.fp); if (fd) item.fd = fd;
+      D[k].push(item); made++;
+    });
+    save();
+    smX.q = ''; smDrDlg(k);
+    toast(made ? 'Imported ' + made + (k === 'p' ? ' preset' : ' map') + (made === 1 ? '' : 's') + (skipped ? ' (' + skipped + ' couldn\'t be: ' + (room ? 'nothing usable in them' : 'your saved presets and maps are full') + ')' : '') + '.' : 'Nothing could be imported from ' + (fname || 'that file') + (room ? '.' : ': your saved presets and maps are full.'));
+  }
+  window.cmMapImportText = function (txt) { smXImport(txt, 'text'); };   // tests and debugging: import without a file
   /* ================= SKIRMISH MAP: STARTING ZONE AND CLEAR MAP (V3.10.1) =================
      The Starting Zone: one rectangle the host draws (on any floor, but over a floor, never mid-air). Player characters
      added to the encounter appear in it. Only the host sees it. It's kept with the map (saved maps keep theirs), and
@@ -22470,6 +22567,20 @@ V1.5
     if (a === 'szDel') { sm.sz = null; smSave(); smDrUI(); smDrawSoon(); toast('Starting Zone removed.'); return true; }
     return false;
   }
+  /* Joiners add characters only once the host has a Starting Zone (the host's own check, and what joiners are told). */
+  window.cmMapZone = function () { return !!sm.sz; };
+  window.cmMapZoneRemote = function () { var s = smState(), rm = s && s.remote && s.remote.m; return !!(rm && rm.sz); };
+  /* A player's Actors list follows the host setting (or removing) the Starting Zone. */
+  (function () {
+    var last = null;
+    setInterval(function () {
+      if (smMode() !== 'join') { last = null; return; }
+      var z = window.cmMapZoneRemote();
+      if (last !== null && z !== last && window.cmLibRefresh) window.cmLibRefresh();
+      if (last !== null && z !== last) smDrawSoon();
+      last = z;
+    }, 1000);
+  })();
   /* ================= CHRONICLES =================
      Storytellers (and Admins) run chronicles from their own main tab: cards with a title and a description, then for each
      one its Players (invited friends and the characters they put in it), Notable NPCs (sections of characters) and the
