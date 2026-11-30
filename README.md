@@ -684,3 +684,21 @@ V3.10
 ---Only tokens on the same floor engage or get in the way of each other. Move lines, undo, measurements, pings, fog of war and last known positions are kept per floor.
 ---Copies of the same character show their number on their token (E[1], E[2]) instead of a cut-off initial.
 ---The browser's own right-click menu no longer opens on the Skirmish Map (text boxes on it keep theirs).
+
+V3.10.1
+-Character Manager:
+--Fixes:
+---Merits and Flaws from Lore of the Clans and Rites of the Blood now show a short summary on hover, like the core book's.
+-Initiative Tracker:
+--Changes:
+---Start round asks first: click it again within a few seconds to start the round.
+-Skirmish Map:
+--Additions:
+---New Starting Zone tool (host): drag a rectangle where player characters start when they're added to the encounter. There's one zone; it can go on any floor but not in mid-air, only the host sees it, and saved maps keep theirs.
+---Clear map (host, in the map's settings, with or without a room): after its own confirmation, takes every token off the map and out of the Initiative tracker, along with all shapes, vehicles, the Starting Zone and what players have seen, for a fresh start.
+---Presets and Maps open in an explorer like the Character Browser: tabs for Presets and Maps, folders (in a side tree, as tiles and in the breadcrumbs), search, sorting by name, newest or size, and cards with a small picture of what's drawn. Drag presets, maps and folders into folders, or use ⋯ to rename, move or delete them. New presets and maps are saved into the folder you're in.
+--Changes:
+---Loading a map takes the player characters off the map and out of the Initiative tracker, so they come back in at its Starting Zone when added again.
+---A map with no tokens on it still shows its drawing.
+---Black lines and shapes have a pale edge, so they stand out on every map background (not just parchment).
+---Putting a token down on stairs no longer takes them straight away: a menu asks whether to go up (or down) them, with what it costs, or stay where it is, like a ladder's.

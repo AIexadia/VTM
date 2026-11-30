@@ -2634,6 +2634,62 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
 .sm-veh-form label { display: flex; flex-direction: column; gap: 3px; font-size: 0.8rem; color: var(--muted); }
 .sm-veh-form label:first-child { grid-column: 1 / -1; }
 .sm-veh-form input { width: 100%; }
+
+/* Skirmish Map: presets and maps explorer (V3.10.1) */
+.sm-dlg.smx { top: 6px; right: 6px; bottom: 6px; left: 6px; width: auto; max-height: none; display: flex; flex-direction: column; padding: 0; overflow: hidden; container-type: inline-size; }
+.smx-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+.smx-tabs { display: inline-flex; gap: 0; border: 1px solid var(--line-strong); border-radius: 9px; overflow: hidden; }
+.smx-tabs .btn-sec { border: 0; border-radius: 0; min-height: 32px; padding: 4px 12px; }
+.smx-tabs .btn-sec.on { background: var(--accent); color: var(--accent-fg, #fff); }
+.smx-head input[type="search"] { flex: 1 1 140px; min-width: 0; height: 32px; padding: 0 8px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--bg); color: var(--fg); font: inherit; }
+.smx-head select { width: auto; height: 32px; }
+.smx-head .ap-x { margin-left: auto; }
+.smx-body { flex: 1; min-height: 0; grid-template-columns: 190px minmax(0, 1fr); }
+.smx-side { padding: 8px 6px; }
+.smx-tn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.smx-main { padding: 10px 12px 16px; }
+.smx-fgrid { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.smx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 10px; }
+.smx-card { position: relative; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; }
+.smx-card:hover { border-color: var(--line-strong); }
+.smx-card.dragging { opacity: 0.45; }
+.smx-card > :not(.lib-open) { pointer-events: none; }
+.smx-card .lib-more, .smx-card .smx-act, .smx-card.editing * { pointer-events: auto; }
+.smx-card .lib-open[disabled] { cursor: not-allowed; }
+.smx-thumb { display: block; width: 100%; aspect-ratio: 4 / 3; background: color-mix(in srgb, var(--fg) 5%, var(--bg)); border-bottom: 1px solid var(--line); }
+.smx-thumb.none { background: repeating-linear-gradient(45deg, transparent 0 6px, color-mix(in srgb, var(--fg) 6%, transparent) 6px 7px); }
+.smx-card-b { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 6px; padding: 6px 6px 6px 10px; }
+.smx-nm { flex: 1 1 100%; min-width: 0; display: flex; flex-direction: column; }
+.smx-nm b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.smx-nm small { color: var(--muted); font-size: 0.78rem; }
+.smx-act { min-height: 28px; padding: 2px 10px; font-size: 0.85rem; }
+.smx-ed { display: flex; gap: 4px; padding: 6px; }
+.smx-ed input { flex: 1; min-width: 0; }
+.smx-foot { padding: 8px 10px; border-top: 1px solid var(--line); }
+.smx-foot .sm-dlg-note { margin: 4px 0 0; }
+.smx-menu { position: absolute; z-index: 5; min-width: 180px; max-height: 60%; overflow: auto; }
+@container (max-width: 520px) {
+  .smx-body { grid-template-columns: minmax(0, 1fr); }
+  .smx-side { display: none; }
+  .smx-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+}
+/* Skirmish Map: Starting Zone and Clear map (V3.10.1) */
+.sm-sz rect { fill: rgba(95, 208, 104, 0.1); stroke: #5fd068; stroke-width: 0.07; stroke-dasharray: 0.3 0.15; pointer-events: none; }
+.sm-sz.live rect { fill: rgba(95, 208, 104, 0.18); }
+.sm-sz text { font: 700 0.36px var(--font-data, monospace); fill: #5fd068; text-anchor: middle; dominant-baseline: middle; pointer-events: none; paint-order: stroke; stroke: rgba(0, 0, 0, 0.55); stroke-width: 0.08px; }
+.sm-cfm-back { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; padding: 12px; background: rgba(8, 6, 10, 0.6); }
+.sm-cfm-back[hidden] { display: none; }
+.sm-cfm { width: min(380px, 100%); padding: 14px 16px; border: 1px solid var(--danger, #b3121f); border-radius: 12px; background: var(--surface, #1d1820); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); }
+.sm-cfm strong { font-size: 1.1rem; }
+.sm-cfm p { margin: 8px 0 12px; font-size: 0.9rem; color: var(--muted); }
+.sm-cfm-b { display: flex; justify-content: flex-end; gap: 8px; }
+.sm-cfm .btn-sec.danger { background: var(--danger-fill, #b3121f); border-color: var(--danger-fill, #b3121f); color: #fff; }
+#smSet .btn.danger { border-color: var(--danger, #b3121f); color: var(--danger, #b3121f); }
+
+/* Black drawing lines: a pale halo underneath so they show on every background (V3.10.1) */
+.sm-shp-halo { fill: none; stroke: rgba(239, 232, 216, 0.6); stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.sm-stage.sty-parch .sm-shp-halo { stroke: rgba(239, 232, 216, 0.35); }
+.sm-shp-halo.ghost { opacity: 0.55; stroke-dasharray: 0.25 0.12; }
 </style>
 <!-- CHARACTERS-MODULE:END css -->
 
@@ -6337,7 +6393,9 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
     if (!ini.encounter && rollTimer) stopRollConfirm();
     if (!rollTimer) $('initRoll').textContent = rollLabel();
     $('initNext').disabled = !ini.encounter || (ini.live ? !ord.rolled.length : !ini.actors.length);
-    $('initNext').textContent = !ini.live ? 'Start round' : endsRound(ord, cur, curAt) ? 'End round' : 'Next turn';
+    if (startRoundAsk && (ini.live || !ini.encounter)) { window.clearTimeout(startRoundAsk); startRoundAsk = 0; }
+    $('initNext').textContent = !ini.live ? (startRoundAsk ? 'Click again to start the round' : 'Start round') : endsRound(ord, cur, curAt) ? 'End round' : 'Next turn';
+    $('initNext').classList.toggle('confirm', !!startRoundAsk && !ini.live);
     $('initClear').disabled = !ini.actors.length;
     pushState();
     if (!clearTimer) { $('initClear').classList.remove('confirm'); $('initClear').textContent = 'Clear actors'; }
@@ -6408,8 +6466,14 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
     ini.turn = 0;
     initChanged();
   });
+  var startRoundAsk = 0;
   $('initNext').addEventListener('click', function () {
-    if (!ini.live) { if (startRound()) initChanged(); return; }
+    if (!ini.live) {
+      if (!startRoundAsk) { startRoundAsk = window.setTimeout(function () { startRoundAsk = 0; renderInit(); }, 4000); renderInit(); return; }
+      window.clearTimeout(startRoundAsk); startRoundAsk = 0;
+      if (startRound()) initChanged(); else renderInit();
+      return;
+    }
     var rolled = initOrder().rolled;
     if (!rolled.length) return;
     var cur0 = ini.turn ? actorOf(ini.turn) : null, at = cur0 ? rolled.indexOf(cur0) : -1;
@@ -7502,6 +7566,9 @@ V1.5
     },
     getAction: function () { return st.action || 1; },
     setAction: function (v) { setAction(v); },
+    /* The Skirmish Map takes actors off: those matching (a new map takes the player characters), or everyone (Clear map). */
+    removeActors: function (fn) { var L = ini.actors.filter(fn); L.forEach(function (a) { if (ini.actors.indexOf(a) >= 0) deleteActor(a); }); return L.length; },
+    clearActors: function () { ini.actors = []; ini.round = 1; ini.turn = 0; ini.started = false; ini.live = false; ini.encounter = false; ini.celerity = false; initChanged(); },
     hasActor: function (name, ch) { var k = String(name).toLowerCase(); return ini.actors.some(function (a) { return (ch && a.ch === ch) || (a.base || a.name).toLowerCase() === k; }); },
     addActor: function (p) {
       var n = ini.actors.length; addFromPreset(p);
@@ -14401,6 +14468,133 @@ V1.5
       'Light-Sensitive': 'Sunlight deals double damage, and direct moonlight can hurt you.'
     }
   };
+  /* Lore of the Clans and Rites of the Blood: the same kind of short summaries, written for this app. */
+  Object.assign(SUMS.merits, {
+      "Sectarian Ally": "A close friend in another sect who can help you deal with it, for the odd favor in return.",
+      "Thousand Meter Killer": "A proven sniper: −1 difficulty on sniping rolls, and double a sniper rifle's range.",
+      "Fury’s Focus": "Entelechy only: spend Willpower and roll your Path to keep control for a turn per success when you frenzy, and ease degeneration for what you do in it.",
+      "Dynamic Personality": "Mortals flock to you: buy Allies, Contacts, Herd and Retainers with XP at the end of each story.",
+      "Drug Resistance": "−2 difficulty to resist alcohol, drugs and similar substances, and you can fake being more affected than you are.",
+      "Addictive Blood": "Your blood is a drug: anyone who has tasted it must drink again or spend Willpower when they meet you, or take +2 on Mental and Social rolls.",
+      "Setite Initiate": "Not a Setite by blood but a full member of the cult: you can learn Serpentis and Setite sorcery (out-of-clan) and their Paths.",
+      "Hive-Minded": "Animalism works on insects too; at 2 points your Protean animal forms can be a swarm instead.",
+      "Skald": "+1 die on Occult rolls about vampire history, and you memorize oral lore and long messages quickly.",
+      "Lesser Mark of the Beast": "Humanity only: when you'd gain an animal feature, a Willpower roll can stop it, at +2 difficulty on Animalism and Protean for the night.",
+      "Totemic Change": "Your Protean beast form can be a different animal each time you change.",
+      "Cannibal": "You can eat human flesh and gain from it: up to seven extra blood points from one body, one per health level.",
+      "Consanguineous Resistance": "Nobody born into your mortal family can blood bond you.",
+      "Mortuario": "Embraced after death: you keep every scar (Appearance may drop) but get −2 difficulty on Necromancy. 4 points if your Appearance is already 0.",
+      "Sanguine Incongruity": "No Giovanni Kiss curse, but you look like a corpse: +1 difficulty on Social Attribute rolls. Not with Mortuario.",
+      "Court Favorite": "Adds (or takes away from others) dice equal to its rating on any roll that sways a Court of Blood.",
+      "Eyes of Shadow": "A gaze like the Abyss: Intimidation difficulty lowered by its rating (minimum 2).",
+      "Bigger Boys Came": "Roll Manipulation + Contacts (difficulty 8) to cancel someone else's Contacts if you beat their rating.",
+      "Call of the Sea": "+1 die to all pools except Disciplines while on a boat, at sea or on a river.",
+      "Controllable Night Sight": "Switchable night vision: no darkness penalties while it's on, but light dazzles you if you leave it on.",
+      "Secret Stash": "Hidden Background points (its rating − 1) you can reveal at any time into Allies, Contacts, Herd, Influence, Mentor, Resources or Retainers.",
+      "Aura of Command": "−2 difficulty on Leadership rolls to make people obey you.",
+      "King or Queen of Shadow": "Humanity only: −2 difficulty on degeneration rolls.",
+      "Long-Term Planning": "Once per session, declare an action \"part of the plan\": −2 difficulty (the Storyteller can veto).",
+      "Instrument of God": "+3 dice to resist True Faith used against you.",
+      "Distracting Aura": "Your aura is hard to read: +2 difficulty to Aura Perception on you.",
+      "Prophetic Dreams": "Instead of regaining Willpower from day sleep, you can take a dream that foreshadows what's coming.",
+      "Cold Read": "On first meeting someone, spend Willpower up to your Perception: one question about them answered per point (or the point back).",
+      "Foul Blood": "Your blood is revolting: a Willpower roll not to retch on tasting it, three hard Willpower rolls to diablerize you, and it can't make ghouls.",
+      "Lizard Limbs": "Spend a blood point to shed a hand, foot or limb (to slip bonds or a grapple); it regrows over days, with −3 dice to tasks needing it meanwhile.",
+      "Long Fingers": "+1 die on fine manipulation and grappling.",
+      "Monstrous Maw": "Bites do +1 damage, and +1 die to Intimidation when you smile.",
+      "Piscine": "−1 difficulty on swimming and moving underwater.",
+      "Slimy": "Covered in ooze: grappling you takes two extra successes, and −1 difficulty to soak fire.",
+      "Spawning Pool": "A vermin-breeding blood pool: its rating in extra dice on Animalism with vermin in your city; it needs regular blood to keep it up.",
+      "Tunnel Rat": "Its rating in extra dice to navigate, escape or track through sewers and tunnels you know.",
+      "Sleep Unseen": "Spend an extra blood point to stay Obfuscated through your day sleep (Auspex can still find you).",
+      "Tough Hide": "+1 die to soak, but not against fire or sunlight.",
+      "False Reflection": "Your Obfuscate disguises carry over to photos and video (but face-recognition software still sees the real you).",
+      "Patagia": "Skin flaps between your limbs let you glide short distances from a height.",
+      "Rugged Bad Looks": "Still Appearance 0, but you can pass for human in the right light: being seen isn't an instant Masquerade breach.",
+      "Antitoxin Blood": "Immune to all drugs and poisons, even supernatural ones.",
+      "Brahmin": "Brahmin jati only: once per session, reroll a failed Academics or Expression roll.",
+      "Kshatriya": "Kshatriya jati only: once per session, regain a Willpower point after a successful combat maneuver.",
+      "Legerdemain": "−2 difficulty on Subterfuge for sleight of hand, card tricks and similar trickery.",
+      "Mute Devotion": "Animals you've controlled with Animalism resist others: +2 difficulty for anyone else to command them.",
+      "Vaishya": "Vaishya jati only: once per session, use a Background as if it had one more dot (up to 5).",
+      "Critters": "+1 die on Social rolls with small animals, and once per session they bring you a useful item or bit of news.",
+      "Heart of Needles": "+2 difficulty on powers and Social rolls that try to manipulate your emotions.",
+      "Indelible": "Changes to your body after the Embrace (hair, tattoos, piercings; implants at 2 points) stay until you spend Willpower to reset.",
+      "Impressive Restraint": "−2 difficulty on Self-Control rolls to resist hunger. Not for Paths that use Instinct.",
+      "Master of the Masquerade": "You never forget to breathe or move like the living: −1 difficulty on Social rolls with mortals.",
+      "Slowed Degeneration": "Humanity only: +2 dice on Conscience rolls; lost for good if you take up a Path.",
+      "Embraced without the Cup": "You never drank (or weren't bound by) the elders' blood, so you aren't bound to the Tremere.",
+      "Secret Society Member": "You belong to one of the Tremere secret societies, which backs you within the Pyramid.",
+      "Keys to the Library": "You're the chantry's librarian, with full access to its magical lore; costs the chantry's Library rating.",
+      "Outside Haven": "You're trusted to keep a private haven outside the chantry.",
+      "Unmarked Antitribu": "A Sabbat Tremere without the antitribu mark: nobody can tell at a glance, and the curse can't target you. 2 points for Telyav, 5 for others.",
+      "Quartermaster": "You run the chantry's supplies and can borrow anything its Stores rating covers.",
+      "Bioluminescence": "Vicissitude 1+: give yourself or others a controllable glow, in any color or pattern.",
+      "Pain Tolerance": "No wound penalties at Hurt or Injured (full ones from Wounded down). Needs Conviction or Courage 3+.",
+      "Dracon’s Temperament": "At the start of each story, pick any Archetype to be your Nature for that story.",
+      "Haven Affinity": "+1 die on all pools in your main haven, and you can always find your way back to it.",
+      "Revenant Disciplines": "You keep your revenant family's three Disciplines as your in-clan ones instead of the Tzimisce set.",
+      "Promethean Clay": "Vicissitude 1+: −2 difficulty to use it on yourself, reflexively alongside other actions, and its first three levels need no sculpting.",
+      "Connoisseur": "Auspex 2+: taste blood and roll Perception + Empathy to learn its owner's Nature, Demeanor, Derangements, bonds and more.",
+      "Blessed by St. Gustav": "Ventrue antitribu only: Auspex becomes a fourth in-clan Discipline (like Additional Discipline).",
+      "Personal Masquerade": "Others think you belong to a Clan, so you avoid the Caitiff penalties with them, until someone finds out.",
+      "Mark of Caine": "Old Sabbat on a Path only: a faint mark gives the first dot of True Faith (with symbols of Caine) and +2 dice against mortal True Faith."
+  });
+  Object.assign(SUMS.flaws, {
+      "Outcast": "Your caste has rejected you: +2 difficulty on Social rolls with its members.",
+      "Broken Antitribu": "A Sabbat Assamite still under the Tremere curse (no diablerie; only Vaulderie blood): +2 difficulty on Social rolls with Sabbat.",
+      "Multiple Curses": "You suffer one more Assamite curse on top of your caste's or sect's.",
+      "Obvious Predator": "Mortals sense your rage: +2 difficulty on Social rolls with them, except Intimidation.",
+      "Scales": "Patches of scales (1: small, 2: a limb, 3: the face): +2 difficulty on Social rolls when they show, except with Setites.",
+      "Venomous Bite": "Your bite always injects a venom that kills mortals, so you must feed some other way to avoid killing.",
+      "Forked Tongue": "A forked, reptile tongue that makes the Masquerade hard to keep.",
+      "Heartless": "Your heart is gone: if a Kindred holds it you must obey them; if it's lost, the obsession can mean +1 difficulty on Willpower rolls.",
+      "Aura of the Typhon": "Something in you draws werewolves, who stalk you for reasons you don't understand.",
+      "Member of the Pack": "Animalism works only on one kind of animal.",
+      "Rat in a Cage": "+2 difficulty on everything while caged or restrained.",
+      "Inbred": "A defect from inbreeding: from a minor one (+1 Appearance difficulty) to a crippling one or a permanent Derangement at 5.",
+      "Shadow Walker": "You're partly in the Shadowlands all the time: ghostly walls and objects affect you, and wraith powers work on you, but you can't see them.",
+      "Uncontrollable Night Sight": "Night vision you can't turn off: light penalizes you the brighter it is.",
+      "Insubordinate": "When ordered to do something, roll Willpower or do anything but that.",
+      "Unproven": "Not accepted as a true Lasombra: −3 dice on social dealings with them, and you can't judge in the Courts of Blood.",
+      "Paper Trail": "Records of your time in institutions could lead enemies to your past or your haven.",
+      "Stigmata": "Phantom wounds bleed a blood point each dusk: +1 Social difficulty with those who know (2 pts), or +2 and +1 on one Attribute when they can't be hidden (4 pts).",
+      "Infectious": "Mortals you feed on gain a temporary Derangement per three blood points taken, until they recover the blood.",
+      "Overstimulated": "Easily distracted: +2 difficulty on Perception rolls.",
+      "Dead Inside": "Once per session the Storyteller can deny Willpower you'd regain from your Nature or Demeanor.",
+      "Stench": "You reek even to other Nosferatu: −2 dice on Stealth.",
+      "Dangerous Secret": "You know something powerful people want buried, and they know you know; worse the higher the rating.",
+      "Anosmia": "No sense of smell or taste: Perception rolls that need them fail (you still can't detect gas or poison).",
+      "Parasitic Infestation": "Vermin feed on you: lose a die roll ÷ 3 blood points each dusk, and +1 difficulty on Self-Control or Instinct.",
+      "Bestial": "You gain an animal feature whenever you frenzy, like a Gangrel.",
+      "Enemy Brood": "A rival Nosferatu brood hunts you through your own haunts, even to other cities.",
+      "Putrescent": "Your body is rotting: −1 die to soak, and a hard hit may cost you a body part.",
+      "Contagious": "Mortals who touch you or are fed on may fall sick; the illness can drain Stamina until it kills.",
+      "Incoherent": "You can't speak (you still understand speech, and telepathy and animals work).",
+      "Chandala": "Chandala jati only: +2 difficulty on Social rolls with other Ravnos.",
+      "Flawed Reality": "Your illusions always have a tell: −2 difficulty to disbelieve them.",
+      "Oathbreaker": "You broke a sworn oath: you can't spend Willpower to resist your vice or regain it from your Nature, and it shows in your aura.",
+      "Lost Svadharma": "You failed your destiny: −1 permanent Willpower, and you can't spend Willpower where other Ravnos are directly involved.",
+      "Tortured Artist": "Nothing you make is good enough: +1 difficulty on Social rolls where you're praised or treated with respect.",
+      "Private Life": "A secret life other Kindred don't know about, which could ruin you if found out.",
+      "Arcane Curse": "A magical curse, from a minor oddity (1) to something deadly like moonlight burning you (5).",
+      "Cloistered": "Raised in the chantry: −2 dice on social dealings with anyone outside the Tremere.",
+      "Betrayer’s Mark": "You bear the antitribu mark though you're loyal, so other Tremere don't trust you.",
+      "Bound to the Clan": "Fully blood bound to the Tremere: you can't act against the Clan (nor be bound to anyone else).",
+      "Mage Blood": "You can learn no Discipline but Thaumaturgy.",
+      "Thaumaturgically Inept": "Tremere only: you can never learn Thaumaturgy, its paths or rituals.",
+      "Unblinking": "Your eyes never close: +1 difficulty on friendly Social rolls with humans and those on Humanity.",
+      "Ancestral Soil Dependence": "You must also sleep with two handfuls of the Tzimisce homeland's soil, or your day sleep suffers.",
+      "Faceless": "You wake with a new face each dusk (roll a die for how different); Alternate Identity and Fame can't be kept up.",
+      "Privacy Obsession": "Roll Willpower to enter a home uninvited, and Self-Control or Instinct to avoid frenzy when someone intrudes on your haven.",
+      "Revenant Weakness": "You suffer your revenant family's weakness as well as your Clan's.",
+      "Consumption": "Something devours you: an unhealable, unsoakable lethal level each dusk unless you eat human flesh.",
+      "Uncommon Vitae Preference": "A very rare prey preference: +2 difficulty on hunting rolls (maximum 9).",
+      "Clan Weakness": "You inherited your sire's Clan weakness, though none of its other gifts.",
+      "Fangless": "No fangs: you need a blade or open wounds to feed, and can't deal aggravated damage without Disciplines.",
+      "Ignorance": "Abandoned without teaching, you start knowing nothing of Kindred powers, customs or politics.",
+      "Bulimia": "Roll Stamina (difficulty 8) when you feed or throw the blood back up (not in frenzy)."
+  });
   function sumOf(k, name) {
     var t = SUMS[k], n = normT(name);
     if (!t || !name) return '';
@@ -17887,7 +18081,7 @@ V1.5
       fid: typeof d.fid === 'string' ? d.fid.slice(0, 12) : '', fsc: +d.fsc || 0, fenc: !!d.fenc,   // whose fog (V3.9.6)
       units: d.units === 'i' ? 'i' : 'm', uf: d.uf !== false, uy: d.uy !== false, any: !!d.any, dj: !!d.dj, dr: Array.isArray(d.dr) ? d.dr.slice(0, 1500) : [], seq: +d.seq || 1, drag: null, hid: d.hid && typeof d.hid === 'object' && !Array.isArray(d.hid) ? d.hid : {}, fl: d.fl && typeof d.fl === 'object' && !Array.isArray(d.fl) ? d.fl : {}, aoe: Array.isArray(d.aoe) ? d.aoe.filter(smAoeOk).slice(0, SM_AOE_MAX) : [] };
   })();
-  function smSave() { try { localStorage.setItem(SM_KEY, JSON.stringify({ pos: sm.pos, lines: sm.lines, meas: sm.meas, units: sm.units, any: sm.any, seq: sm.seq, aoe: sm.aoe, hid: sm.hid, fl: sm.fl, dj: sm.dj, dr: sm.dr, uf: sm.uf, uy: sm.uy, veh: sm.veh, vmv: sm.vmv, vln: sm.vln, fid: sm.fid, fsc: sm.fsc, fenc: sm.fenc })); } catch (e) {} }
+  function smSave() { try { localStorage.setItem(SM_KEY, JSON.stringify({ pos: sm.pos, lines: sm.lines, meas: sm.meas, units: sm.units, any: sm.any, seq: sm.seq, aoe: sm.aoe, hid: sm.hid, fl: sm.fl, dj: sm.dj, dr: sm.dr, uf: sm.uf, uy: sm.uy, veh: sm.veh, vmv: sm.vmv, vln: sm.vln, sz: sm.sz, fid: sm.fid, fsc: sm.fsc, fenc: sm.fenc })); } catch (e) {} }
   var smUi = { open: false, set: false, vb: null, fitted: false, act: null, pend: null, menu: null, local: {}, lraw: {}, hover: '', hl: null, ha: [], hp: null, aoe: null };
   /* Each person's own view: grid lines on or off, and how strong they are. */
   /* Background styles: each person's own pick; "auto" follows light/dark mode (grimy tabletop / aged parchment). */
@@ -18253,7 +18447,7 @@ V1.5
       if (smWallCross(pre0, to0, fk)) to0 = pre0;   // never nudged through a wall
       sm.pos[k] = to0; sm.drag = null;
       /* Dropped on stairs: it goes to their other end (if what's left of its speed covers what they cost). */
-      var st = smStairsAt(fk, to0);
+      var st = o.ns ? null : smStairsAt(fk, to0);   // put down on stairs to stay there (ns): it doesn't take them
       if (st && smEnc() && me0) { var bd1 = smBudget(me0); if (bd1 && smPLen([from].concat(via, [to0])) + st.c > bd1.left + 0.01) { st = null; if (who === 'host') toast('Not enough movement left this round to take the stairs.'); } }
       if (st) {
         var land = smLandAt(k, st.f, st.to);
@@ -18621,7 +18815,8 @@ V1.5
     var room = mode === 'host' ? smSwitch('smUnits', sm.units === 'i', 'Imperial units', 'Feet, with yards beside them (1 yard = 1 metre).') +
       (sm.units === 'i' ? '<div class="sm-sw-row">' + smSwitch('smUF', sm.uf !== false, 'Feet') + smSwitch('smUY', sm.uy !== false, 'Yards') + '</div>' : '') + (s && s.hosting ? smSwitch('smDj', !!sm.dj, 'Watchers can draw', 'They get the Draw button too') + smSwitch('smAny', sm.any, 'Watchers move any token', 'Otherwise they move only their own characters.') : '') +
       /* V3.9.1: also without a room (to try things out in Token view first), with a shortcut on the map itself. */
-      '<div class="sm-fr-row"><button type="button" class="btn small" data-sm="fogReset" title="Players (and Token view) forget the parts of the map they\'ve seen, and where they last saw tokens">Players forget the map</button>' + smSwitch('smFr', smView.fr, 'Shortcut on the map', 'A button at its bottom left') + '</div>'
+      '<div class="sm-fr-row"><button type="button" class="btn small" data-sm="fogReset" title="Players (and Token view) forget the parts of the map they\'ve seen, and where they last saw tokens">Players forget the map</button>' + smSwitch('smFr', smView.fr, 'Shortcut on the map', 'A button at its bottom left') + '</div>' +
+      '<div class="sm-fr-row"><button type="button" class="btn small danger" data-sm="mapClear" title="Takes everything off the map and out of the Initiative tracker, for a fresh start">Clear map…</button></div>'
       : '<p class="sm-set-note">' + (rm && rm.u === 'i' ? 'Feet, with yards beside them' : 'Metres') + ' (the host\'s choice). ' + (rm && rm.any ? 'You can move any token.' : 'You can move your own characters.') + '</p>';
     var key = mode + '|' + room + '|' + smView.grid + '|' + smView.style + '|' + smView.pat;
     if (box.getAttribute('data-k') === key) return;
@@ -18667,9 +18862,18 @@ V1.5
     var svg = smSvgEl(), stage = smQ('smStage');
     stage.className = 'sm-stage' + (smView.style !== 'auto' ? ' sty-' + smView.style : '') + (smView.pat ? '' : ' no-pat');
     stage.style.setProperty('--sm-po', String(smView.pop / 100));
-    if (!allT.length) { svg.innerHTML = ''; svg._ly = null; return; }
+    /* An empty map still shows (a drawing, vehicles, the Starting Zone): it's only blank with nothing at all on it. */
+    var fitPts = toks.length ? toks : allT;
+    if (!fitPts.length) {
+      fitPts = [];
+      smShapes().forEach(function (q) { if (smFlOf(q) !== vf) return; var bx = smDrBox(q); if (isFinite(bx.x0)) fitPts.push({ x: bx.x0, y: bx.y0, hu: 0 }, { x: bx.x1, y: bx.y1, hu: 0 }); });
+      smVehShow().forEach(function (v) { if (v.f === vf) fitPts.push({ x: v.x, y: v.y, hu: 0 }); });
+      if (sm.sz && smMode() === 'host' && sm.sz.f === vf) fitPts.push({ x: sm.sz.x0, y: sm.sz.y0, hu: 0 }, { x: sm.sz.x1, y: sm.sz.y1, hu: 0 });
+      if (!fitPts.length && !(smMayDraw() && smDw.on)) { svg.innerHTML = ''; svg._ly = null; return; }
+      if (!fitPts.length) fitPts = [{ x: 0, y: 0, hu: 0 }];
+    }
     var W = stage.clientWidth || 600, H = stage.clientHeight || 380;
-    if (!smUi.vb || !smUi.fitted) { smFit(toks.length ? toks : allT, W, H); smUi.fitted = true; }
+    if (!smUi.vb || !smUi.fitted) { smFit(fitPts, W, H); smUi.fitted = true; }
     var vb = smUi.vb;
     svg.setAttribute('viewBox', vb.x + ' ' + vb.y + ' ' + vb.w + ' ' + vb.h);
     svg.style.setProperty('--sm-go', String(smView.op / 100));
@@ -18683,6 +18887,7 @@ V1.5
     var hb = h; h = '';
     if (!SM_FAST) h += smShapesSVG();   // the drawing, under everything else
     else h += smShapesSVG('live');   // what's being drawn right now (the drawing itself is kept: see below)
+    h += smSzSVG(vf);   // the Starting Zone (the host's)
     h += smVehSVG(vf);   // vehicles, over the drawing and under the tokens
     var byK = {}; toks.forEach(function (t) { byK[t.k] = t; });
     /* Areas of Effect, faint, under everything else; brighter (with their size) while the pointer is in them. */
@@ -19257,9 +19462,10 @@ V1.5
     if (a.moved) {
       var to = a.to || a.from;
       (function () { var P = [a.from].concat(a.via || [], [to]), L = 0; for (var q = 1; q < P.length; q++) L += smDist(P[q - 1], P[q]); if (L > 0.05) { stAdd('mapMoves'); stAdd('dist10', Math.round(L * 10)); } })();   // Stats: 1 square = 1 yard
-      if (smMode() === 'host') { sm.drag = null; smHostDo('host', myName() || 'Host', { op: 'drop', id: +a.k, x: to[0], y: to[1], from: a.from, via: a.via }); }
-      if (a.moved && !a.stuck) setTimeout(function () { if (!smLadderMenu(a.k, a.fl || 0, to, e.clientX, e.clientY)) smVehDropMenu(a.k, to, a.fl || 0, e.clientX, e.clientY); }, 60);   // dropped at a ladder: climb it? on a vehicle: get in?
-      if (smMode() !== 'host') { smUi.lastDrag = { k: String(a.k), t: Date.now() }; var r0 = smJoinTokens(true).filter(function (t) { return t.k === String(a.k); })[0]; if (r0) smUi.lraw[a.k] = [r0.x, r0.y]; smFogMoveEnd(a.k, true, [a.from].concat(a.via || [], [to]), a.fl || 0); smSend({ op: 'drop', id: +a.k, x: smNum(to[0]), y: smNum(to[1]), from: a.from, via: a.via }); var k = a.k; setTimeout(function () { if (smUi.act && smUi.act.k === k) return; delete smUi.local[k]; delete smUi.lraw[k]; smDrawSoon(); }, 1500); }
+      var onSt = smStairsAt(a.fl || 0, to);   // on stairs: it stays there, and a menu asks whether to take them
+      if (smMode() === 'host') { sm.drag = null; smHostDo('host', myName() || 'Host', { op: 'drop', id: +a.k, x: to[0], y: to[1], from: a.from, via: a.via, ns: onSt ? 1 : 0 }); }
+      if (a.moved && !a.stuck) setTimeout(function () { if (onSt) { smStairsMenu(a.k, a.fl || 0, onSt, e.clientX, e.clientY); return; } if (!smLadderMenu(a.k, a.fl || 0, to, e.clientX, e.clientY)) smVehDropMenu(a.k, to, a.fl || 0, e.clientX, e.clientY); }, 60);   // dropped at a ladder: climb it? on a vehicle: get in?
+      if (smMode() !== 'host') { smUi.lastDrag = { k: String(a.k), t: Date.now() }; var r0 = smJoinTokens(true).filter(function (t) { return t.k === String(a.k); })[0]; if (r0) smUi.lraw[a.k] = [r0.x, r0.y]; smFogMoveEnd(a.k, true, [a.from].concat(a.via || [], [to]), a.fl || 0); smSend({ op: 'drop', id: +a.k, x: smNum(to[0]), y: smNum(to[1]), from: a.from, via: a.via , ns: onSt ? 1 : 0}); var k = a.k; setTimeout(function () { if (smUi.act && smUi.act.k === k) return; delete smUi.local[k]; delete smUi.lraw[k]; smDrawSoon(); }, 1500); }
       smDrawSoon();
       return;
     }
@@ -19291,6 +19497,7 @@ V1.5
     var a = b.getAttribute('data-sm');
     if (smDrawClick(b, a)) return;
     if (smVehClick(b, a)) return;
+    if (smZoneClick(b, a)) return;
     if (a === 'close') { smOpen(false, true); return; }
     if (a === 'full') { smFull(!smUi.full); return; }
     if (a === 'set') { smUi.set = !smUi.set; smSetDraw(); var f = smUi.set && smQ('smSet').querySelector('input'); if (f) f.focus(); return; }
@@ -19310,6 +19517,7 @@ V1.5
     if (a === 'tokUp' || a === 'tokDn') { smMenuClose(); smTokFloor(b.getAttribute('data-k'), 0, a === 'tokUp' ? 'up' : 'down'); return; }
     if (a === 'fall') { smFallDo(b.getAttribute('data-k')); return; }
     if (a === 'lad') { smLadderDo(b.getAttribute('data-k'), b.getAttribute('data-v')); return; }
+    if (a === 'stTake') { smStairsTake(b.getAttribute('data-k')); return; }
     if (a === 'menuX') { smMenuClose(); return; }
     if (a === 'jump') { var tj = smTokens().filter(function (x) { return x.k === b.getAttribute('data-k'); })[0]; if (tj) { smUi.fallAt = [tj.x, tj.y]; smFallDo(tj.k); } return; }
     if (a === 'flUp' || a === 'flDn') { smSetVF(smVF() + (a === 'flUp' ? 1 : -1)); return; }
@@ -19409,7 +19617,7 @@ V1.5
      Rectangles and ellipses keep two opposite corners. Units: map squares (yards / metres). */
   var SMD_COLS = [['#1d1820', 'Black'], ['#efe8d8', 'White'], ['#b3263a', 'Red'], ['#2f6fb5', 'Blue'], ['#3c8d4a', 'Green'], ['#d9a441', 'Gold']];
   var SMD_W = [[0.05, 'Thin'], [0.12, 'Medium'], [0.25, 'Thick']];
-  var SMD_TOOLS = [['pan', 'Move the map and tokens (drawing off)'], ['sel', 'Select: click or drag a box; drag to move; the corner handle resizes'], ['f', 'Free-hand'], ['l', 'Line (Shift: steps of 45°; Ctrl: snap to shapes; Alt: snap to the grid)'], ['r', 'Rectangle (Shift: square; Ctrl: snap to shapes; Alt: snap to the grid)'], ['e', 'Circle (Shift: perfect circle; Ctrl: snap to shapes; Alt: snap to the grid)'], ['p', 'Path: click each point; double-click (or Enter) to finish, or click the first point to close it (Shift: steps of 45°; Ctrl: snap to shapes; Alt: snap to the grid)'], ['t', 'Text: click to write; click a text to change it (Alt: on the grid)'], ['c', 'Ceiling: click inside an area closed in by walls or shapes (the floor above stands on it)'], ['s', 'Stairs: drag from where they start to where they arrive on the floor they lead to (Shift: steps of 45°)'], ['d', 'Ladder: click where it goes (it reaches the floor above; extend it from its right-click menu)'], ['x', 'Erase: click a shape (or drag over several)']];
+  var SMD_TOOLS = [['pan', 'Move the map and tokens (drawing off)'], ['sel', 'Select: click or drag a box; drag to move; the corner handle resizes'], ['f', 'Free-hand'], ['l', 'Line (Shift: steps of 45°; Ctrl: snap to shapes; Alt: snap to the grid)'], ['r', 'Rectangle (Shift: square; Ctrl: snap to shapes; Alt: snap to the grid)'], ['e', 'Circle (Shift: perfect circle; Ctrl: snap to shapes; Alt: snap to the grid)'], ['p', 'Path: click each point; double-click (or Enter) to finish, or click the first point to close it (Shift: steps of 45°; Ctrl: snap to shapes; Alt: snap to the grid)'], ['t', 'Text: click to write; click a text to change it (Alt: on the grid)'], ['c', 'Ceiling: click inside an area closed in by walls or shapes (the floor above stands on it)'], ['s', 'Stairs: drag from where they start to where they arrive on the floor they lead to (Shift: steps of 45°)'], ['d', 'Ladder: click where it goes (it reaches the floor above; extend it from its right-click menu)'], ['x', 'Erase: click a shape (or drag over several)'], ['z', 'Starting Zone (host): drag a rectangle where player characters start when they\'re added. One zone, over a floor (not in mid-air); only you see it']];
   var SMD_FS = [0.6, 0.9, 1.4];
   var SMD_WL = ['None', 'Solid', 'Half', 'Window', 'Door'];   // walls: what each blocks is in smWBlockS / smWBlockM   // text sizes (small, medium, large), in squares
   var SMD_DS = [['Solid', 'M2 8h16'], ['Dashed', 'M2 8h4M8 8h4M14 8h4'], ['Dotted', 'M2 8h.01M6 8h.01M10 8h.01M14 8h.01M18 8h.01']];
@@ -19551,7 +19759,9 @@ V1.5
     if (s.t === 't') { var fs = SMD_FS[s.w]; return '<text class="sm-shp-tx ' + (cls || '') + '" x="' + s.p[0][0] + '" y="' + s.p[0][1] + '" font-size="' + fs + '" fill="' + col + '" stroke="' + (s.c === 0 ? '#efe8d8' : '#1d1820') + '" stroke-width="' + smDrN(fs * 0.14) + '">' + esc(s.x) + '</text>'; }
     var st = s.d === 1 ? 'stroke-dasharray:' + smDrN(w * 4 + 0.15) + ' ' + smDrN(w * 3 + 0.12) + ';' : s.d === 2 ? 'stroke-dasharray:0.001 ' + smDrN(w * 2.5 + 0.1) + ';' : '';
     if (s.f) st += 'fill:' + (s.fc != null && SMD_COLS[s.fc] ? SMD_COLS[s.fc][0] : col) + ';fill-opacity:' + ((s.fo || 30) / 100) + ';';
-    return '<path class="sm-shp-ln ' + (cls || '') + '" d="' + smDrPathD(s) + '" stroke="' + col + '" stroke-width="' + w + '"' + (st ? ' style="' + st + '"' : '') + '/>';
+    /* Black gets a pale halo under it, so it shows on dark backgrounds as well as on parchment. */
+    var halo = s.c === 0 ? '<path class="sm-shp-halo ' + (cls || '') + '" d="' + smDrPathD(s) + '" stroke-width="' + smDrN(w + Math.max(0.07, w * 0.6)) + '"' + (st ? ' style="' + st.replace(/fill:[^;]*;fill-opacity:[^;]*;/, '') + '"' : '') + '/>' : '';
+    return halo + '<path class="sm-shp-ln ' + (cls || '') + '" d="' + smDrPathD(s) + '" stroke="' + col + '" stroke-width="' + w + '"' + (st ? ' style="' + st + '"' : '') + '/>';
   }
   function smDrPen(s) { var o = Object.assign({ c: smDw.col, w: smDw.w }, s); if (smDw.ds && s.t !== 't') o.d = smDw.ds; if (smDw.fill && (s.t === 'r' || s.t === 'e' || s.z)) { o.f = 1; if (smDw.fc >= 0) o.fc = smDw.fc; if (smDw.fo !== 30) o.fo = smDw.fo; } if (smDw.hid && smMode() === 'host') o.h = 1; if (smDw.wl && s.t !== 't') o.wl = smDw.wl;
     var vf = smVF(); if (vf) o.fl = vf; else delete o.fl;   // on the floor in view
@@ -19610,7 +19820,7 @@ V1.5
     if (part !== 'live') smWalls(vf).forEach(function (w) { h += '<line class="sm-wall w' + w.wl + (w.wo ? ' o' : '') + '" x1="' + w.a[0] + '" y1="' + w.a[1] + '" x2="' + w.b[0] + '" y2="' + w.b[1] + '"/>'; });
     if (a && a.m === 'draw' && a.s) {
       var p = a.s.p, prev = a.s;
-      h += prev.t === 's' ? smStairsSVG(smDrPen(prev), vf, 'live') : smDrEl(smDrPen(prev), 'live');
+      h += prev.t === 'z' ? smSzSVG(vf, smSzFrom(prev)) : prev.t === 's' ? smStairsSVG(smDrPen(prev), vf, 'live') : smDrEl(smDrPen(prev), 'live');
       if (smDw.sizes && a.s.t !== 'f') smDrSizeLbl(a.s);
     }
     if (smDw.path && smDw.path.p.length) {
@@ -20460,6 +20670,7 @@ V1.5
     var p = smToWorld(e), tool = smDw.tool, svg = smSvgEl();
     smMenuClose(); e.preventDefault();
     try { svg.setPointerCapture(e.pointerId); } catch (x) {}
+    if (tool === 'z' && smMode() !== 'host') return true;
     if (tool === 'c') { smCeilAt(e); return true; }   // a ceiling over the area clicked
     if (tool === 'd') {   // a ladder, where it's clicked
       var ld = smDrPen({ t: 'd', p: [smDrPt(e, null).q] }); ld.i = smDrId(); smDw.snapAt = null;
@@ -20542,6 +20753,7 @@ V1.5
       if (s.t === 'f') s.p = smDrSimplify(s.p, 0.03);
       var b = smDrBox(s);
       if (b.x1 - b.x0 < 0.08 && b.y1 - b.y0 < 0.08) { smDrawSoon(); return true; }   // a click, not a shape
+      if (s.t === 'z') { smSzSet(s); return true; }   // the Starting Zone, not a shape
       s = smDrPen(s); s.i = smDrId();
       smDrDo([{ i: s.i, s: s }]);
       if (s.t === 's' && !smOnFloor(s.sf, s.p[1])) toast('Their far end isn\'t on any floor of ' + smFlName(s.sf) + ' yet: give the room below it a ceiling.');
@@ -20743,6 +20955,7 @@ V1.5
 
   /* ---- toolbar ---- */
   var SMD_ICO = {
+    z: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/><path d="M3 21h6" opacity="0.6"/>',
     pan: '<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11.5V4a1.5 1.5 0 0 1 3 0v7.5M14 11.5V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3 14.5a1.6 1.6 0 0 1 2.6-1.8L8 15"/>',
     sel: '<path d="M5 3l14 7-6 2-2 6z"/>',
     f: '<path d="M3 17c3-6 5-8 7-5s3 2 5-2 4-3 6 0"/>',
@@ -20771,8 +20984,9 @@ V1.5
     var nsel = Object.keys(smDw.sel).length, host = smMode() === 'host', pop = smDw.pop || '';
     /* One row: the tools, then the pen (colour, thickness, sizes) and More (copy, paste, delete, presets, maps) as small pop-ups. */
     var hadFocus = bar.contains(smDoc().activeElement);
-    bar.innerHTML = '<span class="sm-dgrp" role="radiogroup" aria-label="Tool">' + SMD_TOOLS.map(function (t) { return '<button type="button" class="btn-sec sm-z sm-dt" role="radio" data-sm="dwTool" data-v="' + t[0] + '" aria-checked="' + (smDw.tool === t[0]) + '" aria-label="' + t[1] + '" title="' + t[1] + '">' + smDrIco(t[0]) + '</button>'; }).join('') + '</span>' +
+    bar.innerHTML = '<span class="sm-dgrp" role="radiogroup" aria-label="Tool">' + SMD_TOOLS.filter(function (t) { return t[0] !== 'z' || host; }).map(function (t) { return '<button type="button" class="btn-sec sm-z sm-dt" role="radio" data-sm="dwTool" data-v="' + t[0] + '" aria-checked="' + (smDw.tool === t[0]) + '" aria-label="' + t[1] + '" title="' + t[1] + '">' + smDrIco(t[0]) + '</button>'; }).join('') + '</span>' +
       (smDw.tool === 's' ? smStairsOpts('dwSd', 'dwSc', smDw.sd, smDw.sc) : '') +
+      (smDw.tool === 'z' && host && sm.sz ? '<span class="sm-dgrp"><button type="button" class="btn-sec sm-dt" data-sm="szDel" title="Remove the Starting Zone (on ' + esc(smFlName(sm.sz.f)) + ')">Remove zone</button></span>' : '') +
       '<span class="sm-dgrp"><button type="button" class="btn-sec sm-z sm-dt" data-sm="dwUndo" aria-label="Undo (Ctrl+Z)" title="Undo (Ctrl+Z)"' + (smDw.hist.length ? '' : ' disabled') + '><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg></button>' +
       '<button type="button" class="btn-sec sm-z sm-dt" data-sm="dwRedo" aria-label="Redo (Ctrl+Y)" title="Redo (Ctrl+Y)"' + (smDw.fut.length ? '' : ' disabled') + '><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/></svg></button></span>' +
       '<span class="sm-dpw"><button type="button" class="btn-sec sm-z sm-dt sm-dpen" data-sm="dwPop" data-v="style" aria-haspopup="true" aria-expanded="' + (pop === 'style') + '" aria-label="Pen: ' + SMD_COLS[smDw.col][1] + ', ' + SMD_W[smDw.w][1] + '" title="Colour, thickness, line style, fill and sizes"><span class="sm-dpen-c" style="--c:' + SMD_COLS[smDw.col][0] + ';height:' + (3 + smDw.w * 2.5) + 'px"></span></button>' +
@@ -20791,6 +21005,7 @@ V1.5
     if (hadFocus && !bar.contains(smDoc().activeElement)) { var sv = smSvgEl(); if (sv) sv.focus({ preventScroll: true }); }   // focus stays in the map (for Delete and the rest)
   }
   function smDrawClick(b, a) {
+    if (/^x[A-Z]/.test(a) && smDw.dlg) return smXClick(b, a);   // the presets and maps explorer
     if ((a === 'dwMLd' || a === 'dwMLx') && smUi.menu === 'draw') {   // a ladder: how high, and where it's stepped on and off (the menu stays open)
       var lv = +b.getAttribute('data-v'), one0 = smDrSelected()[0]; if (!one0 || one0.t !== 'd') return true;
       var n0 = JSON.parse(JSON.stringify(one0)), nf = +n0.lt - smFlOf(n0) + 1, ax0 = n0.ax || [];
@@ -21433,6 +21648,30 @@ V1.5
     var b0 = m.querySelector('button'); if (b0) b0.focus({ preventScroll: true });
     return true;
   }
+  /* Put down on stairs: take them, or stay where it is (like a ladder's menu). */
+  function smStairsMenu(k, f, st, cx, cy) {
+    var m = smQ('smMenu'), sg = smQ('smStage'); if (!m || !sg || !st) return false;
+    var r = sg.getBoundingClientRect(), up = st.f > f;
+    smUi.menu = 'stairs';
+    m.innerHTML = '<span class="sm-menu-t">Stairs</span>' +
+      '<button type="button" class="btn-sec" role="menuitem" data-sm="stTake" data-k="' + esc(String(k)) + '">' + (up ? '▲ Go up' : '▼ Go down') + ' to ' + esc(smFlName(st.f)) + (st.c ? ' (' + esc(smFmt(st.c)) + ')' : ' (free)') + '</button>' +
+      '<button type="button" class="btn-sec" role="menuitem" data-sm="menuX">Stay here</button>';
+    m.setAttribute('role', 'menu'); m.hidden = false;
+    m.style.left = Math.max(4, Math.min(cx - r.left + 12, sg.clientWidth - m.offsetWidth - 4)) + 'px';
+    m.style.top = Math.max(4, Math.min(cy - r.top - 10, sg.clientHeight - m.offsetHeight - 4)) + 'px';
+    var b0 = m.querySelector('button'); if (b0) b0.focus({ preventScroll: true });
+    return true;
+  }
+  /* Taking them from where it stands: a drop on the same spot, which goes up (or down) the stairs as before. */
+  function smStairsTake(k) {
+    smMenuClose();
+    var t = smTokens().filter(function (x) { return x.k === String(k); })[0]; if (!t) return;
+    var raw = smMode() === 'join' ? (smJoinTokens(true).filter(function (x) { return x.k === String(k); })[0] || t) : t;
+    var p = [raw.x, raw.y], o = { op: 'drop', id: +k, x: p[0], y: p[1], from: p.slice(), via: [] };
+    smUi.lastDrag = { k: String(k), t: Date.now() };
+    if (smMode() === 'host') smHostDo('host', myName() || 'Host', o); else smSend(o);
+    smDrawSoon();
+  }
   function smLadderDo(k, g) {
     smMenuClose(); smUi.lastDrag = { k: String(k), t: Date.now() }; smUi.ladAfter = { k: String(k), f: +g, t: Date.now() };
     var o = { op: 'ladder', id: +k, to: +g };
@@ -21885,6 +22124,352 @@ V1.5
       if (ch) smSave();
     };
   })();
+  /* ================= SKIRMISH MAP: PRESETS AND MAPS EXPLORER (V3.10.1) =================
+     The saved presets and maps, laid out like the Character Browser: a folder tree on the side, breadcrumbs, folder
+     tiles and cards (with a small picture of what's drawn). Folders are pseudo-folders kept with the presets and maps
+     (store.smd.f [{id, n, par, k: 'p' | 'm'}], and each preset or map's fd); they sync with the account like the rest. */
+  var smX = { dir: { p: '', m: '' }, q: '', sort: 'name', menu: null, edit: null, drag: null, sure: '' };
+  function smXData() {
+    var D = smd();
+    if (!Array.isArray(D.f)) D.f = [];
+    D.f = D.f.filter(function (f) { return f && f.id && typeof f.n === 'string' && (f.k === 'p' || f.k === 'm'); });
+    var ids = {}; D.f.forEach(function (f) { ids[f.id] = f.k; });
+    D.f.forEach(function (f) { if (ids[f.par] !== f.k) f.par = ''; });
+    ['p', 'm'].forEach(function (k) { D[k].forEach(function (x) { if (x.fd && ids[x.fd] !== k) delete x.fd; }); });
+    return D;
+  }
+  function smXFolder(id) { return smXData().f.filter(function (f) { return f.id === id; })[0] || null; }
+  function smXSubs(k, par) { return smXData().f.filter(function (f) { return f.k === k && f.par === par; }).sort(function (a, b) { return a.n.localeCompare(b.n); }); }
+  function smXPath(id) { var out = [], f = smXFolder(id), g = 0; while (f && g++ < 50) { out.unshift(f); f = smXFolder(f.par); } return out; }
+  function smXInside(id, anc) { var f = smXFolder(id), g = 0; while (f && g++ < 50) { if (f.id === anc) return true; f = smXFolder(f.par); } return false; }
+  function smXCount(k, fid) { var n = 0; smXData()[k].forEach(function (x) { var f = x.fd || ''; if (f === fid || smXInside(f, fid)) n++; }); return n; }
+  function smXWhen(x) { var t = parseInt(String(x.id).slice(1), 36); return isFinite(t) ? t : 0; }
+  function smXSort(L) {
+    var s = smX.sort;
+    return L.slice().sort(function (a, b) {
+      if (s === 'new') return smXWhen(b) - smXWhen(a);
+      if (s === 'size') return b.sh.length - a.sh.length || a.n.localeCompare(b.n);
+      return a.n.localeCompare(b.n);
+    });
+  }
+  /* A small picture of a preset or map: its lowest floor's shapes, fitted into the card. */
+  function smXThumb(sh) {
+    var fl = Infinity; sh.forEach(function (s) { var f = smFlOf(s); if (f < fl) fl = f; });
+    var L = sh.filter(function (s) { return smFlOf(s) === fl && !s.co; }), x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    L.forEach(function (s) { (s.p || []).forEach(function (q) { if (q[0] < x0) x0 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[0] > x1) x1 = q[0]; if (q[1] > y1) y1 = q[1]; }); });
+    if (!isFinite(x0)) return '<div class="smx-thumb none" aria-hidden="true"></div>';
+    var w = Math.max(2, x1 - x0) + 2, h = Math.max(2, y1 - y0) + 2, r = 4 / 3;
+    if (w / h < r) { var nw = h * r; x0 -= (nw - w) / 2; w = nw; } else { var nh = w / r; y0 -= (nh - h) / 2; h = nh; }
+    var g = '';
+    L.forEach(function (s) {
+      try { g += s.t === 's' ? smStairsSVG(s, fl) : s.t === 'd' ? smLadderSVG(s, fl) : smDrEl(s); } catch (e) {}
+    });
+    return '<svg class="smx-thumb" viewBox="' + (x0 - 1) + ' ' + (y0 - 1) + ' ' + w + ' ' + h + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">' + g + '</svg>';
+  }
+  function smXKind() { return smDw.dlg === 'm' ? 'm' : 'p'; }
+  function smXCard(x) {
+    var k = smXKind(), host = smMode() === 'host', id = esc(x.id);
+    if (smX.edit && smX.edit.id === x.id) {
+      return '<div class="smx-card editing">' + smXThumb(x.sh) + '<div class="smx-ed"><input id="smxEd" maxlength="40" value="' + esc(smX.edit.val != null ? smX.edit.val : x.n) + '" aria-label="Name"><button type="button" class="lib-ok" data-sm="xEdOk" aria-label="Save name">✓</button><button type="button" class="lib-ok" data-sm="xEdX" aria-label="Cancel">✕</button></div></div>';
+    }
+    var act = k === 'p' ? 'Place' : (smX.sure === x.id ? 'Replace?' : 'Load'), dis = k === 'm' && !host;
+    return '<div class="smx-card" data-xid="' + id + '" draggable="true">' +
+      '<button type="button" class="lib-open" data-sm="xGo" data-id="' + id + '"' + (dis ? ' disabled' : '') + ' aria-label="' + act + ' ' + esc(x.n) + '" title="' + (dis ? 'Only the host can load a map' : act) + '"></button>' +
+      smXThumb(x.sh) +
+      '<div class="smx-card-b"><span class="smx-nm"><b>' + esc(x.n) + '</b><small>' + x.sh.length + (x.sh.length === 1 ? ' shape' : ' shapes') + '</small></span>' +
+      '<button type="button" class="btn-sec smx-act' + (smX.sure === x.id ? ' danger' : '') + '" data-sm="xGo" data-id="' + id + '"' + (dis ? ' disabled' : '') + '>' + act + '</button>' +
+      '<button type="button" class="lib-more" data-sm="xMore" data-id="' + id + '" aria-label="More for ' + esc(x.n) + '" aria-haspopup="menu">⋯</button></div></div>';
+  }
+  function smXFolderTile(f) {
+    var k = smXKind(), n = smXCount(k, f.id), sf = smXSubs(k, f.id).length;
+    if (smX.edit && smX.edit.id === f.id) return '<div class="lib-folder editing"><span class="lib-fico" aria-hidden="true"></span><input id="smxEd" maxlength="40" value="' + esc(smX.edit.val != null ? smX.edit.val : f.n) + '" aria-label="Folder name"><button type="button" class="lib-ok" data-sm="xEdOk" aria-label="Save folder name">✓</button><button type="button" class="lib-ok" data-sm="xEdX" aria-label="Cancel">✕</button></div>';
+    return '<div class="lib-folder" data-xfid="' + esc(f.id) + '" draggable="true"><button type="button" class="lib-open" data-sm="xDir" data-id="' + esc(f.id) + '" aria-label="Open folder ' + esc(f.n) + '"></button>' +
+      '<span class="lib-fico" aria-hidden="true"></span><span class="lib-fname"><b>' + esc(f.n) + '</b><small>' + n + (k === 'p' ? ' preset' : ' map') + (n === 1 ? '' : 's') + (sf ? ' · ' + sf + ' folder' + (sf === 1 ? '' : 's') : '') + '</small></span>' +
+      '<button type="button" class="lib-more" data-sm="xFMore" data-id="' + esc(f.id) + '" aria-label="More for folder ' + esc(f.n) + '" aria-haspopup="menu">⋯</button></div>';
+  }
+  function smXTree(k, par, depth) {
+    var dir = smX.dir[k];
+    return smXSubs(k, par).map(function (f) {
+      return '<li><button type="button" class="lib-nav' + (dir === f.id && !smX.q ? ' on' : '') + '" data-sm="xDir" data-id="' + esc(f.id) + '" data-xdrop="' + esc(f.id) + '" style="--d:' + depth + '"><span class="lib-fico sm" aria-hidden="true"></span><span class="smx-tn">' + esc(f.n) + '</span><span class="n">' + smXCount(k, f.id) + '</span></button>' +
+        (smXSubs(k, f.id).length ? '<ul>' + smXTree(k, f.id, depth + 1) + '</ul>' : '') + '</li>';
+    }).join('');
+  }
+  function smXBody() {
+    var k = smXKind(), D = smXData(), L = D[k], dir = smX.dir[k];
+    if (dir && !smXFolder(dir)) dir = smX.dir[k] = '';
+    var all = k === 'p' ? 'All presets' : 'All maps';
+    var nav = '<ul class="lib-tree"><li><button type="button" class="lib-nav' + (!dir && !smX.q ? ' on' : '') + '" data-sm="xDir" data-id="" data-xdrop="" style="--d:0"><span class="lib-home" aria-hidden="true"></span><span class="smx-tn">' + all + '</span><span class="n">' + L.length + '</span></button>' +
+      (smXSubs(k, '').length ? '<ul>' + smXTree(k, '', 1) + '</ul>' : '') + '</li></ul>';
+    var crumbs, folders = [], items, empty = '';
+    if (smX.q) {
+      var q = smX.q.toLowerCase();
+      items = smXSort(L.filter(function (x) { return x.n.toLowerCase().indexOf(q) >= 0; }));
+      crumbs = '<span class="lib-crumb now">Search: “' + esc(smX.q) + '”</span>';
+      if (!items.length) empty = 'Nothing matches “' + esc(smX.q) + '”.';
+    } else {
+      var P = smXPath(dir);
+      crumbs = '<button type="button" class="lib-crumb" data-sm="xDir" data-id="" data-xdrop="">' + all + '</button>' + P.map(function (f, i) {
+        return '<span class="lib-sep" aria-hidden="true">/</span>' + (i === P.length - 1 ? '<span class="lib-crumb now">' + esc(f.n) + '</span>' : '<button type="button" class="lib-crumb" data-sm="xDir" data-id="' + esc(f.id) + '" data-xdrop="' + esc(f.id) + '">' + esc(f.n) + '</button>');
+      }).join('');
+      folders = smXSubs(k, dir);
+      if (smX.edit && smX.edit.isNew && smX.edit.par === dir) folders = folders.concat([{ id: smX.edit.id, n: '', par: dir, k: k }]);
+      items = smXSort(L.filter(function (x) { return (x.fd || '') === dir; }));
+      if (!folders.length && !items.length) empty = dir ? 'This folder is empty. Drag ' + (k === 'p' ? 'presets' : 'maps') + ' here, or use ⋯ › Move to.' : (k === 'p' ? 'No presets yet. Select shapes with the Select tool and save them below.' : 'No maps yet. Save the current drawing below.');
+    }
+    var h = '<nav class="lib-side smx-side" aria-label="Folders">' + nav + '</nav><section class="lib-main smx-main"><div class="lib-crumbs">' + crumbs + '</div>';
+    if (folders.length) h += '<h3 class="lib-h">Folders</h3><div class="lib-fgrid smx-fgrid">' + folders.map(smXFolderTile).join('') + '</div>';
+    if (items.length) h += (folders.length ? '<h3 class="lib-h">' + (k === 'p' ? 'Presets' : 'Maps') + '</h3>' : '') + '<div class="smx-grid">' + items.map(smXCard).join('') + '</div>';
+    if (empty) h += '<p class="lib-empty">' + empty + '</p>';
+    return h + '</section>';
+  }
+  /* The explorer, in the map's dialog box (made large): Presets or Maps. */
+  smDrDlg = function (kind) {
+    smDw.dlg = kind;
+    var box = smQ('smDlg'); if (!box) return;
+    var nsel = Object.keys(smDw.sel).length, canSave = kind === 'p' ? nsel > 0 : sm.dr.length > 0;
+    var main0 = box.querySelector('.smx-main'), st = main0 ? main0.scrollTop : 0, ed0 = box.querySelector('#smxEd'), caret = null, nm0 = box.querySelector('#smDrName'), nmv = nm0 ? nm0.value : '', qf = box.querySelector('#smxQ'), qFocus = qf && smDoc().activeElement === qf;
+    if (ed0 && smX.edit) { smX.edit.val = ed0.value; caret = [ed0.selectionStart, ed0.selectionEnd]; }
+    box.classList.add('smx');
+    box.setAttribute('aria-label', kind === 'p' ? 'Presets' : 'Maps');
+    box.innerHTML = '<div class="smx-head"><div class="smx-tabs" role="tablist"><button type="button" role="tab" class="btn-sec' + (kind === 'p' ? ' on' : '') + '" aria-selected="' + (kind === 'p') + '" data-sm="xTab" data-v="p">Presets</button><button type="button" role="tab" class="btn-sec' + (kind === 'm' ? ' on' : '') + '" aria-selected="' + (kind === 'm') + '" data-sm="xTab" data-v="m">Maps</button></div>' +
+      '<input type="search" id="smxQ" placeholder="Search ' + (kind === 'p' ? 'presets' : 'maps') + '…" aria-label="Search" value="' + esc(smX.q) + '">' +
+      '<select id="smxSort" aria-label="Sort"><option value="name"' + (smX.sort === 'name' ? ' selected' : '') + '>Name</option><option value="new"' + (smX.sort === 'new' ? ' selected' : '') + '>Newest</option><option value="size"' + (smX.sort === 'size' ? ' selected' : '') + '>Most shapes</option></select>' +
+      '<button type="button" class="btn-sec" data-sm="xNewF">New folder</button>' +
+      '<button type="button" class="btn-sec ap-x" data-sm="dwClose" aria-label="Close">&times;</button></div>' +
+      '<div class="lib-body smx-body">' + smXBody() + '</div>' +
+      '<div class="smx-foot"><div class="sm-dlg-save"><input id="smDrName" maxlength="40" placeholder="' + (kind === 'p' ? 'Name for the selected shapes' : 'Name for this drawing') + '"' + (canSave ? '' : ' disabled') + ' aria-label="Name" value="' + esc(nmv) + '"><button type="button" class="btn-sec" data-sm="dwSave"' + (canSave ? '' : ' disabled') + '>Save ' + (kind === 'p' ? 'preset' : 'map') + '</button></div>' +
+      '<p class="sm-dlg-note muted">' + (canSave ? (kind === 'p' ? nsel + ' shape' + (nsel === 1 ? '' : 's') + ' selected. Saved into the folder you\'re in.' : 'Saves the whole drawing into the folder you\'re in. Load replaces what\'s drawn (for everyone in the room).') : (kind === 'p' ? 'Select shapes (the Select tool) to save them as a preset. Place puts a copy in the middle of the view.' : 'Nothing drawn yet. Load replaces what\'s drawn (for everyone in the room).')) + '</p></div>' +
+      '<div class="sm-menu smx-menu" id="smxMenu" role="menu" hidden></div>';
+    box.hidden = false;
+    var m2 = box.querySelector('.smx-main'); if (m2) m2.scrollTop = st;
+    var ed = box.querySelector('#smxEd');
+    if (ed) {
+      ed.focus(); if (caret) { try { ed.setSelectionRange(caret[0], caret[1]); } catch (e) {} } else ed.select();
+      ed.oninput = function () { if (smX.edit) smX.edit.val = ed.value; };
+      ed.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); smXEditEnd(true); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); smXEditEnd(false); } };
+    } else if (qFocus) { var q2 = box.querySelector('#smxQ'); q2.focus(); q2.setSelectionRange(q2.value.length, q2.value.length); }
+    else if (!box.contains(smDoc().activeElement)) { var f0 = box.querySelector('#smxQ'); if (f0) f0.focus({ preventScroll: true }); }
+    var q = box.querySelector('#smxQ'); q.oninput = function () { smX.q = q.value.trim(); smX.menu = null; smDrDlg(smDw.dlg); };
+    box.querySelector('#smxSort').onchange = function () { smX.sort = this.value; smDrDlg(smDw.dlg); };
+    var nm = box.querySelector('#smDrName'); if (nm) nm.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); smDrSaveNamed(); } else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); smDrDlgClose(); } };
+    smXBind(box);
+  };
+  var smDrDlgClose0 = smDrDlgClose;
+  smDrDlgClose = function () { smX.menu = null; smX.edit = null; smX.sure = ''; var box = smQ('smDlg'); smDrDlgClose0(); if (box) box.classList.remove('smx'); };
+  /* Saving puts the new preset or map in the folder being looked at. */
+  var smDrSave0 = smDrSaveNamed;
+  smDrSaveNamed = function () {
+    var kind = smDw.dlg, D = smd(), n0 = kind && D[kind] ? D[kind].length : 0;
+    smDrSave0();
+    if (kind && D[kind] && D[kind].length > n0) { var x = D[kind][D[kind].length - 1], dir = smX.dir[kind]; if (dir && smXFolder(dir)) { x.fd = dir; save(); } var nm = smQ('smDrName'); if (nm) nm.value = ''; smDrDlg(kind); }
+  };
+  function smXEditEnd(keep) {
+    var e = smX.edit; if (!e) return;
+    var inp = smQ('smxEd'), name = String(inp ? inp.value : e.val || '').trim().slice(0, 40); smX.edit = null;
+    if (keep && name) {
+      var D = smXData();
+      if (e.isNew) D.f.push({ id: e.id, n: name, par: e.par, k: e.k });
+      else if (e.folder) { var f = smXFolder(e.id); if (f) f.n = name; }
+      else { var x = D[e.k].filter(function (y) { return y.id === e.id; })[0]; if (x) x.n = name; }
+      save();
+    }
+    smDrDlg(smDw.dlg);
+  }
+  function smXMoveTo(what, id, to) {
+    var D = smXData(), k = smXKind();
+    if (what === 'f') { var f = smXFolder(id); if (!f || to === id || smXInside(to, id)) return; f.par = to || ''; }
+    else { var x = D[k].filter(function (y) { return y.id === id; })[0]; if (!x) return; if (to) x.fd = to; else delete x.fd; }
+    save(); smDrDlg(smDw.dlg);
+  }
+  /* The ⋯ menu of a card or folder. */
+  function smXMenu(btn, what, id, sub) {
+    var box = smQ('smDlg'), m = box && box.querySelector('#smxMenu'); if (!m) return;
+    var k = smXKind(), h = '';
+    smX.menu = { what: what, id: id };
+    if (sub === 'move') {
+      var opts = [['', k === 'p' ? 'All presets (top)' : 'All maps (top)', 0]];
+      (function walk(par, d) { smXSubs(k, par).forEach(function (f) { if (what === 'f' && (f.id === id || smXInside(f.id, id))) return; opts.push([f.id, f.n, d]); walk(f.id, d + 1); }); })('', 1);
+      h = '<span class="sm-menu-t">Move to</span>' + opts.map(function (o) { return '<button type="button" class="btn-sec" role="menuitem" data-sm="xMoveTo" data-v="' + esc(o[0]) + '" style="padding-left:' + (10 + o[2] * 12) + 'px">' + esc(o[1]) + '</button>'; }).join('');
+    } else {
+      h = '<button type="button" class="btn-sec" role="menuitem" data-sm="xRen">Rename</button>' +
+        '<button type="button" class="btn-sec" role="menuitem" data-sm="xMove" aria-haspopup="menu">Move to…</button>' +
+        '<button type="button" class="btn-sec danger" role="menuitem" data-sm="xDel">' + (what === 'f' ? 'Delete folder (keeps what\'s in it)' : 'Delete') + '</button>';
+    }
+    m.innerHTML = h + '<button type="button" class="btn-sec" role="menuitem" data-sm="xMenuX">Cancel</button>';
+    m.hidden = false;
+    var br = box.getBoundingClientRect(), r = btn.getBoundingClientRect();
+    m.style.left = Math.max(4, Math.min(r.right - br.left - m.offsetWidth, box.clientWidth - m.offsetWidth - 4)) + 'px';
+    m.style.top = Math.max(4, Math.min(r.bottom - br.top + box.scrollTop + 4, box.scrollHeight - m.offsetHeight - 4)) + 'px';
+    var b0 = m.querySelector('button'); if (b0) b0.focus({ preventScroll: true });
+  }
+  function smXMenuClose() { smX.menu = null; var box = smQ('smDlg'), m = box && box.querySelector('#smxMenu'); if (m) { m.hidden = true; m.innerHTML = ''; } }
+  function smXClick(b, a) {
+    var k = smXKind(), D = smXData(), id = b.getAttribute('data-id');
+    if (a !== 'xGo' && smX.sure) smX.sure = '';
+    if (a === 'xTab') { smX.menu = null; smX.edit = null; smX.q = ''; smDrDlg(b.getAttribute('data-v')); return true; }
+    if (a === 'xDir') { if (smX.edit) smXEditEnd(true); smX.q = ''; smX.dir[k] = id || ''; smDrDlg(smDw.dlg); var mn = smQ('smDlg').querySelector('.smx-main'); if (mn) mn.scrollTop = 0; return true; }
+    if (a === 'xNewF') { if (smX.edit) smXEditEnd(true); smX.q = ''; smX.edit = { id: 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), isNew: true, par: smX.dir[k], k: k, folder: true }; smDrDlg(smDw.dlg); return true; }
+    if (a === 'xEdOk' || a === 'xEdX') { smXEditEnd(a === 'xEdOk'); return true; }
+    if (a === 'xGo') {
+      var x = D[k].filter(function (y) { return y.id === id; })[0]; if (!x) return true;
+      if (k === 'm' && sm.dr.length && smX.sure !== id) { smX.sure = id; smDrDlg('m'); return true; }   // a second click replaces what's drawn
+      smX.sure = ''; smDrDlgAct(k === 'p' ? 'dwPlace' : 'dwLoad', id, { getAttribute: function () { return '1'; }, setAttribute: function () {} });
+      return true;
+    }
+    if (a === 'xMore' || a === 'xFMore') { smXMenu(b, a === 'xFMore' ? 'f' : 'i', id); return true; }
+    if (a === 'xMenuX') { smXMenuClose(); return true; }
+    var M = smX.menu; if (!M) return /^x[A-Z]/.test(a);
+    if (a === 'xMove') { var src = smQ('smDlg').querySelector('[data-sm="' + (M.what === 'f' ? 'xFMore' : 'xMore') + '"][data-id="' + M.id + '"]'); smXMenu(src || b, M.what, M.id, 'move'); return true; }
+    if (a === 'xMoveTo') { smXMenuClose(); smXMoveTo(M.what, M.id, b.getAttribute('data-v')); return true; }
+    if (a === 'xRen') { smXMenuClose(); smX.edit = { id: M.id, k: k, folder: M.what === 'f' }; smDrDlg(smDw.dlg); return true; }
+    if (a === 'xDel') {
+      if (b.getAttribute('data-sure') !== '1') { b.setAttribute('data-sure', '1'); b.textContent = M.what === 'f' ? 'Delete the folder?' : 'Delete it?'; return true; }
+      smXMenuClose();
+      if (M.what === 'f') {   // what was in it goes up a level
+        var f = smXFolder(M.id); if (!f) return true;
+        D.f.forEach(function (g) { if (g.par === f.id) g.par = f.par; });
+        D[f.k].forEach(function (x) { if (x.fd === f.id) { if (f.par) x.fd = f.par; else delete x.fd; } });
+        D.f = D.f.filter(function (g) { return g !== f; });
+        if (smX.dir[k] === f.id) smX.dir[k] = f.par;
+      } else D[k] = D[k].filter(function (y) { return y.id !== M.id; });
+      save(); smDrDlg(smDw.dlg); return true;
+    }
+    return /^x[A-Z]/.test(a);
+  }
+  /* Drag cards and folders onto folders (tiles, the tree or the breadcrumbs); Escape steps back. */
+  function smXBind(box) {
+    if (box.__smx) return; box.__smx = 1;
+    box.addEventListener('keydown', function (e) {
+      if (!box.classList.contains('smx') || e.key !== 'Escape') return;
+      e.stopPropagation(); e.preventDefault();
+      if (smX.menu) { smXMenuClose(); return; }
+      if (smX.edit) { smXEditEnd(false); return; }
+      if (smX.q) { smX.q = ''; smDrDlg(smDw.dlg); return; }
+      smDrDlgClose();
+    });
+    box.addEventListener('pointerdown', function (e) { if (smX.menu && !(e.target.closest && e.target.closest('#smxMenu, .lib-more'))) smXMenuClose(); });
+    box.addEventListener('dragstart', function (e) {
+      var c = e.target.closest && e.target.closest('[data-xid],[data-xfid]'); if (!c) return;
+      smX.drag = c.getAttribute('data-xid') ? { i: c.getAttribute('data-xid') } : { f: c.getAttribute('data-xfid') };
+      e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', smX.drag.i || smX.drag.f); } catch (x) {}
+      c.classList.add('dragging');
+    });
+    box.addEventListener('dragend', function () { smX.drag = null; [].forEach.call(box.querySelectorAll('.dragging, .drop-on'), function (x) { x.classList.remove('dragging', 'drop-on'); }); });
+    var target = function (e) {
+      var t = e.target.closest && e.target.closest('[data-xdrop], .lib-folder[data-xfid]'); if (!t || !smX.drag) return null;
+      var fid = t.hasAttribute('data-xdrop') ? t.getAttribute('data-xdrop') : t.getAttribute('data-xfid');
+      if (smX.drag.f && (fid === smX.drag.f || smXInside(fid, smX.drag.f))) return null;
+      return { el: t, fid: fid };
+    };
+    box.addEventListener('dragover', function (e) { var t = target(e); if (!t) return; e.preventDefault(); e.dataTransfer.dropEffect = 'move'; [].forEach.call(box.querySelectorAll('.drop-on'), function (x) { if (x !== t.el) x.classList.remove('drop-on'); }); t.el.classList.add('drop-on'); });
+    box.addEventListener('dragleave', function (e) { var t = e.target.closest && e.target.closest('.drop-on'); if (t && !t.contains(e.relatedTarget)) t.classList.remove('drop-on'); });
+    box.addEventListener('drop', function (e) { var t = target(e); if (!t) return; e.preventDefault(); var d = smX.drag; smX.drag = null; if (d.i) smXMoveTo('i', d.i, t.fid); else smXMoveTo('f', d.f, t.fid); });
+  }
+  /* ================= SKIRMISH MAP: STARTING ZONE AND CLEAR MAP (V3.10.1) =================
+     The Starting Zone: one rectangle the host draws (on any floor, but over a floor, never mid-air). Player characters
+     added to the encounter appear in it. Only the host sees it. It's kept with the map (saved maps keep theirs), and
+     loading a map takes the player characters off it (and out of the tracker) so they come in at its zone.
+     Clear map: everything off the map and the tracker, for a fresh start (after its own confirmation). */
+  function smSzOk(z) { return z && typeof z === 'object' && [z.x0, z.y0, z.x1, z.y1].every(function (v) { return isFinite(+v); }) && +z.x1 - +z.x0 >= 0.5 && +z.y1 - +z.y0 >= 0.5; }
+  sm.sz = (function () { var d = null; try { d = JSON.parse(localStorage.getItem(SM_KEY) || 'null'); } catch (e) {} return d && smSzOk(d.sz) ? d.sz : null; })();
+  function smSzClean(z) { return smSzOk(z) ? { f: Math.max(0, Math.min(SMF_MAX, Math.round(+z.f || 0))), x0: smDrN(+z.x0), y0: smDrN(+z.y0), x1: smDrN(+z.x1), y1: smDrN(+z.y1) } : null; }
+  /* Over a floor everywhere (the ground floor always is; higher up, every part of it stands on a ceiling below). */
+  function smSzOnFloor(z) {
+    if (!z.f) return true;
+    for (var x = z.x0 + 0.05; x <= z.x1 - 0.04; x += Math.max(0.25, Math.min(0.5, (z.x1 - z.x0) / 4))) for (var y = z.y0 + 0.05; y <= z.y1 - 0.04; y += Math.max(0.25, Math.min(0.5, (z.y1 - z.y0) / 4))) if (!smOnFloor(z.f, [x, y])) return false;
+    return [[z.x1 - 0.05, z.y1 - 0.05], [z.x0 + 0.05, z.y1 - 0.05], [z.x1 - 0.05, z.y0 + 0.05]].every(function (p) { return smOnFloor(z.f, p); });
+  }
+  function smSzFrom(s) {   // the rectangle just drawn
+    var a = s.p[0], b = s.p[1] || s.p[0];
+    return { f: smVF(), x0: smDrN(Math.min(a[0], b[0])), y0: smDrN(Math.min(a[1], b[1])), x1: smDrN(Math.max(a[0], b[0])), y1: smDrN(Math.max(a[1], b[1])) };
+  }
+  function smSzSet(s) {
+    if (smMode() !== 'host') return;
+    var z = smSzFrom(s);
+    if (z.x1 - z.x0 < 0.9 || z.y1 - z.y0 < 0.9) { toast('Make the Starting Zone at least a square wide and tall.'); smDrawSoon(); return; }
+    if (!smSzOnFloor(z)) { toast('The Starting Zone can\'t be in mid-air: put it all over a floor (on ' + smFlName(z.f) + ', over rooms with ceilings).'); smDrawSoon(); return; }
+    sm.sz = z; smSave(); smDrUI(); smDrawSoon();
+    toast('Starting Zone set on ' + smFlName(z.f) + ': player characters added from now on start there.');
+  }
+  function smSzSVG(vf, live) {
+    var z = live || sm.sz; if (smMode() !== 'host' || !z || (live ? false : z.f !== vf)) return '';
+    var w = z.x1 - z.x0, h = z.y1 - z.y0;
+    return '<g class="sm-sz' + (live ? ' live' : '') + '"><rect x="' + z.x0 + '" y="' + z.y0 + '" width="' + w + '" height="' + h + '" rx="0.15"/>' +
+      (w >= 1 ? '<text x="' + (z.x0 + w / 2) + '" y="' + (z.y0 - 0.3) + '">Starting Zone</text>' : '') + '<title>Starting Zone (only you see it): player characters added start here</title></g>';
+  }
+  /* A free square in the zone for a newly added player character (or anywhere in it when it's full). */
+  function smSzSpawn(k) {
+    var z = sm.sz; if (!z) return null;
+    var taken = Object.keys(sm.pos).filter(function (q) { return q !== k && (+sm.fl[q] || 0) === z.f; }).map(function (q) { return sm.pos[q]; });
+    for (var y = z.y0 + 0.5; y <= z.y1 - 0.45; y += 1) for (var x = z.x0 + 0.5; x <= z.x1 - 0.45; x += 1) {
+      var p = [smDrN(x), smDrN(y)];
+      if (!taken.some(function (q) { return smDist(q, p) < 0.9; }) && (!z.f || smOnFloor(z.f, p))) return p;
+    }
+    return [smDrN(z.x0 + Math.random() * (z.x1 - z.x0)), smDrN(z.y0 + Math.random() * (z.y1 - z.y0))];
+  }
+  (function () {
+    var hostToks0 = smHostTokens;
+    smHostTokens = function () {
+      var s = smState(); if (!s) return hostToks0();
+      if (sm.sz) s.ini.actors.forEach(function (a) {   // new player characters: into the Starting Zone
+        var k = String(a.id); if (a.type !== 'player' || sm.pos[k]) return;
+        var p = smSzSpawn(k); if (!p) return;
+        sm.pos[k] = p; if (sm.sz.f) sm.fl[k] = sm.sz.f; else delete sm.fl[k]; smSave();
+      });
+      return hostToks0();
+    };
+    /* Saved maps keep their Starting Zone; loading one brings it back and takes the player characters off. */
+    var save0 = smDrSaveNamed;
+    smDrSaveNamed = function () {
+      var kind = smDw.dlg, D = smd(), n0 = kind === 'm' ? D.m.length : -1;
+      save0();
+      if (kind === 'm' && D.m.length > n0 && sm.sz) { D.m[D.m.length - 1].sz = JSON.parse(JSON.stringify(sm.sz)); save(); }
+    };
+    var act0 = smDrDlgAct;
+    smDrDlgAct = function (a, id, btn) {
+      var kind = smDw.dlg, x = a === 'dwLoad' && kind === 'm' ? smd().m.filter(function (y) { return y.id === id; })[0] : null;
+      act0(a, id, btn);
+      if (!x || smMode() !== 'host' || smDw.dlg) return;   // not loaded (still asking)
+      sm.sz = smSzClean(x.sz);
+      var r = R(), n = r && r.removeActors ? r.removeActors(function (q) { return q.type === 'player'; }) : 0;
+      smSave(); smPushSoon(); smDrawSoon();
+      if (n) toast('Map “' + x.n + '” loaded. Player characters were taken off: added again, they start ' + (sm.sz ? 'in its Starting Zone.' : 'where new tokens go.'));
+    };
+  })();
+  /* ---- Clear map ---- */
+  function smClearMap() {
+    if (smMode() !== 'host') return;
+    var r = R(); if (r && r.clearActors) r.clearActors();
+    sm.pos = {}; sm.fl = {}; sm.lines = []; sm.meas = {}; sm.aoe = []; sm.hid = {}; sm.drag = null;
+    sm.veh = []; sm.vmv = {}; sm.vln = []; sm.sz = null;
+    smDrApply(sm.dr, [], true); smDrSendAll();
+    smDw.hist = []; smDw.fut = []; smDw.sel = {}; smDw.act = null; smDw.path = null; smDw.ghost = null;
+    smFogForget();
+    smUi.vexit = null; if (smUi.vpass) smVehPassClose(); smUi.pend = null;
+    smSetVF(0, true);
+    smSave(); smPushSoon(); smDrUI(); smDrawSoon();
+    toast('The map is clear: a fresh start.');
+  }
+  function smClearAsk() {
+    var st = smQ('smStage'); if (!st || smMode() !== 'host') return;
+    var bk = st.querySelector('.sm-cfm-back');
+    if (!bk) { bk = smDoc().createElement('div'); bk.className = 'sm-cfm-back'; st.appendChild(bk); }
+    bk.innerHTML = '<div class="sm-cfm" role="alertdialog" aria-modal="true" aria-labelledby="smCfmT" aria-describedby="smCfmD"><strong id="smCfmT">Clear the map?</strong>' +
+      '<p id="smCfmD">Every token goes (with its actor in the Initiative tracker), and so do all shapes and walls, vehicles, the Starting Zone, move lines, measurements, areas of effect and what players have seen of the map. This can\'t be undone.</p>' +
+      '<div class="sm-cfm-b"><button type="button" class="btn-sec" data-sm="mapClearNo">Cancel</button><button type="button" class="btn-sec danger" data-sm="mapClearYes">Clear map</button></div></div>';
+    bk.hidden = false;
+    bk.onpointerdown = function (e) { if (e.target === bk) smClearClose(); };
+    bk.onkeydown = function (e) { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); smClearClose(); } };
+    var b0 = bk.querySelector('[data-sm="mapClearNo"]'); if (b0) b0.focus({ preventScroll: true });
+  }
+  function smClearClose() { var st = smQ('smStage'), bk = st && st.querySelector('.sm-cfm-back'); if (bk) { bk.hidden = true; bk.innerHTML = ''; } var sv = smSvgEl(); if (sv) sv.focus({ preventScroll: true }); }
+  function smZoneClick(b, a) {
+    if (a === 'mapClear') { smUi.set = false; smSetDraw(); smClearAsk(); return true; }
+    if (a === 'mapClearNo') { smClearClose(); return true; }
+    if (a === 'mapClearYes') { smClearClose(); smClearMap(); return true; }
+    if (a === 'szDel') { sm.sz = null; smSave(); smDrUI(); smDrawSoon(); toast('Starting Zone removed.'); return true; }
+    return false;
+  }
   /* ================= CHRONICLES =================
      Storytellers (and Admins) run chronicles from their own main tab: cards with a title and a description, then for each
      one its Players (invited friends and the characters they put in it), Notable NPCs (sections of characters) and the
