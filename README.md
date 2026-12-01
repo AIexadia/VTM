@@ -793,13 +793,13 @@ V3.11.4a
 --Changes:
 ---The switches in the board's settings show their explanation when hovered, instead of under each one.
 
-V3.11.5
+V3.11.5a
 -Character Manager:
 --Additions:
 ---Guided creation: hovering any dot of a trait (Attributes, Abilities, Backgrounds, Disciplines, Virtues and more) shows what that rating means, for the dots you have and the ones you don't, so you can see what raising it would get you.
 ---New "Story Given" button beside Planning and Spend XP: gives the character something the story granted, for free. Raise any trait (Backgrounds too), add a Background, Discipline or path, learn a combination, or give a Merit or Flaw. Each gift asks what happened (optional), is noted in the XP log (the last one can be undone) and spends no XP. Show Progression gives Story Given dots their own colour, and marks Merits and Flaws given that way.
 ---Specialties for Attributes and Abilities offer the book's suggested specialties to pick from (or type your own).
----Right-click a field (a trait's name or dots, a specialty, a Merit or Flaw, the name and other details) to set its note, in any mode, instead of only in Free-form edit.
+---A field's note can be set from its right-click menu (a trait's name or dots, a specialty, a Merit or Flaw, the name and other details), in any mode, instead of only in Free-form edit: "Add a note" (or "Edit note") is the first option of the menu, above "Look up…".
 ---A character's picture can be added, changed or removed on their sheet in Play mode too, not only in Free-form edit.
 -Rule Book:
 --Additions:

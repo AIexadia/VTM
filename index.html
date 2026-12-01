@@ -2855,6 +2855,8 @@ input[type="range"]:disabled { opacity: 0.5; cursor: default; }
 .rl-hbbook { margin-top: 4px; border: 0; background: none; color: var(--muted, #aaa); text-decoration: underline; cursor: pointer; padding: 0; font: inherit; font-size: 0.82rem; }
 /* With fog on, measurements are drawn over it (in the fog's top layer) instead of under it */
 .sm-svg.sm-meas-hi .sm-meas-ly, .sm-svg.sm-meas-hi .sm-lbls .sm-lbl-meas { display: none; }
+/* The field's note, at the top of its right-click menu */
+.cm-ctx .cm-ctx-note-btn { border-bottom: 1px solid var(--line); border-radius: 0; margin-bottom: 2px; }
 </style>
 <!-- CHARACTERS-MODULE:END css -->
 
@@ -11154,19 +11156,19 @@ V1.5
   }
   function renderInner() { shRenderLater = false; hideTip(); applyGate(); var c = gated() ? null : cur(); renderBar(); renderTabs(c); renderModes(c); renderSheet(); renderPick(); renderModule(); if (libOpen) { if (gated()) closeLib(); else renderLib(); } }  // renderLib keeps a folder name being typed
   function commit() { save(); render(); }
-  document.addEventListener('contextmenu', function (e) {
-    var t = e.target; if (!t.closest || t.closest('input, textarea, select, [contenteditable]')) return;   // typing keeps its own menu
-    var box = $('cmView'); if (!box || !box.contains(t)) return;
-    var c = cur(); if (!c || gated() || isReadOnly(c)) return;
+  /* The field a right-click is on, for its note (see the right-click menu in book.js): the note button or its hidden anchor. */
+  function noteAnchorAt(t) {
+    if (!t || !t.closest || t.closest('input, textarea, select, [contenteditable]')) return null;   // typing keeps its own menu
+    var box = $('cmView'); if (!box || !box.contains(t)) return null;
+    var c = cur(); if (!c || gated() || isReadOnly(c)) return null;
     var a = null;
     for (var el = t; el && el !== box && !a; el = el.parentElement) {   // the field's own row: never a whole card or column
       if (el.matches('.note-btn, .note-anchor')) { a = el; break; }
       if (el.matches('.card, .col, section, .cols2, .cols3, dl, ul, .grid, .tab-body')) break;
       if (el.matches('.trait, .row-ed, .combo-row, .cm-nm, small, .spec-row, .fld, dd, dt, dl.kv > div, li, h2, h3')) a = el.querySelector('.note-btn, .note-anchor') || (el.matches('dt') && el.parentNode.querySelector('dd .note-btn, dd .note-anchor'));
     }
-    if (!a || !a.dataset.key) return;
-    e.preventDefault(); hideTip(); actions.noteCtx(a);
-  });
+    return a && a.dataset.key ? a : null;
+  }
 
   /* ================= DOT CLICKS ================= */
   function onDot(p, n) {
@@ -15625,26 +15627,34 @@ V1.5
   var bookMenu = null;
   function closeBookMenu() { if (bookMenu) { bookMenu.remove(); bookMenu = null; } }
   document.addEventListener('contextmenu', function (e) {
-    var t = e.target.closest ? e.target.closest('[data-bk]') : null;
-    if (!t || e.target.closest('input, textarea, select')) return;
-    var pages = bookPages(t.getAttribute('data-bk'));
-    e.preventDefault(); closeBookMenu();
+    var t = e.target.closest ? e.target.closest('[data-bk]') : null, na = noteAnchorAt(e.target);   // na: the field's note
+    if (t && e.target.closest('input, textarea, select')) t = null;
+    if (!t && !na) return;
+    var pages = t ? bookPages(t.getAttribute('data-bk')) : [];
+    e.preventDefault(); closeBookMenu(); hideTip();
     var on = window.vtmRules && $('rulesBtn') && !$('rulesBtn').hidden;
     bookMenu = document.createElement('div');
     bookMenu.className = 'cm-ctx'; bookMenu.setAttribute('role', 'menu');
+    var nh = na ? '<button type="button" role="menuitem" class="cm-ctx-note-btn" data-nkey="' + esc(na.dataset.key) + '" data-nlabel="' + esc(na.dataset.label || '') + '">' + (na.classList.contains('has') ? 'Edit note' : 'Add a note') + ' <span class="muted">' + esc(na.dataset.label || '') + '</span></button>' : '';
+    if (!t) { bookMenu.innerHTML = nh; return showBookMenu(e); }
     var bk = t.getAttribute('data-bk'), sm = t.getAttribute('data-sum') || (/^der:/.test(bk) ? DER_SUMS[bk.slice(4)] : '') || (/^merit:/.test(bk) ? sumOf('merits', bk.slice(6)) : /^flaw:/.test(bk) ? sumOf('flaws', bk.slice(5)) : /^trait:bg\./.test(bk) ? sumOf('bg', bk.slice(9)) : '');
-    bookMenu.innerHTML = (sm ? '<p class="cm-ctx-sum">' + esc(sm) + '</p>' : '') + (!on ? '<p class="cm-ctx-note">Turn on the Rule Book in Settings > UI Options to look this up.</p>' :
+    bookMenu.innerHTML = nh + (sm ? '<p class="cm-ctx-sum">' + esc(sm) + '</p>' : '') + (!on ? '<p class="cm-ctx-note">Turn on the Rule Book in Settings > UI Options to look this up.</p>' :
       pages.length ? pages.map(function (pg) { return '<button type="button" role="menuitem" data-bkp="' + pg[1] + '" data-bkt="' + esc(pg[0]) + '"' + (pg[2] ? ' data-bkb="' + pg[2] + '"' : '') + '>Look up ' + esc(pg[0]) + ' <span class="muted">' + (pg[2] ? esc(BOOK_NAMES[pg[2]]) + ', ' : '') + 'p. ' + pg[1] + '</span></button>'; }).join('') :
       '<p class="cm-ctx-note">Not found in the book’s index.</p>');
+    showBookMenu(e);
+  });
+  function showBookMenu(e) {
     document.body.appendChild(bookMenu); bookMenu._t = Date.now();
     var w = bookMenu.offsetWidth, h = bookMenu.offsetHeight;
     bookMenu.style.left = Math.max(8, Math.min(e.clientX, window.innerWidth - w - 8)) + 'px';
     bookMenu.style.top = Math.max(8, Math.min(e.clientY, window.innerHeight - h - 8)) + 'px';
     var first = bookMenu.querySelector('button'); if (first) first.focus();
-  });
+  }
   document.addEventListener('click', function (e) {
     if (!bookMenu) return;
     var b = e.target.closest ? e.target.closest('[data-bkp]') : null;
+    var nb = e.target.closest ? e.target.closest('[data-nkey]') : null;
+    if (nb && bookMenu.contains(nb)) { var nk = nb.getAttribute('data-nkey'), nl = nb.getAttribute('data-nlabel'); closeBookMenu(); actions.noteCtx({ dataset: { key: nk, label: nl } }); return; }
     if (b) { window.vtmRules.open(); window.vtmRules.go(+b.getAttribute('data-bkp'), b.getAttribute('data-bkb') || 'core', b.getAttribute('data-bkt') || ''); }
     closeBookMenu();
   }, true);
