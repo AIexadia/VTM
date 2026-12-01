@@ -1576,12 +1576,12 @@ details.disc-fold:not([open]) > summary .card-head h2 { margin: 0; }
   border: 10px solid #1c120c; box-shadow: inset 0 0 0 1px rgba(255,220,180,0.06), inset 0 0 90px rgba(0,0,0,0.75), 0 2px 10px rgba(0,0,0,0.35);
   background-color: var(--cork);
   background-image:
-    radial-gradient(ellipse at 50% 40%, rgba(255,190,120,0.10), transparent 65%),
+    radial-gradient(ellipse at 50% 40%, rgba(255,235,210,0.08), transparent 65%),
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1 0 0 0 0 0.06 0 0 0 0 0.02 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"),
     radial-gradient(ellipse 38% 30% at 18% 72%, rgba(0,0,0,0.22), transparent 70%),
     radial-gradient(ellipse 30% 26% at 82% 22%, rgba(0,0,0,0.18), transparent 70%),
-    radial-gradient(ellipse 34% 28% at 70% 85%, rgba(120,80,45,0.16), transparent 70%),
-    radial-gradient(ellipse 28% 24% at 30% 18%, rgba(120,80,45,0.14), transparent 70%);
+    radial-gradient(ellipse 34% 28% at 70% 85%, rgba(255,255,255,0.05), transparent 70%),
+    radial-gradient(ellipse 28% 24% at 30% 18%, rgba(255,255,255,0.045), transparent 70%);
   background-size: 100% 100%, 180px 180px, 100% 100%, 100% 100%, 100% 100%, 100% 100%; }
 .nb-board:active { cursor: grabbing; }
 .nb-board:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -2740,6 +2740,45 @@ details.power.lv-flash > summary { outline: 2px solid var(--accent); outline-off
 .nb-card.nb-locked .nb-sbsize { display: none; }
 .nb-node.nb-sb { border-style: double; border-width: 4px; }
 .nb-node.nb-sb .nb-sbopen { cursor: pointer; }
+/* V3.11.3: a board in another colour: the cork's grain without its brown tint, so the colour reads true */
+.nb-board.nb-tinted { background-image:
+    radial-gradient(ellipse at 50% 40%, rgba(255,255,255,0.07), transparent 65%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(ellipse 38% 30% at 18% 72%, rgba(0,0,0,0.22), transparent 70%),
+    radial-gradient(ellipse 30% 26% at 82% 22%, rgba(0,0,0,0.18), transparent 70%),
+    radial-gradient(ellipse 34% 28% at 70% 85%, rgba(255,255,255,0.05), transparent 70%),
+    radial-gradient(ellipse 28% 24% at 30% 18%, rgba(255,255,255,0.045), transparent 70%); }
+/* The Dossier popped out (floating) or detached (its own window). */
+.nb-card.nb-pip { position: fixed; z-index: 61; resize: both; overflow: hidden; min-width: 420px; min-height: 320px; max-width: calc(100vw - 8px); max-height: calc(100vh - 8px); margin: 0; border-radius: 10px; box-shadow: 0 14px 44px rgba(0,0,0,0.5); display: flex; flex-direction: column; box-sizing: border-box; }
+.nb-card.nb-pip > .card-head { cursor: move; touch-action: none; }
+.nb-card.nb-pip > .card-head :is(button, input, label) { cursor: pointer; }
+.nb-card.nb-pip > .card-head input[type="search"] { cursor: text; }
+.nb-card.nb-pip .nb-wrap, .nb-card.nb-detached .nb-wrap { height: auto; flex: 1; min-height: 0; }
+.nb-card.nb-pip > .hint, .nb-card.nb-detached > .hint, .nb-card.nb-pip [data-nb="full"], .nb-card.nb-detached [data-nb="full"], .nb-card.nb-detached [data-nb="pop"] { display: none; }
+body.nb-det-body { margin: 0; overflow: hidden; background: var(--bg, #f3f0ee); }
+.nb-card.nb-detached { position: fixed; inset: 0; display: flex; flex-direction: column; width: auto; height: auto; margin: 0; border: 0; border-radius: 0; box-shadow: none; box-sizing: border-box; overflow: hidden; }
+.nb-card.nb-detached.nb-det-opr { padding-top: 40px; }
+.nb-icob { display: inline-flex; align-items: center; justify-content: center; padding-left: 7px; padding-right: 7px; }
+.nb-icob[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+@media (pointer: coarse) and (max-width: 819px), (max-width: 639px) { .nb-icob { display: none; } }
+.nb-popnote .nb-popacts { display: flex; gap: 8px; flex-wrap: wrap; margin: 0; }
+/* The Dossier's grid (only while Edit is on) and the guide lines that show when things line up. */
+.nb-grid { position: absolute; inset: 0; pointer-events: none; --gl: 255, 255, 255; --ga: 0.2;
+  background-image: linear-gradient(to right, rgba(var(--gl), calc(var(--ga) * 1.7)) 1px, transparent 1px), linear-gradient(to bottom, rgba(var(--gl), calc(var(--ga) * 1.7)) 1px, transparent 1px),
+    linear-gradient(to right, rgba(var(--gl), var(--ga)) 1px, transparent 1px), linear-gradient(to bottom, rgba(var(--gl), var(--ga)) 1px, transparent 1px); }
+.nb-board.nb-light .nb-grid { --gl: 20, 14, 8; }
+.nb-guides { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2100000000; pointer-events: none; }
+.nb-guide { position: absolute; background: #ff3fb4; box-shadow: 0 0 3px rgba(255, 63, 180, 0.8); }
+/* The Dossier's settings (the gear beside Undo and Redo). */
+.nb-setw { position: relative; display: inline-flex; }
+.nb-cogb { display: inline-flex; align-items: center; justify-content: center; padding-left: 7px; padding-right: 7px; }
+.nb-cogb[aria-expanded="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.nb-set { position: absolute; top: calc(100% + 6px); right: 0; z-index: 2100000001; width: min(380px, 86vw); display: flex; flex-direction: column; gap: 12px; padding: 14px;
+  background: var(--card, #fff); border: 1px solid var(--line, rgba(0,0,0,0.15)); border-radius: 10px; box-shadow: 0 12px 34px rgba(0,0,0,0.35); cursor: auto; text-align: left; }
+.nb-set[hidden] { display: none; }
+.nb-set-row { display: flex; flex-direction: column; gap: 6px; padding-left: 2px; }
+#nbSet .nb-set-row .seg { display: flex; flex-wrap: nowrap; width: 100%; box-sizing: border-box; }
+#nbSet .nb-set-row .seg button { flex: 1 1 0; min-width: 0; padding-left: 2px; padding-right: 2px; font-size: 0.86em; white-space: nowrap; }
 </style>
 <!-- CHARACTERS-MODULE:END css -->
 
@@ -3419,6 +3458,11 @@ details.power.lv-flash > summary { outline: 2px solid var(--accent); outline-off
         <input type="checkbox" role="switch" id="smShortOpt" checked>
         <span class="track" aria-hidden="true"></span>
         <span class="txt"><strong>Skirmish Shortcut</strong><small>While you're in or hosting a room, show a Skirmish Map button at the top of every view.</small></span>
+      </label>
+      <label class="switch" for="chronHideOpt" id="chronHideRow" hidden>
+        <input type="checkbox" role="switch" id="chronHideOpt">
+        <span class="track" aria-hidden="true"></span>
+        <span class="txt"><strong>Hide Chronicles</strong><small>Hide the Chronicles tab. Your chronicles keep running; turn this off to see them again.</small></span>
       </label>
     </section>
     <section class="set-sec" aria-labelledby="modsHead">
@@ -8414,7 +8458,7 @@ V1.5
 <script>
 (function () {
   'use strict';
-  var $ = function (id) { return document.getElementById(id); };
+  var $ = function (id) { return document.getElementById(id) || (nbDetD ? nbDetD.getElementById(id) : null); };   // nbDetD: a detached Dossier's window
   var KEY = 'vtm-characters';
   /* Busy: someone is typing, pressing, has a menu open, or is dragging or editing on a Dossier board. Redraws that come
      from a sync (another device, a shared sheet, a room) wait for vtmWhenFree instead of pulling the rug out from under them. */
@@ -8533,6 +8577,7 @@ V1.5
   var NB_STAMPS = [['dead', 'Final Death', '#d2283c'], ['torpor', 'Torpor', '#a58bd8'], ['missing', 'Missing', '#d9a441'], ['diab', 'Diablerized', '#d2283c'],
     ['bound', 'Blood Bound', '#d2283c'], ['ally', 'Ally', '#d9a441'], ['enemy', 'Enemy', '#d2283c'], ['suspect', 'Suspect', '#d9a441']];
   var NB_LBLMAX = 60;   // a label on a string
+  var NB_BOARDS = [['', 'Cork', '#3a2a1e'], ['walnut', 'Walnut', '#22160f'], ['oxblood', 'Oxblood', '#3e1519'], ['plum', 'Plum', '#2e1c33'], ['slate', 'Slate', '#1f2836'], ['forest', 'Forest', '#1e2d1f'], ['felt', 'Felt', '#1d4030'], ['charcoal', 'Charcoal', '#1c1c1e'], ['parchment', 'Parchment', '#a8916a']];   // the Dossier board's colours
   var NB_STRINGS = [['', 'Red', '#b3121b'], ['scarlet', 'Scarlet', '#f2622a'], ['gold', 'Gold', '#d9a441'], ['bone', 'Bone', '#e6dcc4'], ['black', 'Black', '#141015'], ['violet', 'Violet', '#8c6bb5']];
   var NB_MAX = 2000, NB_LMAX = 4000, NB_TMAX = 120, NB_DMAX = 2000, NB_BYTES = 1800000;   // NB_BYTES: under the server's 1.9 MB for a board
   var EDIT_TABS = { details: 1, story: 1 };   // Story Progression edits one entry at a time instead
@@ -8690,7 +8735,7 @@ V1.5
         s: shapes[x.s] && (!b || NB_BOX_SHAPES[x.s]) ? x.s : (b ? 'round' : 'rect'), k: cols[x.k] ? x.k : '', f: !!x.f, p: typeof x.p === 'string' ? x.p : '', z: num(x.z, 0, 0, 1e9)
       };
       if (b) { o.b = true; o.h = num(x.h, 240, 100, 40000); if (x.ns) o.ns = 1; }
-      if (b && x.sb) { o.sb = 1; o.f = true; var ow = num(x.ow, 0, 0, 8000), oh = num(x.oh, 0, 0, 8000); if (ow && oh) { o.ow = ow; o.oh = oh; } }   // a subcontainer: always shown by its title; ow/oh: its window's size   // ns: auto-shrink off (it only grows)
+      if (b && x.sb) { o.sb = 1; o.f = true; o.w = Math.min(o.w, 1200); /* V3.11.2 could stretch one hugely: back to a usable width */ var ow = num(x.ow, 0, 0, 8000), oh = num(x.oh, 0, 0, 8000); if (ow && oh) { o.ow = ow; o.oh = oh; } }   // a subcontainer: always shown by its title; ow/oh: its window's size   // ns: auto-shrink off (it only grows)
       if (!b && typeof x.cr === 'string' && /^[\w.:-]{1,80}$/.test(x.cr)) o.cr = x.cr;   // a character it stands for (a chronicle's Grand Dossier)
       if (!b && x.st && NB_STAMPS.some(function (k) { return k[0] === x.st; })) o.st = x.st;
       if (!b && typeof x.im === 'string' && /^[a-f0-9]{32}$/.test(x.im)) { o.im = x.im; var ia0 = +x.ia; o.ia = isFinite(ia0) && ia0 >= 0.1 && ia0 <= 10 ? Math.round(ia0 * 10000) / 10000 : 0.75; if (x.ip === 'l' || x.ip === 'r') o.ip = x.ip; }   // ip: the image left or right of the text (V3.8.1)   // an image on the note (V3.8): its id, and its height / width
@@ -8719,6 +8764,8 @@ V1.5
       if (x.t) { var lt = String(x.t).replace(/\s+/g, ' ').trim().slice(0, NB_LBLMAX); if (lt) lo[id].t = lt; }
     });
     c.notes = { v: 1, n: out, l: lo };
+    if (nb.ov === 1 || nb.ov === true) c.notes.ov = 1;   // things may overlap
+    if (typeof nb.bg === 'string' && (/^#[0-9a-f]{6}$/i.test(nb.bg) || NB_BOARDS.some(function (k) { return k[0] && k[0] === nb.bg; }))) c.notes.bg = nb.bg.toLowerCase();
     if (pc) c.notes.pn = pin;
   }
   function normalize(c) {
@@ -10883,6 +10930,7 @@ V1.5
         if (Math.abs(window.scrollY - keep.wy) > 1) window.scrollTo(window.scrollX, keep.wy);
       }
     }
+    nbPopSync();
   }
   function renderInner() { shRenderLater = false; hideTip(); applyGate(); var c = gated() ? null : cur(); renderBar(); renderTabs(c); renderModes(c); renderSheet(); renderPick(); renderModule(); if (libOpen) { if (gated()) closeLib(); else renderLib(); } }  // renderLib keeps a folder name being typed
   function commit() { save(); render(); }
@@ -11664,8 +11712,9 @@ V1.5
   /* ================= MODALS & TOAST ================= */
   var toastT = 0;
   function toast(msg) {
-    var t = $('cmToast'); t.textContent = msg; t.classList.add('show');
-    clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('show'); }, 2800);
+    var ts = [$('cmToast'), nbDetD && nbDetD.getElementById('cmToast')].filter(Boolean);   // a detached Dossier's window shows it too
+    ts.forEach(function (t) { t.textContent = msg; t.classList.add('show'); });
+    clearTimeout(toastT); toastT = setTimeout(function () { ts.forEach(function (t) { t.classList.remove('show'); }); }, 2800);
   }
   function openModal(html, cls) { hideTip(); $('cmModal').className = 'cm-modal' + (cls ? ' ' + cls : ''); $('cmModal').innerHTML = html; $('cmModalBack').hidden = false; var f = $('cmModal').querySelector('input,textarea,button.primary,button'); if (f) f.focus(); }
   function closeModal() { $('cmModalBack').hidden = true; $('cmModal').innerHTML = ''; }
@@ -16204,7 +16253,8 @@ V1.5
      whenever you leave the Dossier (another tab, another character or the Roller). */
   var nbEM = '';
   function nbLocked(c) { return !isReadOnly(c) && nbEM !== c.id; }
-  function nbLeave() { if (!nbEM) return; nbEM = ''; nbMenuClose(true); nbAttachEnd(); nbEdit = null; nbLabelClose(true); }
+  function nbLeave(force) { if (!nbEM || (nbPop && !force)) return;   // a popped-out or detached board keeps its Edit
+    nbEM = ''; nbMenuClose(true); nbAttachEnd(); nbEdit = null; nbLabelClose(true); }
   function nbRO(c) { return isReadOnly(c) || nbEM !== c.id; }
   function nbV(c) { var k = c.id + (nbScope.length ? '/' + nbS() : ''); return nbView[k] || (nbView[k] = { x: 40, y: 40, z: 1, fit: true }); }   // each open subcontainer has its own view
   function nbKids(nb, id) { return Object.keys(nb.n).filter(function (k) { return nb.n[k].p === id; }); }
@@ -16307,6 +16357,7 @@ V1.5
   }
 
   function notesTab(c) {
+    if (nbPop && !nbPopForce && c.notes && c.notes.v) return nbPopNote(c);
     var ro = nbRO(c), lk = nbLocked(c), v = nbV(c);
     /* A board only exists (and syncs) once the player makes one. */
     if (!(c.notes && c.notes.v)) {
@@ -16318,16 +16369,17 @@ V1.5
     var zoom = '<span class="nb-zoom" role="group" aria-label="Zoom"><button type="button" class="btn small" data-nb="zout" aria-label="Zoom out">−</button>' +
       '<span class="nb-zv" id="nbZoom">' + Math.round(v.z * 100) + '%</span><button type="button" class="btn small" data-nb="zin" aria-label="Zoom in">+</button>' +
       '<button type="button" class="btn small" data-nb="fit" title="Show every note">Fit</button>' +
-      '<button type="button" class="btn small" data-nb="full" aria-pressed="false" title="Fill the window with the board">Full screen</button></span>';
+      '<button type="button" class="btn small" data-nb="full" aria-pressed="false" title="Fill the window with the board">Full screen</button>' + nbIcoB('pop', 'nb-popb') + (window.documentPictureInPicture ? nbIcoB('det', 'nb-detb') : '') + '</span>';
     zoom = '<span class="nb-cap" id="nbCap" aria-live="polite"></span>' + zoom;
     var find = '<span class="nb-findw"><input type="search" id="nbFind" class="nb-find" placeholder="Search the board" aria-label="Search the board (Enter shows what\'s found)" value="' + esc(nbQ) + '"><span class="nb-findn" id="nbFindN" aria-live="polite"></span></span>';
-    var undo = ro ? '' : '<span class="nb-undo" role="group" aria-label="History"><button type="button" class="btn small" data-nb="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button><button type="button" class="btn small" data-nb="redo" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button></span>';
+    var undo = ro ? '' : '<span class="nb-undo" role="group" aria-label="History"><button type="button" class="btn small" data-nb="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button><button type="button" class="btn small" data-nb="redo" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button>' +
+      '</span>' + nbSetHTML(c);
     var esw = isReadOnly(c) ? '' : '<label class="switch nb-esw" for="nbEditSw" title="Turn on to add, move, change or delete things on the board"><input type="checkbox" role="switch" id="nbEditSw"' + (lk ? '' : ' checked') + '><span class="track" aria-hidden="true"></span><span class="txt"><strong>Edit</strong></span></label>';
-    return '<section class="card nb-card' + (lk ? ' nb-locked' : '') + '" id="nbCard"><div class="card-head"><h2>Dossier</h2><span class="nb-tools2">' + esw + find + undo + zoom + '</span></div>' +
+    return '<section class="card nb-card' + (lk ? ' nb-locked' : '') + '" id="nbCard"><div class="card-head"><h2>' + (c.nbSave ? 'Grand Dossier' : 'Dossier') + '</h2><span class="nb-tools2">' + esw + find + undo + zoom + '</span></div>' +
       '<div class="nb-wrap" id="nbWrap"><div class="nb-board nb-backdrop" id="nbBackdrop" hidden title="Click to close the subcontainer"></div>' +
       '<div class="nb-board" id="nbBoard" tabindex="0" aria-describedby="nbHelp" aria-label="Notes board for ' + esc(c.info.name || 'this character') + '">' +
       '<div class="nb-sbhead" id="nbSbHead" hidden></div><span class="nb-sbsize" id="nbSbSize" title="Drag to resize the window" aria-hidden="true"></span>' +
-      '<div class="nb-stage" id="nbStage"></div><p class="nb-empty" id="nbEmpty" hidden>' + (lk ? 'This board is empty. Turn on Edit to add things.' : ro ? 'This board is empty.' : 'Right-click the board (or press and hold) to add a note, a container or some text.') + '</p></div></div>' +
+      '<div class="nb-grid" id="nbGrid" aria-hidden="true" hidden></div><div class="nb-stage" id="nbStage"></div><p class="nb-empty" id="nbEmpty" hidden>' + (lk ? 'This board is empty. Turn on Edit to add things.' : ro ? 'This board is empty.' : 'Right-click the board (or press and hold) to add a note, a container or some text.') + '</p></div></div>' +
       '<p class="hint" id="nbHelp">' + (lk ? 'Edit is off: drag the board to look around, Ctrl + scroll to zoom, Ctrl+click something to fit it on screen. Turn on Edit (above) to change the board.' : ro ? 'Drag the board to look around; Ctrl + scroll or the buttons above to zoom.' :
         'Right-click (or press and hold) the empty board to add a note, a container or text, and anything on it to change its shape, colour and so on. Double-click anything to edit its text. ' +
         'Drag notes to move them, and into a container to put them inside. Drag the tack on a note\'s edge onto another note to tie them with string. Add a pin from the board\'s menu, then drag a string onto it to run the string through it (a string can go through several pins). Shift-click strings and pins to colour several at once. A subcontainer shows only its title: open it with its corner button to work inside it in a window, and click outside the window (or press Escape) to close it. ' +
@@ -16335,7 +16387,8 @@ V1.5
   }
 
   function nbMount(c) {
-    if (nbEM && nbEM !== c.id) nbLeave();
+    if (nbPop && !nbPopForce) { var pn = $('nbPopNote'); if (pn) pn.addEventListener('click', function (e) { var b = e.target.closest('[data-nbp]'); if (b) nbPopNoteAct(b.getAttribute('data-nbp'), c); }); return; }
+    if (nbEM && nbEM !== c.id) nbLeave(true);
     if (nbCid !== c.id) { nbScope = []; nbSnap = []; }
     nbCid = c.id;
     var board = $('nbBoard'); if (!board) return;
@@ -16344,7 +16397,7 @@ V1.5
     Object.keys(nbPick).forEach(function (k) { if (!nbOf(c).n[k]) delete nbPick[k]; });
     nbHistSync(c);
     var esw = $('nbEditSw');
-    if (esw) esw.addEventListener('change', function () { if (esw.checked) nbEM = c.id; else nbLeave(); nbSelect(null); if (c.nbSave && window.cmChrRender) window.cmChrRender(); else render(); var e2 = $('nbEditSw'); if (e2) e2.focus(); });
+    if (esw) esw.addEventListener('change', function () { if (esw.checked) nbEM = c.id; else nbLeave(true); nbSelect(null); if (nbPop) nbPopRebuild(); else if (c.nbSave && window.cmChrRender) window.cmChrRender(); else render(); var e2 = $('nbEditSw'); if (e2) e2.focus(); });
     var fi = $('nbFind');
     fi.addEventListener('input', function () { nbQ = fi.value.trim().toLowerCase(); nbDraw(); });   // redraws: the matching words are marked
     fi.addEventListener('keydown', function (e) {
@@ -16352,6 +16405,7 @@ V1.5
       else if (e.key === 'Escape' && fi.value) { e.preventDefault(); e.stopPropagation(); fi.value = ''; nbQ = ''; nbDraw(); }
     });
     if (nbEdit && !nbOf(c).n[nbEdit]) nbEdit = null;
+    nbSetMount(c);
     board.addEventListener('pointerdown', nbDown);
     if ($('nbSbHead')) $('nbSbHead').addEventListener('dblclick', function (e) { var S = nbS(); if (!S || nbRO(c) || e.target.closest('button, input, textarea')) return; nbStartEdit(S, e.target.closest('.nb-sbh-d') ? 'd' : ''); });
     if ($('nbBackdrop')) $('nbBackdrop').addEventListener('pointerdown', function (e) { e.preventDefault(); nbSbClose(); });
@@ -16368,22 +16422,22 @@ V1.5
     board.addEventListener('drop', nbDropFile);
     board.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-nb]'); if (b) nbAct(b, e); });
     $('nbCard').querySelector('.card-head').addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-nb]'); if (b) nbAct(b, e); });
-    if (document.body.classList.contains('nb-full-on')) { $('nbCard').classList.add('nb-full'); var fb = $('nbCard').querySelector('[data-nb="full"]'); fb.setAttribute('aria-pressed', 'true'); fb.textContent = 'Exit full screen'; }
+    if (!nbPop && document.body.classList.contains('nb-full-on')) { $('nbCard').classList.add('nb-full'); var fb = $('nbCard').querySelector('[data-nb="full"]'); fb.setAttribute('aria-pressed', 'true'); fb.textContent = 'Exit full screen'; }
     nbDraw(); nbCap(); nbUndoBtns();
     var v = nbV(c);
     if (v.fit) { v.fit = false; if (Object.keys(nbOf(c).n).length) nbFit(); }
   }
   /* nbHostC: a board that isn't a character's (a chronicle's Grand Dossier) while it's on screen. */
   var nbHostC = null;
-  function nbC() { var c = nbHostC || cur(); return c && c.id === nbCid ? c : null; }
+  function nbC() { var c = nbPop ? nbPopC() : nbHostC || cur(); return c && c.id === nbCid ? c : null; }
 
   /* ---- drawing ---- */
   function nbDraw() {
     var c = nbC(), stage = $('nbStage'); if (!c || !stage) return;
     var nb = nbOf(c), ro = nbRO(c), ids = Object.keys(nb.n);
     while (nbScope.length && !(nb.n[nbS()] && nb.n[nbS()].sb)) { nbScope.pop(); nbSnap.pop(); }   // undone or deleted elsewhere
-    var fid = document.activeElement && document.activeElement.closest && document.activeElement.closest('.nb-node') ? document.activeElement.closest('.nb-node').getAttribute('data-nid') : '';
-    var focusBoard = document.activeElement === $('nbBoard');
+    var dae = nbDoc().activeElement, fid = dae && dae.closest && dae.closest('.nb-node') ? dae.closest('.nb-node').getAttribute('data-nid') : '';
+    var focusBoard = dae === $('nbBoard');
     var vis = ids.filter(function (id) { return !nbHider(nb, id); });
     vis.sort(function (a, b) {
       var x = nb.n[a], y = nb.n[b];
@@ -16399,6 +16453,7 @@ V1.5
     dimgFill(stage);
     nbPrivMark(c);
     $('nbEmpty').hidden = vis.length > 0 || nbScope.length > 0;
+    nbBgApply();
     nbSbFrame();
     nbApplyView();
     nbFindApply();   // marks what's found and draws the strings
@@ -16455,7 +16510,8 @@ V1.5
       '<div class="nb-in"' + (sc !== 1 ? ' style="zoom:' + sc + '"' : '') + '><div class="nb-head">' + fold + (o.cr ? (rc ? avatar(rc, 'nb-av') : '<span class="lib-av nb-av" aria-hidden="true">?</span>') : '') + title + count + '</div>' + body +
       (o.cr && !o.f ? '<button type="button" class="btn small nb-open" data-nb="openRef" data-id="' + id + '"' + (rc ? '' : ' disabled title="Not on this device"') + '>Open sheet</button>' : '') + '</div>' + nbStampHTML(o) +
       (ro ? '' : '<span class="nb-port" title="Drag onto another note to connect them" aria-hidden="true"></span>' +
-        (o.f || (o.b && nbKids(nb, id).some(function (k) { return !nb.n[k].tx; })) ? '' : '<span class="nb-size ' + (o.b ? 'both' : 'w') + '" title="Drag to resize" aria-hidden="true"></span>')) + '</div>';   // a container with things in it fits them itself
+        (o.sb ? '<span class="nb-size w" title="Drag to resize" aria-hidden="true"></span>' :
+        o.f || (o.b && nbKids(nb, id).some(function (k) { return !nb.n[k].tx; })) ? '' : '<span class="nb-size ' + (o.b ? 'both' : 'w') + '" title="Drag to resize" aria-hidden="true"></span>')) + '</div>';   // a container with things in it fits them itself
   }
   /* A rubber stamp across the note (its status). */
   function nbStampLen(o) { var s0 = NB_STAMPS.filter(function (k) { return k[0] === o.st; })[0]; return s0 ? s0[1].length : 0; }
@@ -16472,7 +16528,8 @@ V1.5
     var b = $('nbBoard');
     if (b) { var px = Math.round(v.x), py = Math.round(v.y), fz = Math.max(60, Math.round(180 * v.z));
       b.style.backgroundPosition = '0 0, ' + px + 'px ' + py + 'px, 0 0, 0 0, 0 0, 0 0'; b.style.backgroundSize = '100% 100%, ' + fz + 'px ' + fz + 'px, 100% 100%, 100% 100%, 100% 100%, 100% 100%'; }
-    if ($('nbZoom')) $('nbZoom').textContent = Math.round(v.z * 100) + '%';
+    if ($('nbZoom')) $('nbZoom').textContent = (v.z < 0.095 ? (Math.round(v.z * 1000) / 10).toFixed(1) : Math.round(v.z * 100)) + '%';
+    nbGridApply();
   }
   function nbEl(id) { return $('nbStage') && $('nbStage').querySelector('.nb-node[data-nid="' + id + '"]'); }
   /* Selecting only restyles what's there (redrawing would break a double-click). */
@@ -16482,7 +16539,7 @@ V1.5
   function nbAttachKey(e) { if (e.key === 'Escape' && nbAttach) { e.preventDefault(); e.stopPropagation(); nbAttachEnd(); } }
   function nbAttachStart(id) {
     nbAttach = id; var bd = $('nbBoard'); if (bd) bd.classList.add('nb-attaching');
-    document.addEventListener('keydown', nbAttachKey, true);
+    nbDocsOn(true, 'keydown', nbAttachKey);
     toast('Click the note or container to attach this text to. Escape cancels.');
   }
   /* Tying a string from a pin: the next click on a note, container or another pin ties it (Escape cancels). */
@@ -16494,14 +16551,14 @@ V1.5
   function nbTieKey(e) { if (e.key === 'Escape' && nbTie) { e.preventDefault(); e.stopPropagation(); nbTieEnd(); } }
   function nbTieStart(pid) {
     nbTie = pid; var bd = $('nbBoard'); if (bd) { bd.classList.add('nb-attaching'); bd.addEventListener('pointermove', nbTieMove); }
-    document.addEventListener('keydown', nbTieKey, true);
+    nbDocsOn(true, 'keydown', nbTieKey);
     toast('Click a note, container or another pin to tie the string to. Escape cancels.');
   }
   function nbTieEnd() {
     nbTie = null; var bd = $('nbBoard'); if (bd) { bd.classList.remove('nb-attaching'); bd.removeEventListener('pointermove', nbTieMove); }
-    document.removeEventListener('keydown', nbTieKey, true); var tmp = $('nbTmp'); if (tmp) tmp.setAttribute('visibility', 'hidden');
+    nbDocsOn(false, 'keydown', nbTieKey); var tmp = $('nbTmp'); if (tmp) tmp.setAttribute('visibility', 'hidden');
   }
-  function nbAttachEnd() { nbAttach = null; var bd = $('nbBoard'); if (bd) bd.classList.remove('nb-attaching'); document.removeEventListener('keydown', nbAttachKey, true); }
+  function nbAttachEnd() { nbAttach = null; var bd = $('nbBoard'); if (bd) bd.classList.remove('nb-attaching'); nbDocsOn(false, 'keydown', nbAttachKey); }
   /* A selected text shows what it's attached to. */
   function nbAnchorCue() {
     var st = $('nbStage'), c = nbC(); if (!st || !c) return;
@@ -16844,14 +16901,40 @@ V1.5
       var ww = Math.max(320, Math.min(W - 56, Math.round(r.width + (ev.clientX - sx) * 2))), hh = Math.max(240, Math.min(H - 56, Math.round(r.height + (ev.clientY - sy) * 2)));
       o.ow = ww; o.oh = hh; win.style.width = ww + 'px'; win.style.height = hh + 'px'; win.style.left = Math.round((W - ww) / 2) + 'px'; win.style.top = Math.round((H - hh) / 2) + 'px';
     }
-    function up() { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); nbChanged(); }
-    document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up);
+    var dd = win.ownerDocument;
+    function up() { dd.removeEventListener('pointermove', mv); dd.removeEventListener('pointerup', up); nbChanged(); }
+    dd.addEventListener('pointermove', mv); dd.addEventListener('pointerup', up);
   }
   /* Pins sit in the innermost open container under them (or loose in the open space). */
   function nbPinParent(nb, x, y) {
     var best = '', area = Infinity, S = nbS();
     Object.keys(nb.n).forEach(function (k) { var o = nb.n[k]; if (!o.b || o.f || o.sb || nbHider(nb, k)) return; if (x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h && o.w * o.h < area) { best = k; area = o.w * o.h; } });
     return best || S;
+  }
+  /* ---- The board's colour (saved with the board; '' is the cork): a preset or any colour picked ---- */
+  function nbBgCol(nb) { var k = nb.bg || ''; if (/^#[0-9a-f]{6}$/i.test(k)) return k; for (var i = 0; i < NB_BOARDS.length; i++) if (NB_BOARDS[i][0] === k) return NB_BOARDS[i][2]; return NB_BOARDS[0][2]; }
+  function nbBgApply() {
+    var c = nbC(); if (!c) return; var col = nbBgCol(nbOf(c));
+    var tint = !!nbOf(c).bg;
+    var rgb = [1, 3, 5].map(function (i) { return parseInt(col.substr(i, 2), 16) / 255; }), lum = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+    ['nbBoard', 'nbBackdrop'].forEach(function (id) { var e = $(id); if (e) { e.style.setProperty('--cork', col); e.classList.toggle('nb-tinted', tint); e.classList.toggle('nb-light', lum > 0.45); } });   // a light board gets dark grid lines
+  }
+  function nbBgSet(k) {
+    var c = nbC(); if (!c || nbRO(c)) return; var nb = nbOf(c); if (!c.notes || !c.notes.n) c.notes = nb;
+    if (k) nb.bg = k; else delete nb.bg;
+    nbChanged(); nbBgApply();
+  }
+  function nbBgItem(c) {
+    var cur0 = nbOf(c).bg || '', custom = /^#/.test(cur0);
+    return { label: 'Board colour', sub: NB_BOARDS.map(function (k) { return { label: k[1], on: cur0 === k[0], sw: k[2], run: function () { nbBgSet(k[0]); } }; }).concat([
+      { label: 'Other colour…', on: custom, sw: custom ? cur0 : '', run: function () {
+        var inp = document.createElement('input'); inp.type = 'color'; inp.value = custom ? cur0 : nbBgCol(nbOf(c)); inp.style.position = 'fixed'; inp.style.opacity = '0'; inp.style.left = '-100px';
+        nbDoc().body.appendChild(inp);
+        inp.addEventListener('input', function () { var e = $('nbBoard'); if (e) { e.style.setProperty('--cork', inp.value); e.classList.add('nb-tinted'); } });   // a preview while choosing
+        inp.addEventListener('change', function () { nbBgSet(inp.value.toLowerCase()); inp.remove(); });
+        inp.addEventListener('blur', function () { setTimeout(function () { if (inp.isConnected) { inp.remove(); nbBgApply(); } }, 300); });
+        inp.click();
+      } }]) };
   }
   /* ---- Pins: tacks on the board that strings can be drawn through on their way between notes ----
      Pins live in c.notes.pn (by id, board coordinates); a string lists the pins it goes through, in order, in l.v. */
@@ -16934,7 +17017,7 @@ V1.5
   }
   /* The pin under the pointer (or the nearest within reach of a fingertip). */
   function nbPinAt(e) {
-    var el = document.elementsFromPoint(e.clientX, e.clientY).filter(function (x) { return x.classList && x.classList.contains('nb-bpin'); })[0];
+    var el = nbDoc().elementsFromPoint(e.clientX, e.clientY).filter(function (x) { return x.classList && x.classList.contains('nb-bpin'); })[0];
     if (el) return el.getAttribute('data-pin');
     var c = nbC(), nb = nbOf(c), pn = nbPinsOf(nb), p = nbPt(e), z = nbV(c).z, best = '', bd = 22 / z;
     Object.keys(pn).forEach(function (k) { if (nbPinHider(nb, k)) return; var d = Math.hypot(pn[k].x - p.x, pn[k].y - p.y); if (d < bd) { bd = d; best = k; } });
@@ -17076,11 +17159,21 @@ V1.5
     var c = nbC(), bd = $('nbBoard'), r = bd.getBoundingClientRect(), v = nbV(c);
     return { x: (e.clientX - r.left - bd.clientLeft - v.x) / v.z, y: (e.clientY - r.top - bd.clientTop - v.y) / v.z };
   }
+  /* How far out you can zoom: a quarter, or further when that's what it takes to see everything on the board. */
+  function nbZMin() {
+    var st = $('nbStage'), bd = $('nbBoard'); if (!st || !bd) return 0.25;
+    var els = st.querySelectorAll('.nb-node, .nb-bpin'); if (!els.length) return 0.25;
+    var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    Array.prototype.forEach.call(els, function (el) { x0 = Math.min(x0, el.offsetLeft); y0 = Math.min(y0, el.offsetTop); x1 = Math.max(x1, el.offsetLeft + el.offsetWidth); y1 = Math.max(y1, el.offsetTop + el.offsetHeight); });
+    var pad = 40, z = Math.min((bd.clientWidth - pad * 2) / Math.max(1, x1 - x0), (bd.clientHeight - pad * 2) / Math.max(1, y1 - y0));
+    return Math.max(0.005, Math.min(0.25, z));
+  }
   function nbZoomAt(z, cx, cy) {
     var c = nbC(); if (!c) return;
     var v = nbV(c), r = $('nbBoard').getBoundingClientRect();
     if (cx == null) { cx = r.width / 2; cy = r.height / 2; }
-    z = Math.max(0.25, Math.min(2, Math.round(z * 100) / 100));
+    var zm = nbZMin(); z = Math.max(zm, Math.min(2, z < 0.25 ? z : Math.round(z * 100) / 100));
+    if (zm < 0.25 && z <= zm) return nbFit();   // as far out as it goes: everything on the board, in view
     v.x = cx - (cx - v.x) * z / v.z; v.y = cy - (cy - v.y) * z / v.z; v.z = z;
     nbApplyView();
   }
@@ -17093,7 +17186,7 @@ V1.5
     var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     Array.prototype.forEach.call(els, function (el) { x0 = Math.min(x0, el.offsetLeft); y0 = Math.min(y0, el.offsetTop); x1 = Math.max(x1, el.offsetLeft + el.offsetWidth); y1 = Math.max(y1, el.offsetTop + el.offsetHeight); });
     var pad = 40, z = Math.min((r.width - pad * 2) / Math.max(1, x1 - x0), (r.height - pad * 2) / Math.max(1, y1 - y0), 1.25);
-    v.z = Math.max(0.25, Math.min(2, z));
+    v.z = Math.max(Math.min(0.25, z), Math.min(2, z));
     v.x = (r.width - (x1 - x0) * v.z) / 2 - x0 * v.z; v.y = (r.height - (y1 - y0) * v.z) / 2 - y0 * v.z;
     nbApplyView();
   }
@@ -17155,7 +17248,7 @@ V1.5
     var f = nbImageFile(e.dataTransfer.files); if (!f) return;
     e.preventDefault();
     var r = $('nbBoard').getBoundingClientRect(), v = nbV(c), pt = { x: (e.clientX - r.left - v.x) / v.z - 20, y: (e.clientY - r.top - v.y) / v.z - 14 };
-    var under = document.elementFromPoint(e.clientX, e.clientY), bx = under && under.closest && under.closest('.nb-node.nb-box'), inside = bx ? bx.getAttribute('data-nid') : '';
+    var under = nbDoc().elementFromPoint(e.clientX, e.clientY), bx = under && under.closest && under.closest('.nb-node.nb-box'), inside = bx ? bx.getAttribute('data-nid') : '';
     nbImageNew(pt, inside, f);
   }
   /* Grows the container (and the ones around it) so a note dropped inside fits. */
@@ -17163,6 +17256,7 @@ V1.5
     var o = nb.n[id], g = 0;
     while (o && o.p && nb.n[o.p] && g++ < 50) {
       var p = nb.n[o.p], b = nbBox(id) || { x: o.x, y: o.y, w: o.w, h: 80 }, pad = 16;
+      if (p.sb) break;   // a subcontainer's contents are in their own space: it stays as it is on the board
       if (b.x < p.x + pad) { var dx = p.x + pad - b.x; p.x -= dx; p.w += dx; }
       if (b.y < p.y + 40) { var dy = p.y + 40 - b.y; p.y -= dy; p.h += dy; }
       p.w = Math.min(40000, Math.max(p.w, b.x + b.w + pad - p.x));
@@ -17280,14 +17374,15 @@ V1.5
       var keys = Object.keys(lv).filter(function (L) { return !done[L]; }); if (!keys.length) break;
       keys.sort(function (a, b) { return depth(b) - depth(a); });
       var L = keys[0]; done[L] = 1;
-      if (yl[L]) {
+      if (nbOverlap(nb)) { /* Overlapping allowed (the board's setting): nothing gets pushed aside */ }
+      else if (yl[L]) {
         /* Something new: it moves to a free spot instead. */
         var others = Object.keys(nb.n).filter(function (k) { return (nb.n[k].p || '') === L && solid(k) && yl[L].indexOf(k) < 0; });
         spread(L, others, yl[L], L ? [headRect(L)].filter(Boolean) : []);
       } else if (lv[L].fixed.length) spread(L, lv[L].fixed, null, L ? [headRect(L)].filter(Boolean) : []);
       if (L) {
         /* Nothing stays on its title and details; what had to move down can't land on the others. */
-        var mv = clearHead(L);
+        var mv = nbOverlap(nb) ? [] : clearHead(L);
         if (mv.length) { var fx = lv[L].fixed.filter(function (k) { return nb.n[k] && (nb.n[k].p || '') === L; }); spread(L, fx.length ? fx : mv.slice(0, 1), null, [headRect(L)].filter(Boolean)); }
       }
       if (L && nb.n[L]) { fit(L); var up = nb.n[L].p || ''; if (done[up]) delete done[up]; at(up, L); }
@@ -17343,9 +17438,9 @@ V1.5
     }
     var kids = o.b ? nbKids(nb, id).length : 0;
     if (!(o.d || '').trim() && !kids) return go();
-    if (o.sb) openModal('<h2>Delete subcontainer</h2><p>Delete <b>' + esc(nbTitle(o)) + '</b> and everything in it (' + inSb.length + ' thing' + (inSb.length === 1 ? '' : 's') + ')? Ctrl+Z brings it back.</p>' +
+    if (o.sb) nbModal('<h2>Delete subcontainer</h2><p>Delete <b>' + esc(nbTitle(o)) + '</b> and everything in it (' + inSb.length + ' thing' + (inSb.length === 1 ? '' : 's') + ')? Ctrl+Z brings it back.</p>' +
       '<div class="acts"><button type="button" class="btn" id="mNo">Cancel</button><button type="button" class="btn primary" id="mOk">Delete</button></div>');
-    else openModal('<h2>Delete ' + (o.b ? 'container' : 'note') + '</h2><p>Delete <b>' + esc(nbTitle(o)) + '</b>' + ((o.d || '').trim() ? ' and its details' : '') + '?' +
+    else nbModal('<h2>Delete ' + (o.b ? 'container' : 'note') + '</h2><p>Delete <b>' + esc(nbTitle(o)) + '</b>' + ((o.d || '').trim() ? ' and its details' : '') + '?' +
       (kids ? ' The ' + (kids === 1 ? 'note' : kids + ' notes') + ' inside stay on the board.' : '') + '</p>' +
       '<div class="acts"><button type="button" class="btn" id="mNo">Cancel</button><button type="button" class="btn primary" id="mOk">Delete</button></div>');
     $('mNo').onclick = function () { closeModal(); var e = $('nbStage') && $('nbStage').querySelector('.nb-node[data-nid="' + id + '"]'); if (e) e.focus(); };
@@ -17377,7 +17472,7 @@ V1.5
       nbEdit = null; nbSel = null; nbPick = {};
       nbSettleNow([], olds0); $('nbBoard').focus();
     }
-    openModal('<h2>Delete ' + ids.length + ' things</h2><p>Delete the ' + ids.length + ' selected notes, containers and text? Notes inside a deleted container stay on the board. (Ctrl+Z brings them back.)</p>' +
+    nbModal('<h2>Delete ' + ids.length + ' things</h2><p>Delete the ' + ids.length + ' selected notes, containers and text? Notes inside a deleted container stay on the board. (Ctrl+Z brings them back.)</p>' +
       '<div class="acts"><button type="button" class="btn" id="mNo">Cancel</button><button type="button" class="btn primary" id="mOk">Delete</button></div>');
     $('mNo').onclick = function () { closeModal(); $('nbBoard').focus(); };
     $('mOk').onclick = function () { closeModal(); go(); };
@@ -17414,7 +17509,7 @@ V1.5
     var id = nbEdit; if (!id) return;
     nbEdit = null;
     /* Leave the field properly first: account and sharing sync wait for that before sending what was typed. */
-    var ae = document.activeElement; if (ae && (ae.classList.contains('nb-ti') || ae.classList.contains('nb-di') || ae.classList.contains('nb-xi'))) ae.blur();
+    var ae = nbDoc().activeElement; if (ae && (ae.classList.contains('nb-ti') || ae.classList.contains('nb-di') || ae.classList.contains('nb-xi'))) ae.blur();
     nbRedraw(id); nbChanged();
     if (nbC() && nbOf(nbC()).n[id]) nbSettleNow([id]);
     if (refocus) { var e = nbEl(id); if (e) { if (nbSel && nbSel.k === 'n' && nbSel.id === id) e.classList.add('sel'); e.focus(); } }
@@ -17492,10 +17587,10 @@ V1.5
       if (it && it.run) it.run();
     });
     m.addEventListener('keydown', function (e) {
-      var inSub = document.activeElement.closest('.nb-sub'), box = inSub || m;
-      var items = Array.prototype.slice.call(box.querySelectorAll(':scope > [data-mi]')), i = items.indexOf(document.activeElement);
+      var dae = m.ownerDocument.activeElement, inSub = dae.closest('.nb-sub'), box = inSub || m;
+      var items = Array.prototype.slice.call(box.querySelectorAll(':scope > [data-mi]')), i = items.indexOf(dae);
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); items[(i + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus(); }
-      else if (e.key === 'ArrowRight' && document.activeElement.getAttribute('aria-haspopup')) { e.preventDefault(); var sb = nbSubOpen(document.activeElement); if (sb) sb.querySelector('[data-mi]').focus(); }
+      else if (e.key === 'ArrowRight' && dae.getAttribute('aria-haspopup')) { e.preventDefault(); var sb = nbSubOpen(dae); if (sb) sb.querySelector('[data-mi]').focus(); }
       else if ((e.key === 'ArrowLeft' || e.key === 'Escape') && inSub) { e.preventDefault(); var pb = m.querySelector('[aria-expanded="true"]'); inSub.remove(); if (pb) { pb.setAttribute('aria-expanded', 'false'); pb.focus(); } }
       else if (e.key === 'Escape') { e.preventDefault(); nbMenuClose(); }
       else if (e.key === 'Tab') { nbMenuClose(true); }
@@ -17628,7 +17723,7 @@ V1.5
       var h = nbH(c), hist = [];
       if (h.u.length) hist.push({ label: 'Undo', run: function () { nbUndo(false); } });
       if (h.r.length) hist.push({ label: 'Redo', run: function () { nbUndo(true); } });
-      return nbMenuOpen(cx, cy, nbItemsAdd(pt, '').concat(hist.length ? [null].concat(hist) : []), 'Add to the board');
+      return nbMenuOpen(cx, cy, nbItemsAdd(pt, '').concat([null, nbBgItem(c)], hist.length ? [null].concat(hist) : []), 'Add to the board');
     }
     var id = ne.getAttribute('data-nid');
     /* Right-clicking one of several selected things: the menu changes them all. */
@@ -17655,7 +17750,11 @@ V1.5
     if (a === 'zin') return nbZoomAt(nbV(c).z * 1.2);
     if (a === 'zout') return nbZoomAt(nbV(c).z / 1.2);
     if (a === 'fit') return nbFit();
+    if (a === 'set') return nbSetOpen(!nbSetIsOpen());
+    if (a === 'pop') return nbPop === 'pip' ? nbDock() : nbOut('pip');
+    if (a === 'det') return nbPop === 'det' ? nbDock() : nbOut('det');
     if (a === 'full') {
+      if (nbPop) return;
       var on = !$('nbCard').classList.contains('nb-full');
       $('nbCard').classList.toggle('nb-full', on); document.body.classList.toggle('nb-full-on', on);
       b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Exit full screen' : 'Full screen';
@@ -17685,8 +17784,8 @@ V1.5
     var ne = nbEdit === nbS() ? $('nbSbHead') : $('nbStage') && $('nbStage').querySelector('.nb-node[data-nid="' + nbEdit + '"]');
     if (ne && e.relatedTarget && ne.contains(e.relatedTarget)) return;
     /* Focus that goes nowhere right as an edit starts (the end of a double-click) gets put back. */
-    if (!e.relatedTarget && Date.now() - nbEditT < 400 && ne && ne.contains(e.target)) { var back = e.target; setTimeout(function () { if (nbEdit && document.body.contains(back)) back.focus(); }, 0); return; }
-    setTimeout(function () { var ae = document.activeElement; if (nbEdit && !(ne && ne.contains(ae))) nbFinishEdit(false); }, 0);
+    if (!e.relatedTarget && Date.now() - nbEditT < 400 && ne && ne.contains(e.target)) { var back = e.target; setTimeout(function () { if (nbEdit && back.isConnected) back.focus(); }, 0); return; }
+    setTimeout(function () { var ae = nbDoc().activeElement; if (nbEdit && !(ne && ne.contains(ae))) nbFinishEdit(false); }, 0);
   }
   function nbWheel(e) {
     var c = nbC(); if (!c || (e.target.closest && e.target.closest('textarea, .nb-menu'))) return;
@@ -17748,6 +17847,7 @@ V1.5
       nbDrag = { m: ro ? 'pick' : 'node', id: nid, px: p.x, py: p.y, sx: e.clientX, sy: e.clientY, moved: false, el: ne, field: t.closest('.nb-d') ? 'd' : '', shift: e.shiftKey };
       /* Dragging one of several selected things moves them all. */
       if (!ro && !e.shiftKey && nbIsSel(nid) && nbSelIds().length > 1) nbDrag.group = nbTops(nb, nbSelIds());
+      if (nb.n[nid]) { nbDrag.ox0 = nb.n[nid].x; nbDrag.oy0 = nb.n[nid].y; nbDrag.px0 = p.x; nbDrag.py0 = p.y; }   // where it started: the grid snaps from there
       nbDrag.olds = (nbDrag.group || [nid]).map(function (k) { return nb.n[k] && nb.n[k].p; }).filter(Boolean);
     } else if (t.classList.contains('nb-hit') || (t.closest && t.closest('.nb-lbl'))) {
       nbDrag = { m: 'linkpick', id: (t.closest('.nb-lbl') || t).getAttribute('data-lid'), sx: e.clientX, sy: e.clientY, shift: e.shiftKey };
@@ -17795,6 +17895,7 @@ V1.5
       if (!d.moved) return;
       var pq = nbPinsOf(nb)[d.id]; if (!pq) return;
       pq.x = Math.round(p.x + d.ox); pq.y = Math.round(p.y + d.oy);
+      if (nbGridOn()) { var sp = nbSnapBox({}, d.id, pq.x, pq.y, 0, 0); pq.x = sp.x; pq.y = sp.y; }
       var pel = $('nbStage').querySelector('.nb-bpin[data-pin="' + d.id + '"]'); if (pel) { pel.style.left = pq.x + 'px'; pel.style.top = pq.y + 'px'; pel.classList.add('dragging'); }
       nbLinks(true); return;
     }
@@ -17808,6 +17909,12 @@ V1.5
     }
     if (d.m === 'node' && d.moved) {
       var dx = p.x - d.px, dy = p.y - d.py; d.px = p.x; d.py = p.y;
+      var o1 = nb.n[d.id], el1 = nbEl(d.id);
+      if (nbGridOn() && o1 && d.ox0 != null) {
+        var skip = {}; (d.group || [d.id]).forEach(function (g) { skip[g] = 1; nbDesc(nb, g).forEach(function (k) { skip[k] = 1; }); });
+        var sn = nbSnapBox(skip, '', d.ox0 + p.x - d.px0, d.oy0 + p.y - d.py0, el1 ? el1.offsetWidth : o1.w || 0, el1 ? el1.offsetHeight : 40);
+        dx = sn.x - o1.x; dy = sn.y - o1.y;
+      }
       (d.group || [d.id]).forEach(function (gid) {
         if (!nb.n[gid]) return;
         nbMove(nb, gid, dx, dy);
@@ -17829,8 +17936,12 @@ V1.5
     } else if (d.m === 'size') {
       var o = nb.n[d.id], el = $('nbStage').querySelector('.nb-node[data-nid="' + d.id + '"]');
       o.w = Math.max(o.b ? 180 : 120, Math.min(40000, Math.round((d.w * d.sc + p.x - d.px) / d.sc)));
-      if (o.b) o.h = Math.max(100, Math.min(40000, Math.round(d.h + p.y - d.py)));
-      var rw = Math.round(o.w * d.sc); el.style.width = rw + 'px'; el.style.setProperty('--w', rw + 'px'); if (o.b) el.style.height = o.h + 'px'; nbLinks();
+      if (o.b && !o.sb) o.h = Math.max(100, Math.min(40000, Math.round(d.h + p.y - d.py)));   // a subcontainer: only its width (its title sets its height)
+      if (nbGridOn()) {   // the grid: its right (and bottom) edge lands on a line
+        o.w = Math.max(o.b ? 180 : 120, Math.round((Math.round((o.x + o.w * d.sc) / NB_G) * NB_G - o.x) / d.sc));
+        if (o.b && !o.sb) o.h = Math.max(100, Math.round((o.y + o.h) / NB_G) * NB_G - o.y);
+      }
+      var rw = Math.round(o.w * d.sc); el.style.width = rw + 'px'; el.style.setProperty('--w', rw + 'px'); if (o.b && !o.sb) el.style.height = o.h + 'px'; nbLinks();
     } else if (d.m === 'link') {
       var b = nbBox(d.id), tmp = $('nbTmp'); if (!b || !tmp) return;
       tmp.setAttribute('x1', b.x + b.w / 2); tmp.setAttribute('y1', b.y + b.h / 2); tmp.setAttribute('x2', p.x); tmp.setAttribute('y2', p.y); tmp.setAttribute('visibility', 'visible');
@@ -17849,13 +17960,13 @@ V1.5
   /* Shows where a drag would land: the note under the pointer (connect) or the container (move). */
   function nbHover(e, id, mode) {
     var st = $('nbStage'); st.querySelectorAll('.drop-on').forEach(function (x) { x.classList.remove('drop-on'); });
-    var under = document.elementsFromPoint(e.clientX, e.clientY).map(function (x) { return x.closest && x.closest('.nb-node'); }).filter(function (x) { return x && x.getAttribute('data-nid') !== id && !x.classList.contains('dragging') && !x.classList.contains('nb-text'); })[0];
+    var under = nbDoc().elementsFromPoint(e.clientX, e.clientY).map(function (x) { return x.closest && x.closest('.nb-node'); }).filter(function (x) { return x && x.getAttribute('data-nid') !== id && !x.classList.contains('dragging') && !x.classList.contains('nb-text'); })[0];
     if (!under) return null;
     if ((mode || (nbDrag && nbDrag.m)) === 'link') { under.classList.add('drop-on'); return under; }
     return null;
   }
   function nbUp(e) {
-    var d = nbDrag, c = nbC(), board = $('nbBoard'); nbDrag = null;
+    var d = nbDrag, c = nbC(), board = $('nbBoard'); nbDrag = null; nbGuides([]);
     if (d && d.lp) clearTimeout(d.lp);
     board.removeEventListener('pointermove', nbMoveEv); board.removeEventListener('pointerup', nbUp); board.removeEventListener('pointercancel', nbUp);
     try { board.releasePointerCapture(e.pointerId); } catch (er) {}
@@ -18018,6 +18129,239 @@ V1.5
     var card = $('nbCard');
     document.body.classList.remove('nb-full-on'); if (card) { card.classList.remove('nb-full'); var b = card.querySelector('[data-nb="full"]'); b.setAttribute('aria-pressed', 'false'); b.textContent = 'Full screen'; b.focus(); }
   });
+  /* ---- Pop out and Detach (a character's Dossier, like the Skirmish Map): the board floats over the page, or gets its own
+     always-on-top window. Either way it stays up whatever else you look at (another tab, another character, the Roller,
+     the Chronicles) until it's docked again; the Dossier tab shows where it went meanwhile. ---- */
+  var nbPop = '', nbPopId = '', nbPopForce = false, nbPW = null, nbDetD = null, nbModalHome = null, NB_PIP_KEY = 'vtm-nb-pip', NB_DET_KEY = 'vtm-nb-detach';
+  function nbPopC() { return !nbPopId ? null : /^gd:/.test(nbPopId) ? (window.cmChrGdById ? window.cmChrGdById(nbPopId.slice(3)) : null) : store.chars[nbPopId] || null; }   // a character's, or a chronicle's Grand Dossier
+  function nbPopName(c, cap) { return c.nbSave ? (cap ? 'The' : 'the') + ' Grand Dossier of ' + (c.info.name || 'this chronicle') : (c.info.name || 'Unnamed') + '\'s Dossier'; }
+  function nbDoc() { var b = $('nbBoard'); return b && b.ownerDocument || document; }
+  function nbDocsOn(on, t, fn) { [document, nbDetD].forEach(function (d) { if (d) d[on ? 'addEventListener' : 'removeEventListener'](t, fn, true); }); }
+  var NB_ICO = {
+    pop: ['Pop out', 'A floating Dossier you can move and resize; it stays up wherever you go in the app', '<rect x="3" y="4" width="18" height="16" rx="2"></rect><rect x="12" y="11" width="7" height="6" rx="1" fill="currentColor"></rect>'],
+    dock: ['Dock', 'Put the Dossier back in its tab', '<rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M17 8l-6 6"></path><path d="M11 9v5h5"></path>'],
+    det: ['Detach', 'Its own window, on top of everything: move it anywhere, even to another screen', '<path d="M14 3h7v7"></path><path d="M21 3l-9 9"></path><path d="M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"></path>'],
+    reat: ['Reattach', 'Bring the Dossier back into its tab', '<path d="M21 3l-9 9"></path><path d="M12 6v6h6"></path><path d="M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"></path>']
+  };
+  function nbIcoIn(k) { var d = NB_ICO[k]; return { lab: d[0], tip: d[0] + ': ' + d[1], svg: '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + d[2] + '</svg>' }; }
+  function nbIcoB(a, cls) {
+    var on = a === 'pop' ? nbPop === 'pip' : nbPop === 'det', k = on ? (a === 'pop' ? 'dock' : 'reat') : a, d = nbIcoIn(k);
+    return '<button type="button" class="btn small nb-icob ' + cls + '" data-nb="' + a + '" aria-pressed="' + on + '" aria-label="' + d.lab + '" title="' + esc(d.tip) + '">' + d.svg + '</button>';
+  }
+  function nbIcoSet(b, k) { if (!b) return; var d = nbIcoIn(k); b.setAttribute('aria-label', d.lab); b.title = d.tip; b.innerHTML = d.svg; }
+  /* What the Dossier tab (or the Grand Dossier) shows while a board is out. */
+  function nbPopNote(c) {
+    var pc = nbPopC(), same = pc && pc.id === c.id, where = nbPop === 'det' ? 'in its own window' : 'floating over the page';
+    return '<section class="card nb-card nb-popnote" id="nbPopNote"><h2>Dossier</h2><p class="muted">' + (same ? 'This ' + (c.nbSave ? 'Grand Dossier' : 'Dossier') + ' is ' + where + '.' : esc(pc ? nbPopName(pc, true) : 'Another Dossier') + ' is ' + where + '.') + '</p><p class="nb-popacts">' +
+      (!same ? '<button type="button" class="btn" data-nbp="swap">Show ' + esc(nbPopName(c)) + ' there instead</button>' : '') +
+      '<button type="button" class="btn primary" data-nbp="dock">' + (same ? 'Dock it here' : 'Dock it') + '</button></p></section>';
+  }
+  function nbPopNoteAct(a, c) {
+    if (a === 'dock') return nbDock();
+    if (a === 'swap' && nbPop) { if (nbEM && nbEM !== c.id) nbLeave(true); nbPopId = c.id; nbCid = c.id; nbScope = []; nbSnap = []; nbSel = null; nbPick = {}; nbPopRebuild(); render(); }
+  }
+  function nbPopRest() { render(); if (store.view === 'chron' && window.cmChrRender) window.cmChrRender(); }
+  function nbPipBox() {
+    var d = {}; try { d = JSON.parse(localStorage.getItem(NB_PIP_KEY) || '{}') || {}; } catch (e) {}
+    var W = window.innerWidth, H = window.innerHeight, w = Math.max(420, Math.min(+d.w || 760, W - 16)), h = Math.max(320, Math.min(+d.h || 540, H - 16));
+    var x = isFinite(+d.x) ? +d.x : W - w - 24, y = isFinite(+d.y) ? +d.y : H - h - 24;
+    return { x: Math.max(8, Math.min(x, W - w - 8)), y: Math.max(8, Math.min(y, H - h - 8)), w: w, h: h };
+  }
+  function nbPipSave(card) { if (nbPop !== 'pip' || !card.isConnected) return; var r = card.getBoundingClientRect(); try { localStorage.setItem(NB_PIP_KEY, JSON.stringify({ x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) })); } catch (e) {} }
+  function nbPopStyle(card, keep) {
+    card.classList.toggle('nb-pip', nbPop === 'pip'); card.classList.toggle('nb-detached', nbPop === 'det');
+    card.classList.toggle('nb-det-opr', nbPop === 'det' && /\bOPR\//.test(navigator.userAgent));
+    if (nbPop === 'pip' && !keep) { var bx = nbPipBox(); card.style.left = bx.x + 'px'; card.style.top = bx.y + 'px'; card.style.width = bx.w + 'px'; card.style.height = bx.h + 'px'; }
+    else if (nbPop !== 'pip') card.style.left = card.style.top = card.style.width = card.style.height = '';
+    var pb = card.querySelector('[data-nb="pop"]'), db = card.querySelector('[data-nb="det"]');
+    if (pb) { pb.setAttribute('aria-pressed', String(nbPop === 'pip')); nbIcoSet(pb, nbPop === 'pip' ? 'dock' : 'pop'); }
+    if (db) { db.setAttribute('aria-pressed', String(nbPop === 'det')); nbIcoSet(db, nbPop === 'det' ? 'reat' : 'det'); }
+  }
+  /* Floating: drag it by its header, resize it from its corner. */
+  function nbPopWatch(card) {
+    if (card._popOn) return; card._popOn = true;
+    var drag = null;
+    card.addEventListener('pointerdown', function (e) {
+      if (nbPop !== 'pip' || e.button !== 0 || !e.target.closest('.card-head') || e.target.closest('button, input, select, label, a, .nb-set')) return;
+      var r = card.getBoundingClientRect(); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, id: e.pointerId };
+      try { card.setPointerCapture(e.pointerId); } catch (x) {} e.preventDefault();
+    });
+    card.addEventListener('pointermove', function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var r = card.getBoundingClientRect();
+      card.style.left = Math.max(0, Math.min(e.clientX - drag.dx, window.innerWidth - r.width)) + 'px'; card.style.top = Math.max(0, Math.min(e.clientY - drag.dy, window.innerHeight - 40)) + 'px';
+    });
+    var end = function (e) { if (drag && e.pointerId === drag.id) { drag = null; nbPipSave(card); } };
+    card.addEventListener('pointerup', end); card.addEventListener('pointercancel', end);
+    if (window.ResizeObserver) { var rt = 0; new ResizeObserver(function () { if (!nbPop) return; clearTimeout(rt); rt = setTimeout(function () { nbPipSave(card); if (!window.nbBusyNow()) nbDraw(); }, 120); }).observe(card); }
+  }
+  window.addEventListener('resize', function () {
+    var card = nbPop === 'pip' && $('nbCard'); if (!card) return;
+    if (!smPipOk()) return nbDock();
+    var bx = nbPipBox(); card.style.left = bx.x + 'px'; card.style.top = bx.y + 'px';
+  });
+  function nbOut(mode) {
+    var c = nbC(), card = $('nbCard'); if (!c || !card || !smPipOk() || nbPop === mode) return;
+    nbMenuClose(true);
+    if (card.classList.contains('nb-full')) { card.classList.remove('nb-full'); document.body.classList.remove('nb-full-on'); }
+    if (mode === 'det') return nbDetach(c);
+    if (nbPop === 'det') { var pw0 = nbPW; nbUndetach(); if (pw0 && !pw0.closed) pw0.close(); card = $('nbCard'); if (!card) return; }
+    nbPop = 'pip'; nbPopId = c.id; document.body.appendChild(card); nbPopStyle(card); nbPopWatch(card);
+    nbPopRest(); nbDraw();
+  }
+  function nbDetach(c) {
+    if (nbPW || !window.documentPictureInPicture) return;
+    var sz = {}; try { sz = JSON.parse(localStorage.getItem(NB_DET_KEY) || '{}') || {}; } catch (e) {}
+    window.documentPictureInPicture.requestWindow({ width: Math.max(420, +sz.w || 900), height: Math.max(320, +sz.h || 640) }).then(function (pw) {
+      var card = $('nbCard'); if (!card || nbC() !== c) { pw.close(); return; }   // the board went away meanwhile
+      var pd = pw.document; nbPW = pw; nbDetD = pd;
+      /* The page's look comes along: its styles, theme classes and settings on <html> and <body>. */
+      Array.prototype.forEach.call(document.querySelectorAll('style, link[rel="stylesheet"]'), function (n) { pd.head.appendChild(n.cloneNode(true)); });
+      Array.prototype.forEach.call(document.documentElement.attributes, function (a) { try { pd.documentElement.setAttribute(a.name, a.value); } catch (x) {} });
+      pd.body.className = document.body.className.replace(/\bnb-full-on\b/, '') + ' nb-det-body'; pd.title = nbPopName(c, true);
+      var t0 = $('cmToast'); if (t0) { var tc = t0.cloneNode(false); tc.classList.remove('show'); pd.body.appendChild(tc); }   // messages show in this window too
+      nbPop = 'det'; nbPopId = c.id; pd.body.appendChild(card); nbPopStyle(card); nbPopWatch(card);
+      var rt = 0; pw.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { try { localStorage.setItem(NB_DET_KEY, JSON.stringify({ w: pw.innerWidth, h: pw.innerHeight })); } catch (x) {} if (!window.nbBusyNow()) nbDraw(); }, 150); });
+      pw.addEventListener('pagehide', function () { if (nbPW === pw) nbDock(); });   // closing the window docks the board
+      nbPopRest(); nbDraw();
+    }).catch(function () { toast('The Dossier couldn\'t open in its own window here.'); });
+  }
+  /* Out of its window and back on the page (the window may already count as closed). */
+  function nbUndetach() {
+    var d = nbDetD; nbPW = null; nbDetD = null; if (!d) return;
+    var mb = d.getElementById('cmModalBack'); if (mb) { mb.hidden = true; (nbModalHome || document.body).appendChild(mb); }
+    var card = d.getElementById('nbCard'); if (card) { document.adoptNode(card); document.body.appendChild(card); }
+  }
+  function nbDock() {
+    if (!nbPop) return;
+    var pw0 = nbPW; if (nbPop === 'det') nbUndetach(); if (pw0 && !pw0.closed) pw0.close();
+    var card = $('nbCard'), id = nbPopId; nbPop = ''; nbPopId = ''; nbMenuClose(true);
+    if (card) card.remove();
+    var cc = cur(), here = /^gd:/.test(id) ? !!(window.cmChrGdShowing && window.cmChrGdShowing(id.slice(3))) : store.view === 'chars' && activeTab() === 'notes' && cc && cc.id === id;
+    if (!here) { nbLeave(true); nbAttachEnd(); nbTieEnd(); }
+    nbPopRest();
+  }
+  /* The board drawn afresh where it is (Edit turned on or off, another character's board shown there). */
+  function nbPopRebuild() {
+    var c = nbC(), old = $('nbCard'); if (!c || !old) return nbDock();
+    var tmp = old.ownerDocument.createElement('div');
+    nbPopForce = true;
+    try {
+      tmp.innerHTML = notesTab(c); var card = tmp.firstChild;
+      if (!card || card.id !== 'nbCard') { nbPopForce = false; return nbDock(); }
+      card.style.cssText = old.style.cssText; old.parentNode.replaceChild(card, old); nbPopStyle(card, true); nbPopWatch(card);
+      nbMount(c);
+    } finally { nbPopForce = false; }
+    if (nbDetD) nbDetD.title = nbPopName(c, true);
+  }
+  /* After the rest of the page redraws (a change, a sync): the board out there shows it too, unless it's in use. */
+  function nbPopSync() {
+    if (!nbPop) return;
+    var c = nbPopC(); if (!c || !(c.notes && c.notes.v)) return nbDock();
+    if (nbCid !== c.id || window.nbBusyNow()) return;
+    var ae = nbDoc().activeElement, card = $('nbCard'); if (ae && card && card.contains(ae) && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) return;
+    nbDraw();
+  }
+  /* Confirmations show where the board is. */
+  function nbModal(html, cls) {
+    var mb = $('cmModalBack');
+    if (nbDetD && mb && mb.ownerDocument !== nbDetD) {
+      nbModalHome = mb.parentNode; nbDetD.body.appendChild(mb);
+      var ob = new MutationObserver(function () { if (mb.hidden) { ob.disconnect(); if (mb.ownerDocument !== document) { document.adoptNode(mb); nbModalHome.appendChild(mb); } } });
+      ob.observe(mb, { attributes: true, attributeFilter: ['hidden'] });
+    }
+    openModal(html, cls);
+  }
+  /* ---- The grid (this device): shows only while Edit is on; then what you move snaps to it, and lines up with what's
+     around it (a guide line shows when an edge or middle meets another's, and it snaps there). ---- */
+  var NB_G = 20, NB_GRID_KEY = 'vtm-nb-grid', nbGridC = null;
+  var NB_GRID_OPS = [['Faint', 0.1], ['Light', 0.2], ['Medium', 0.35], ['Strong', 0.55], ['Bold', 0.8]];
+  function nbGridSt() {
+    if (nbGridC) return nbGridC;
+    var g = {}; try { g = JSON.parse(localStorage.getItem(NB_GRID_KEY) || '{}') || {}; } catch (e) {}
+    return (nbGridC = { on: !!g.on, op: +g.op > 0 && +g.op <= 1 ? +g.op : 0.2 });
+  }
+  function nbGridOn() { var c = nbC(); return !!c && !nbRO(c) && nbGridSt().on; }
+  function nbGridSet(on, op) {
+    var g = nbGridSt(); g.on = !!on; if (op) g.op = op;
+    try { localStorage.setItem(NB_GRID_KEY, JSON.stringify(g)); } catch (e) {}
+    var sw = $('nbGridSw'); if (sw) sw.checked = g.on; var sc = $('nbSet'); if (sc) sc.querySelectorAll('[data-nbg]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-nbg') === g.op)); });
+    nbGridApply();
+  }
+  function nbGridApply() {
+    var el = $('nbGrid'), c = nbC(); if (!el || !c) return;
+    var v = nbV(c), a = v.z * NB_G, A = a * 5, on = nbGridOn() && A >= 6; el.hidden = !on; if (!on) return;   // zoomed far out, the lines would only be a blur
+    if (a < 4) a = A;
+    var pos = v.x + 'px ' + v.y + 'px';
+    el.style.setProperty('--ga', nbGridSt().op);
+    el.style.backgroundSize = A + 'px ' + A + 'px, ' + A + 'px ' + A + 'px, ' + a + 'px ' + a + 'px, ' + a + 'px ' + a + 'px';
+    el.style.backgroundPosition = [pos, pos, pos, pos].join(', ');
+  }
+  /* Where a box being moved (x, y, w, h on the board) lands: lined up with something near (each way), else on the grid. */
+  function nbSnapBox(skip, skipPin, x, y, w, h) {
+    var c = nbC(), st = $('nbStage'); if (!c || !st) return { x: x, y: y };
+    var v = nbV(c), thr = 7 / v.z, xs = [x, x + w / 2, x + w], ys = [y, y + h / 2, y + h], bx = null, by = null;
+    function cmp(l, t, r, b, ox, oy) {
+      xs.forEach(function (a) { ox.forEach(function (o) { var dd = o - a; if (Math.abs(dd) <= thr && (!bx || Math.abs(dd) < Math.abs(bx.d))) bx = { d: dd, at: o, t: t, b: b }; }); });
+      ys.forEach(function (a) { oy.forEach(function (o) { var dd = o - a; if (Math.abs(dd) <= thr && (!by || Math.abs(dd) < Math.abs(by.d))) by = { d: dd, at: o, l: l, r: r }; }); });
+    }
+    st.querySelectorAll('.nb-node').forEach(function (el) {
+      var id = el.getAttribute('data-nid'); if (skip[id] || el.classList.contains('dragging')) return;
+      var l = el.offsetLeft, t = el.offsetTop, W = el.offsetWidth, H = el.offsetHeight;
+      cmp(l, t, l + W, t + H, [l, l + W / 2, l + W], [t, t + H / 2, t + H]);
+    });
+    var pins = nbPinsOf(nbOf(c));
+    st.querySelectorAll('.nb-bpin').forEach(function (el) { var k = el.getAttribute('data-pin'), q = pins[k]; if (!q || k === skipPin) return; cmp(q.x, q.y, q.x, q.y, [q.x], [q.y]); });
+    var nx = bx ? x + bx.d : Math.round(x / NB_G) * NB_G, ny = by ? y + by.d : Math.round(y / NB_G) * NB_G, G = [];
+    if (bx) G.push({ v: 1, at: bx.at, a: Math.min(ny, bx.t), b: Math.max(ny + h, bx.b) });
+    if (by) G.push({ v: 0, at: by.at, a: Math.min(nx, by.l), b: Math.max(nx + w, by.r) });
+    nbGuides(G);
+    return { x: Math.round(nx), y: Math.round(ny) };
+  }
+  function nbGuides(G) {
+    var st = $('nbStage'); if (!st) return;
+    var gl = st.querySelector('.nb-guides'); if (!G.length) { if (gl) gl.remove(); return; }
+    if (!gl) { gl = st.ownerDocument.createElement('div'); gl.className = 'nb-guides'; gl.setAttribute('aria-hidden', 'true'); st.appendChild(gl); }
+    var c = nbC(), t = 1.5 / (c ? nbV(c).z : 1), pad = 14 / (c ? nbV(c).z : 1);
+    gl.innerHTML = G.map(function (g) {
+      return '<i class="nb-guide" style="' + (g.v ? 'left:' + (g.at - t / 2) + 'px;top:' + (g.a - pad) + 'px;width:' + t + 'px;height:' + (g.b - g.a + pad * 2) + 'px'
+        : 'top:' + (g.at - t / 2) + 'px;left:' + (g.a - pad) + 'px;height:' + t + 'px;width:' + (g.b - g.a + pad * 2) + 'px') + '"></i>';
+    }).join('');
+  }
+  /* ---- The board's settings (the gear beside Undo and Redo, while Edit is on): the grid (this device) and whether
+     things may overlap (saved with the board). ---- */
+  function nbOverlap(nb) { return !!(nb && nb.ov); }
+  function nbSetHTML(c) {
+    if (nbRO(c)) return '';
+    var g = nbGridSt(), ov = nbOverlap(nbOf(c));
+    return '<span class="nb-setw"><button type="button" class="btn small nb-cogb" data-nb="set" aria-expanded="false" aria-controls="nbSet" aria-label="Board settings" title="Board settings: the grid, and whether things can overlap">' +
+      '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>' +
+      '<div class="nb-set" id="nbSet" role="group" aria-label="Board settings" hidden>' +
+      '<label class="switch" for="nbGridSw"><input type="checkbox" role="switch" id="nbGridSw"' + (g.on ? ' checked' : '') + '><span class="track" aria-hidden="true"></span><span class="txt"><strong>Grid</strong><small>What you move snaps to it and lines up with what\'s around it. Shows only while Edit is on (on this device, for every board).</small></span></label>' +
+      '<div class="nb-set-row" role="group" aria-label="Grid lines"><span class="cm-lbl">Grid lines</span><span class="seg">' + NB_GRID_OPS.map(function (k) { return '<button type="button" data-nbg="' + k[1] + '" aria-pressed="' + (g.op === k[1]) + '">' + k[0] + '</button>'; }).join('') + '</span></div>' +
+      '<label class="switch" for="nbOvSw"><input type="checkbox" role="switch" id="nbOvSw"' + (ov ? ' checked' : '') + '><span class="track" aria-hidden="true"></span><span class="txt"><strong>Overlapping</strong><small>Notes, containers and text can sit on top of each other, instead of moving out of the way. Turned off, things make way again the next time something is moved (saved with this board).</small></span></label>' +
+      '</div></span>';
+  }
+  function nbSetIsOpen() { var p = $('nbSet'); return !!(p && !p.hidden); }
+  function nbSetOpen(on) {
+    var p = $('nbSet'), b = $('nbCard') && $('nbCard').querySelector('[data-nb="set"]'); if (!p) return;
+    p.hidden = !on; if (b) b.setAttribute('aria-expanded', String(!!on));
+    var d = p.ownerDocument;
+    if (on) { d.addEventListener('pointerdown', nbSetOut, true); d.addEventListener('keydown', nbSetKey, true); }
+    else { d.removeEventListener('pointerdown', nbSetOut, true); d.removeEventListener('keydown', nbSetKey, true); }
+  }
+  function nbSetOut(e) { var w = $('nbSet'); if (!w || !w.parentNode.contains(e.target)) nbSetOpen(false); }
+  function nbSetKey(e) { if (e.key === 'Escape' && nbSetIsOpen()) { e.preventDefault(); e.stopPropagation(); nbSetOpen(false); var b = $('nbCard') && $('nbCard').querySelector('[data-nb="set"]'); if (b) b.focus(); } }
+  function nbSetMount(c) {
+    var p = $('nbSet'); if (!p) return;
+    $('nbGridSw').addEventListener('change', function () { nbGridSet(this.checked); });
+    p.addEventListener('click', function (e) { var b = e.target.closest('[data-nbg]'); if (b) nbGridSet(true, +b.getAttribute('data-nbg')); });
+    $('nbOvSw').addEventListener('change', function () {
+      var cc = nbC(); if (!cc || nbRO(cc)) return; var nb = nbOf(cc); if (!cc.notes || !cc.notes.n) cc.notes = nb;
+      if (this.checked) nb.ov = 1; else delete nb.ov;
+      nbChanged();   // turned off, what already overlaps stays as it is until it's moved
+    });
+  }
   /* ---- Dossier images (V3.8): pictures on a Character Dossier or a chronicle's Grand Dossier ----
      A note can carry a image (o.im: its id on the server, o.ia: its height / width). The image is shrunk here
      (at most 1600 px, WebP, which also drops whatever a photo carries about where it was taken) and uploaded; the
@@ -23545,7 +23889,10 @@ V1.5
   /* The main tab shows only for Storytellers and up. */
   function chrTabBtn() {
     var b = $('viewChron'); if (!b) return;
-    b.hidden = !chrIsST();
+    var st = chrIsST(), row = $('chronHideRow'), opt = $('chronHideOpt');
+    if (row) row.hidden = !st;   // the setting is only there for those who have the tab
+    if (opt) opt.checked = !!store.settings.chronHide;
+    b.hidden = !st || !!store.settings.chronHide;   // UI Options > Hide Chronicles
     if (b.hidden && store.view === 'chron') setView('roller');
   }
   function loadChronicles() {
@@ -23716,7 +24063,8 @@ V1.5
       '<span class="chr-ch-id"><b>' + esc(name) + '</b><small>' + esc(c ? cardSub(c, true) : 'Opens once it has synced') + '</small>' + (mk ? '<span class="chr-mk">' + esc(chrMarkLbl(mk)) + '</span>' : '') + '</span></button>' +
       '<button type="button" class="chr-ch-more" data-chr="cmenu" aria-label="More for ' + esc(name) + '" aria-haspopup="menu">⋯</button></div>';
   }
-  function chrRender() {
+  function chrRender() { chrRender0(); nbPopSync(); }   // a popped-out or detached board shows what changed
+  function chrRender0() {
     var el = $('chronView'); if (!el) return;
     if (nbHostC && !(chr.cur && chr.tab === 'dossier')) { nbHostC = null; nbLeave(); }   // leaving the Grand Dossier: Edit goes back to off
     if (!chrIsST()) { el.innerHTML = '<section class="card"><p class="muted">Chronicles are for Storytellers.</p></section>'; return; }
@@ -23925,6 +24273,7 @@ V1.5
     });
   }
   if ($('viewChron')) $('viewChron').addEventListener('click', function () { setView('chron'); });
+  if ($('chronHideOpt')) $('chronHideOpt').addEventListener('change', function () { store.settings.chronHide = !!this.checked; save(); chrTabBtn(); });
   /* ---------- the Grand Dossier: the Dossier board, for the whole chronicle ----------
      It works like a character's Dossier (Edit switch, notes, containers, strings...), holds more (about 2.5 times as
      much) and can hold character cards: a portrait and name that open the sheet. */
@@ -23944,6 +24293,14 @@ V1.5
   };
   window.cmChrDossierMount = function (d) { var p = chrGdHost(d); nbHostC = p; nbMount(p); };
   window.cmChrRender = chrRender;
+  /* A popped-out or detached Grand Dossier: its board, whichever chronicle is open now. */
+  window.cmChrGdById = function (cid) {
+    var d = chr.det[cid]; if (!d || !d.gd) return null;
+    if (chr.gdHost && chr.gdHost._chr === cid) return chr.gdHost;
+    if (chr.gdPop && chr.gdPop._chr === cid && chr.gdPop._d === d) return chr.gdPop;
+    var keep = chr.gdHost, p = chrGdHost(d); chr.gdHost = keep; p._d = d; chr.gdPop = p; return p;
+  };
+  window.cmChrGdShowing = function (cid) { return store.view === 'chron' && chr.cur === cid && chr.tab === 'dossier'; };
   window.cmChrIsST = chrIsST;
   window.cmChrLoad = loadChronicles;
   function fillLists() {
