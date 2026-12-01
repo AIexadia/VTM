@@ -2815,6 +2815,19 @@ body.nb-det-body { margin: 0; overflow: hidden; background: var(--bg, #f3f0ee); 
 .nb-cpwheel input { position: absolute; inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px); cursor: pointer; border: 0; padding: 0; opacity: 0.001; }
 .nb-cpacts { flex-wrap: wrap; }
 .nb-cpdot { position: absolute; inset: 9px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(0,0,0,0.25); pointer-events: none; }
+/* Hover notes show over everything (the Dossier's settings, popped-out windows). */
+#cmTip { z-index: 2147483000; }
+/* Sliders, everywhere in the app: a rounded track that fills in the accent colour up to a round handle. */
+input[type="range"], #cmSheet input[type="range"], #cmView input[type="range"] { -webkit-appearance: none; appearance: none; height: 22px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; cursor: pointer; --pct: 50%; accent-color: var(--accent); }
+input[type="range"]:focus { outline: none; }
+input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: linear-gradient(to right, var(--accent) var(--pct), var(--line-strong) var(--pct)); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; margin-top: -6px; border-radius: 50%; background: var(--accent); border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--accent), 0 2px 6px rgba(0, 0, 0, 0.35); transition: transform 0.12s; }
+input[type="range"]:hover::-webkit-slider-thumb, input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.12); }
+input[type="range"]::-moz-range-track { height: 6px; border-radius: 999px; background: var(--line-strong); }
+input[type="range"]::-moz-range-progress { height: 6px; border-radius: 999px; background: var(--accent); }
+input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--accent), 0 2px 6px rgba(0, 0, 0, 0.35); }
+input[type="range"]:disabled { opacity: 0.5; cursor: default; }
 </style>
 <!-- CHARACTERS-MODULE:END css -->
 
@@ -8495,6 +8508,13 @@ V1.5
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id) || (nbDetD ? nbDetD.getElementById(id) : null); };   // nbDetD: a detached Dossier's window
+  /* Sliders show how far along they are (the filled part of the track). */
+  function rangeFill(el) { var mn = el.min === '' ? 0 : +el.min, mx = el.max === '' ? 100 : +el.max, v = +el.value; el.style.setProperty('--pct', (mx > mn ? Math.max(0, Math.min(100, (v - mn) / (mx - mn) * 100)) : 0) + '%'); }
+  function rangeFillIn(root) { if (root && root.querySelectorAll) Array.prototype.forEach.call(root.tagName === 'INPUT' ? [root] : root.querySelectorAll('input[type="range"]'), function (r) { if (r.type === 'range') rangeFill(r); }); }
+  function rangeWire(d) { ['input', 'change'].forEach(function (t) { d.addEventListener(t, function (e) { if (e.target && e.target.type === 'range') rangeFill(e.target); }, true); }); }   // also a detached window's document
+  rangeWire(document);
+  if (window.MutationObserver) new MutationObserver(function (ms) { ms.forEach(function (m) { Array.prototype.forEach.call(m.addedNodes, function (nd) { if (nd.nodeType === 1) rangeFillIn(nd); }); if (m.type === 'attributes' && m.target.type === 'range') rangeFill(m.target); }); })
+    .observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['value', 'min', 'max'] });
   var KEY = 'vtm-characters';
   /* Busy: someone is typing, pressing, has a menu open, or is dragging or editing on a Dossier board. Redraws that come
      from a sync (another device, a shared sheet, a room) wait for vtmWhenFree instead of pulling the rug out from under them. */
@@ -18254,7 +18274,7 @@ V1.5
       Array.prototype.forEach.call(document.documentElement.attributes, function (a) { try { pd.documentElement.setAttribute(a.name, a.value); } catch (x) {} });
       pd.body.className = document.body.className.replace(/\bnb-full-on\b/, '') + ' nb-det-body'; pd.title = nbPopName(c, true);
       var t0 = $('cmToast'); if (t0) { var tc = t0.cloneNode(false); tc.classList.remove('show'); pd.body.appendChild(tc); }   // messages show in this window too
-      nbPop = 'det'; nbPopId = c.id; pd.body.appendChild(card); nbPopStyle(card); nbPopWatch(card);
+      nbPop = 'det'; nbPopId = c.id; pd.body.appendChild(card); nbPopStyle(card); nbPopWatch(card); rangeWire(pd); rangeFillIn(card);
       var rt = 0; pw.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { try { localStorage.setItem(NB_DET_KEY, JSON.stringify({ w: pw.innerWidth, h: pw.innerHeight })); } catch (x) {} if (!window.nbBusyNow()) nbDraw(); }, 150); });
       pw.addEventListener('pagehide', function () { if (nbPW === pw) nbDock(); });   // closing the window docks the board
       nbPopRest(); nbDraw();
@@ -18371,10 +18391,10 @@ V1.5
       '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>' +
       '<div class="nb-set" id="nbSet" role="group" aria-label="Board settings" hidden>' +
       nbBgRowHTML(c) + '<div class="nb-set-row" role="group" aria-label="Colour presets"><span class="cm-lbl">Colour presets</span><div class="nb-cps" id="nbCpList">' + nbCpListHTML() + '</div></div>' +
-      '<label class="switch" for="nbGridSw"><input type="checkbox" role="switch" id="nbGridSw"' + (g.on ? ' checked' : '') + '><span class="track" aria-hidden="true"></span><span class="txt"><strong>Grid</strong><small>What you move snaps to it and lines up with what\'s around it. Shows only while Edit is on (on this device, for every board).</small></span></label>' +
+      '<label class="switch" for="nbGridSw" data-sum="What you move snaps to it and lines up with what\'s around it. Shows only while Edit is on (on this device, for every board)."><input type="checkbox" role="switch" id="nbGridSw"' + (g.on ? ' checked' : '') + '><span class="track" aria-hidden="true"></span><span class="txt"><strong>Grid</strong></span></label>' +
       '<div class="nb-set-row"><label class="cm-lbl" for="nbGridOp">Grid lines</label><span class="nb-oprow"><input type="range" id="nbGridOp" min="0" max="100" step="1" value="' + Math.round(g.op * 100) + '" aria-valuetext="' + Math.round(g.op * 100) + '%"><output class="nb-opv" id="nbGridOpV">' + Math.round(g.op * 100) + '%</output></span></div>' +
-      '<label class="switch" for="nbFadeSw"><input type="checkbox" role="switch" id="nbFadeSw"' + (nbFadeOn() ? ' checked' : '') + '><span class="track" aria-hidden="true"></span><span class="txt"><strong>Fade strings on hover</strong><small>Strings over the note or container under the pointer fade, so it reads clearly (on this device, for every board).</small></span></label>' +
-      '<label class="switch" for="nbOvSw"><input type="checkbox" role="switch" id="nbOvSw"' + (ov ? ' checked' : '') + '><span class="track" aria-hidden="true"></span><span class="txt"><strong>Overlapping</strong><small>Notes, containers and text can sit on top of each other, instead of moving out of the way. Turned off, things make way again the next time something is moved (saved with this board).</small></span></label>' +
+      '<label class="switch" for="nbFadeSw" data-sum="Strings over the note or container under the pointer fade, so it reads clearly (on this device, for every board)."><input type="checkbox" role="switch" id="nbFadeSw"' + (nbFadeOn() ? ' checked' : '') + '><span class="track" aria-hidden="true"></span><span class="txt"><strong>Fade strings on hover</strong></span></label>' +
+      '<label class="switch" for="nbOvSw" data-sum="Notes, containers and text can sit on top of each other, instead of moving out of the way. Turned off, things make way again the next time something is moved (saved with this board)."><input type="checkbox" role="switch" id="nbOvSw"' + (ov ? ' checked' : '') + '><span class="track" aria-hidden="true"></span><span class="txt"><strong>Overlapping</strong></span></label>' +
       '</div></span>';
   }
   function nbSetIsOpen() { var p = $('nbSet'); return !!(p && !p.hidden); }
@@ -18390,6 +18410,7 @@ V1.5
   var nbSetKeep = false;   // open: a redraw of the board (a sync, a change) keeps it open
   function nbSetMount(c) {
     var p = $('nbSet'); if (!p) { nbSetKeep = false; return; }
+    if (p.ownerDocument !== document) p.querySelectorAll('[data-sum]').forEach(function (l) { l.title = l.getAttribute('data-sum'); });   // a detached window has no hover notes: the browser's own then
     if (nbSetKeep) nbSetOpen(true);
     $('nbGridSw').addEventListener('change', function () { nbGridSet(this.checked); });
     p.addEventListener('click', function (e) {
@@ -18399,7 +18420,8 @@ V1.5
     });
     $('nbFadeSw').addEventListener('change', function () { try { localStorage.setItem('vtm-nb-fade', this.checked ? '1' : '0'); } catch (e) {} nbFade(); });
     var gr = $('nbGridOp');   // how strong the lines show (all the way down: none, though things still snap)
-    gr.addEventListener('input', function () { gr.setAttribute('aria-valuetext', gr.value + '%'); nbGridSet(nbGridSt().on, +gr.value / 100); });
+    rangeFill(gr);
+    gr.addEventListener('input', function () { rangeFill(gr);  gr.setAttribute('aria-valuetext', gr.value + '%'); nbGridSet(nbGridSt().on, +gr.value / 100); });
     var ci = $('nbBgPick');
     if (ci) {
       ci.addEventListener('input', function () { var e = $('nbBoard'); if (e) { e.style.setProperty('--cork', ci.value); e.classList.add('nb-tinted'); } });   // a preview while choosing
@@ -20147,7 +20169,7 @@ V1.5
       Array.prototype.forEach.call(document.documentElement.attributes, function (a) { try { pd.documentElement.setAttribute(a.name, a.value); } catch (x) {} });
       pd.body.className = document.body.className + ' sm-det-body'; pd.title = 'Skirmish Map';
       w.classList.add('sm-detached'); w.classList.toggle('sm-det-opr', /\bOPR\//.test(navigator.userAgent)); smUi.detW = w; pd.body.appendChild(w);
-      pd.addEventListener('pointerdown', smDocDown, true); pd.addEventListener('keydown', smDocKey);
+      pd.addEventListener('pointerdown', smDocDown, true); pd.addEventListener('keydown', smDocKey); rangeWire(pd); rangeFillIn(w);
       var rt = 0; pw.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { try { localStorage.setItem(SM_DET_KEY, JSON.stringify({ w: pw.innerWidth, h: pw.innerHeight })); } catch (x) {} smDrawSoon(); }, 150); });
       pw.addEventListener('pagehide', smUndetach);
       var b = w.querySelector('[data-sm="detach"]'); if (b) { b.setAttribute('aria-pressed', 'true'); smIcoBtn(b, 'reat'); }
