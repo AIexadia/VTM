@@ -2774,11 +2774,23 @@ body.nb-det-body { margin: 0; overflow: hidden; background: var(--bg, #f3f0ee); 
 .nb-cogb { display: inline-flex; align-items: center; justify-content: center; padding-left: 7px; padding-right: 7px; }
 .nb-cogb[aria-expanded="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .nb-set { position: absolute; top: calc(100% + 6px); right: 0; z-index: 2100000001; width: min(380px, 86vw); display: flex; flex-direction: column; gap: 12px; padding: 14px;
-  background: var(--card, #fff); border: 1px solid var(--line, rgba(0,0,0,0.15)); border-radius: 10px; box-shadow: 0 12px 34px rgba(0,0,0,0.35); cursor: auto; text-align: left; }
+  background: var(--surface); color: var(--fg); border: 1px solid var(--line-strong); border-left: 3px solid var(--accent); border-radius: 10px; box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45); cursor: auto; text-align: left; }
+.nb-set .switch strong { color: var(--fg); }
+.nb-set .switch small, .nb-set .cm-lbl { color: var(--muted); }
 .nb-set[hidden] { display: none; }
 .nb-set-row { display: flex; flex-direction: column; gap: 6px; padding-left: 2px; }
 #nbSet .nb-set-row .seg { display: flex; flex-wrap: nowrap; width: 100%; box-sizing: border-box; }
 #nbSet .nb-set-row .seg button { flex: 1 1 0; min-width: 0; padding-left: 2px; padding-right: 2px; font-size: 0.86em; white-space: nowrap; }
+.nb-bgsw { display: flex; flex-wrap: wrap; gap: 6px; }
+.nb-bgk { position: relative; width: 28px; height: 28px; padding: 0; border-radius: 7px; border: 1px solid var(--line-strong); background: var(--sw); cursor: pointer; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; }
+.nb-bgk[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: 2px; }
+.nb-bgc { background: conic-gradient(from 0deg, #c0392b, #d4a017, #2e8b57, #2a6fb0, #7b3fa0, #c0392b); }
+.nb-bgc[aria-pressed="true"] { background: var(--sw); }
+.nb-bgc span { color: #fff; font-weight: 700; text-shadow: 0 1px 2px rgba(0,0,0,0.7); pointer-events: none; }
+.nb-bgc input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
+.nb-oprow { display: flex; align-items: center; gap: 10px; }
+.nb-oprow input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accent); }
+.nb-opv { min-width: 3.2em; text-align: right; font: 600 0.85rem/1 var(--font-data, monospace); color: var(--muted); }
 </style>
 <!-- CHARACTERS-MODULE:END css -->
 
@@ -16253,7 +16265,7 @@ V1.5
      whenever you leave the Dossier (another tab, another character or the Roller). */
   var nbEM = '';
   function nbLocked(c) { return !isReadOnly(c) && nbEM !== c.id; }
-  function nbLeave(force) { if (!nbEM || (nbPop && !force)) return;   // a popped-out or detached board keeps its Edit
+  function nbLeave(force) { if (!nbPop || force) nbSetKeep = false; if (!nbEM || (nbPop && !force)) return;   // a popped-out or detached board keeps its Edit
     nbEM = ''; nbMenuClose(true); nbAttachEnd(); nbEdit = null; nbLabelClose(true); }
   function nbRO(c) { return isReadOnly(c) || nbEM !== c.id; }
   function nbV(c) { var k = c.id + (nbScope.length ? '/' + nbS() : ''); return nbView[k] || (nbView[k] = { x: 40, y: 40, z: 1, fit: true }); }   // each open subcontainer has its own view
@@ -16923,18 +16935,6 @@ V1.5
     var c = nbC(); if (!c || nbRO(c)) return; var nb = nbOf(c); if (!c.notes || !c.notes.n) c.notes = nb;
     if (k) nb.bg = k; else delete nb.bg;
     nbChanged(); nbBgApply();
-  }
-  function nbBgItem(c) {
-    var cur0 = nbOf(c).bg || '', custom = /^#/.test(cur0);
-    return { label: 'Board colour', sub: NB_BOARDS.map(function (k) { return { label: k[1], on: cur0 === k[0], sw: k[2], run: function () { nbBgSet(k[0]); } }; }).concat([
-      { label: 'Other colour…', on: custom, sw: custom ? cur0 : '', run: function () {
-        var inp = document.createElement('input'); inp.type = 'color'; inp.value = custom ? cur0 : nbBgCol(nbOf(c)); inp.style.position = 'fixed'; inp.style.opacity = '0'; inp.style.left = '-100px';
-        nbDoc().body.appendChild(inp);
-        inp.addEventListener('input', function () { var e = $('nbBoard'); if (e) { e.style.setProperty('--cork', inp.value); e.classList.add('nb-tinted'); } });   // a preview while choosing
-        inp.addEventListener('change', function () { nbBgSet(inp.value.toLowerCase()); inp.remove(); });
-        inp.addEventListener('blur', function () { setTimeout(function () { if (inp.isConnected) { inp.remove(); nbBgApply(); } }, 300); });
-        inp.click();
-      } }]) };
   }
   /* ---- Pins: tacks on the board that strings can be drawn through on their way between notes ----
      Pins live in c.notes.pn (by id, board coordinates); a string lists the pins it goes through, in order, in l.v. */
@@ -17723,7 +17723,7 @@ V1.5
       var h = nbH(c), hist = [];
       if (h.u.length) hist.push({ label: 'Undo', run: function () { nbUndo(false); } });
       if (h.r.length) hist.push({ label: 'Redo', run: function () { nbUndo(true); } });
-      return nbMenuOpen(cx, cy, nbItemsAdd(pt, '').concat([null, nbBgItem(c)], hist.length ? [null].concat(hist) : []), 'Add to the board');
+      return nbMenuOpen(cx, cy, nbItemsAdd(pt, '').concat( hist.length ? [null].concat(hist) : []), 'Add to the board');
     }
     var id = ne.getAttribute('data-nid');
     /* Right-clicking one of several selected things: the menu changes them all. */
@@ -18275,22 +18275,21 @@ V1.5
   /* ---- The grid (this device): shows only while Edit is on; then what you move snaps to it, and lines up with what's
      around it (a guide line shows when an edge or middle meets another's, and it snaps there). ---- */
   var NB_G = 20, NB_GRID_KEY = 'vtm-nb-grid', nbGridC = null;
-  var NB_GRID_OPS = [['Faint', 0.1], ['Light', 0.2], ['Medium', 0.35], ['Strong', 0.55], ['Bold', 0.8]];
-  function nbGridSt() {
+    function nbGridSt() {
     if (nbGridC) return nbGridC;
     var g = {}; try { g = JSON.parse(localStorage.getItem(NB_GRID_KEY) || '{}') || {}; } catch (e) {}
-    return (nbGridC = { on: !!g.on, op: +g.op > 0 && +g.op <= 1 ? +g.op : 0.2 });
+    return (nbGridC = { on: !!g.on, op: isFinite(+g.op) && g.op !== null && g.op !== '' && +g.op >= 0 && +g.op <= 1 ? +g.op : 0.2 });
   }
   function nbGridOn() { var c = nbC(); return !!c && !nbRO(c) && nbGridSt().on; }
   function nbGridSet(on, op) {
-    var g = nbGridSt(); g.on = !!on; if (op) g.op = op;
+    var g = nbGridSt(); g.on = !!on; if (op != null) g.op = op;
     try { localStorage.setItem(NB_GRID_KEY, JSON.stringify(g)); } catch (e) {}
-    var sw = $('nbGridSw'); if (sw) sw.checked = g.on; var sc = $('nbSet'); if (sc) sc.querySelectorAll('[data-nbg]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-nbg') === g.op)); });
+    var sw = $('nbGridSw'); if (sw) sw.checked = g.on; var ov = $('nbGridOpV'); if (ov) ov.textContent = Math.round(g.op * 100) + '%';
     nbGridApply();
   }
   function nbGridApply() {
     var el = $('nbGrid'), c = nbC(); if (!el || !c) return;
-    var v = nbV(c), a = v.z * NB_G, A = a * 5, on = nbGridOn() && A >= 6; el.hidden = !on; if (!on) return;   // zoomed far out, the lines would only be a blur
+    var v = nbV(c), a = v.z * NB_G, A = a * 5, on = nbGridOn() && A >= 6 && nbGridSt().op > 0; el.hidden = !on; if (!on) return;   // zoomed far out, the lines would only be a blur
     if (a < 4) a = A;
     var pos = v.x + 'px ' + v.y + 'px';
     el.style.setProperty('--ga', nbGridSt().op);
@@ -18337,30 +18336,54 @@ V1.5
     return '<span class="nb-setw"><button type="button" class="btn small nb-cogb" data-nb="set" aria-expanded="false" aria-controls="nbSet" aria-label="Board settings" title="Board settings: the grid, and whether things can overlap">' +
       '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>' +
       '<div class="nb-set" id="nbSet" role="group" aria-label="Board settings" hidden>' +
+      nbBgRowHTML(c) +
       '<label class="switch" for="nbGridSw"><input type="checkbox" role="switch" id="nbGridSw"' + (g.on ? ' checked' : '') + '><span class="track" aria-hidden="true"></span><span class="txt"><strong>Grid</strong><small>What you move snaps to it and lines up with what\'s around it. Shows only while Edit is on (on this device, for every board).</small></span></label>' +
-      '<div class="nb-set-row" role="group" aria-label="Grid lines"><span class="cm-lbl">Grid lines</span><span class="seg">' + NB_GRID_OPS.map(function (k) { return '<button type="button" data-nbg="' + k[1] + '" aria-pressed="' + (g.op === k[1]) + '">' + k[0] + '</button>'; }).join('') + '</span></div>' +
+      '<div class="nb-set-row"><label class="cm-lbl" for="nbGridOp">Grid lines</label><span class="nb-oprow"><input type="range" id="nbGridOp" min="0" max="100" step="1" value="' + Math.round(g.op * 100) + '" aria-valuetext="' + Math.round(g.op * 100) + '%"><output class="nb-opv" id="nbGridOpV">' + Math.round(g.op * 100) + '%</output></span></div>' +
       '<label class="switch" for="nbOvSw"><input type="checkbox" role="switch" id="nbOvSw"' + (ov ? ' checked' : '') + '><span class="track" aria-hidden="true"></span><span class="txt"><strong>Overlapping</strong><small>Notes, containers and text can sit on top of each other, instead of moving out of the way. Turned off, things make way again the next time something is moved (saved with this board).</small></span></label>' +
       '</div></span>';
   }
   function nbSetIsOpen() { var p = $('nbSet'); return !!(p && !p.hidden); }
   function nbSetOpen(on) {
     var p = $('nbSet'), b = $('nbCard') && $('nbCard').querySelector('[data-nb="set"]'); if (!p) return;
-    p.hidden = !on; if (b) b.setAttribute('aria-expanded', String(!!on));
+    p.hidden = !on; nbSetKeep = !!on; if (b) b.setAttribute('aria-expanded', String(!!on));
     var d = p.ownerDocument;
     if (on) { d.addEventListener('pointerdown', nbSetOut, true); d.addEventListener('keydown', nbSetKey, true); }
     else { d.removeEventListener('pointerdown', nbSetOut, true); d.removeEventListener('keydown', nbSetKey, true); }
   }
   function nbSetOut(e) { var w = $('nbSet'); if (!w || !w.parentNode.contains(e.target)) nbSetOpen(false); }
   function nbSetKey(e) { if (e.key === 'Escape' && nbSetIsOpen()) { e.preventDefault(); e.stopPropagation(); nbSetOpen(false); var b = $('nbCard') && $('nbCard').querySelector('[data-nb="set"]'); if (b) b.focus(); } }
+  var nbSetKeep = false;   // open: a redraw of the board (a sync, a change) keeps it open
   function nbSetMount(c) {
-    var p = $('nbSet'); if (!p) return;
+    var p = $('nbSet'); if (!p) { nbSetKeep = false; return; }
+    if (nbSetKeep) nbSetOpen(true);
     $('nbGridSw').addEventListener('change', function () { nbGridSet(this.checked); });
-    p.addEventListener('click', function (e) { var b = e.target.closest('[data-nbg]'); if (b) nbGridSet(true, +b.getAttribute('data-nbg')); });
+    p.addEventListener('click', function (e) {
+      var k = e.target.closest('[data-nbbg]'); if (k) { nbBgSet(k.getAttribute('data-nbbg')); nbBgMarks(); }
+    });
+    var gr = $('nbGridOp');   // how strong the lines show (all the way down: none, though things still snap)
+    gr.addEventListener('input', function () { gr.setAttribute('aria-valuetext', gr.value + '%'); nbGridSet(nbGridSt().on, +gr.value / 100); });
+    var ci = $('nbBgPick');
+    if (ci) {
+      ci.addEventListener('input', function () { var e = $('nbBoard'); if (e) { e.style.setProperty('--cork', ci.value); e.classList.add('nb-tinted'); } });   // a preview while choosing
+      ci.addEventListener('change', function () { nbBgSet(ci.value.toLowerCase()); nbBgMarks(); });
+    }
     $('nbOvSw').addEventListener('change', function () {
       var cc = nbC(); if (!cc || nbRO(cc)) return; var nb = nbOf(cc); if (!cc.notes || !cc.notes.n) cc.notes = nb;
       if (this.checked) nb.ov = 1; else delete nb.ov;
       nbChanged();   // turned off, what already overlaps stays as it is until it's moved
     });
+  }
+  /* The board's colour, in its settings: the presets, and any other colour. */
+  function nbBgRowHTML(c) {
+    var cur0 = nbOf(c).bg || '', custom = /^#/.test(cur0);
+    return '<div class="nb-set-row" role="group" aria-label="Board colour"><span class="cm-lbl">Board colour</span><span class="nb-bgsw">' +
+      NB_BOARDS.map(function (k) { return '<button type="button" class="nb-bgk" data-nbbg="' + k[0] + '" style="--sw:' + k[2] + '" aria-pressed="' + (cur0 === k[0]) + '" title="' + k[1] + '" aria-label="' + k[1] + '"></button>'; }).join('') +
+      '<label class="nb-bgk nb-bgc" title="Other colour" aria-pressed="' + custom + '" style="--sw:' + (custom ? cur0 : '#777777') + '"><input type="color" id="nbBgPick" aria-label="Other colour" value="' + (custom ? cur0 : nbBgCol(nbOf(c))) + '"><span aria-hidden="true">+</span></label></span></div>';
+  }
+  function nbBgMarks() {
+    var c = nbC(), p = $('nbSet'); if (!c || !p) return; var cur0 = nbOf(c).bg || '', custom = /^#/.test(cur0);
+    p.querySelectorAll('[data-nbbg]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-nbbg') === cur0)); });
+    var o = p.querySelector('.nb-bgc'); if (o) { o.setAttribute('aria-pressed', String(custom)); if (custom) o.style.setProperty('--sw', cur0); }
   }
   /* ---- Dossier images (V3.8): pictures on a Character Dossier or a chronicle's Grand Dossier ----
      A note can carry a image (o.im: its id on the server, o.ia: its height / width). The image is shrunk here

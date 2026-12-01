@@ -763,7 +763,7 @@ V3.11.2
 --Changes:
 ---Scarlet strings and pins are now an orange-red, so they're easy to tell apart from Red.
 
-V3.11.3
+V3.11.3a
 -General:
 --Additions:
 ---New "Hide Chronicles" setting under UI Options (for Storytellers) hides the Chronicles tab.
@@ -771,10 +771,10 @@ V3.11.3
 --Fixes:
 ---Fixed a subcontainer stretching and moving on the board when things were added inside it (one already stretched comes back to a usable width; drag it back to its place).
 --Additions:
----The board's colour can be changed: right-click the empty board and choose Board colour (Cork, Walnut, Oxblood, Plum, Slate, Forest, Felt, Charcoal, Parchment, or any other colour). It's saved with the board.
+---The board's colour can be changed in the board's settings (Cork, Walnut, Oxblood, Plum, Slate, Forest, Felt, Charcoal, Parchment, or any other colour). It's saved with the board.
 ---A character's Dossier and a chronicle's Grand Dossier can be popped out (a floating board you can move and resize) or detached into its own window that stays on top of everything (Chrome and Edge on desktop), with the buttons beside Full screen. It stays up while you go anywhere else in the app (other tabs, other characters, the Roller, the Chronicles) until it's docked again; meanwhile the Dossier tab says where it is, and can dock it or show that board there instead. Closing the detached window docks it.
----The Dossier and the Grand Dossier have a settings button (the gear beside Undo and Redo, while Edit is on), with the grid and overlapping options below.
----The Dossier has a grid (turned on in the board's settings, where you also choose how strong its lines show). It only shows while Edit is on. While it's on, notes, containers, text and pins you move snap to it, and line up with what's around them: a guide line shows when an edge or middle meets another's, and they snap there. Resizing snaps to it too.
+---The Dossier and the Grand Dossier have a settings button (the gear beside Undo and Redo, while Edit is on), with the board's colour and the grid and overlapping options below.
+---The Dossier has a grid (turned on in the board's settings, with a slider for how strong its lines show; all the way down hides them, and things still snap). It only shows while Edit is on. While it's on, notes, containers, text and pins you move snap to it, and line up with what's around them: a guide line shows when an edge or middle meets another's, and they snap there. Resizing snaps to it too.
 ---Notes, containers and text can be allowed to overlap one another (Overlapping, in the board's settings; saved with the board). Turned off, things make way for each other again the next time something is moved.
 --Changes:
 ---The board zooms out as far as it needs to for everything on it to fit in view (it used to stop at 25%). Zooming out all the way shows the whole board.
