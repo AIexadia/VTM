@@ -2709,11 +2709,12 @@ body.nb-full-on .sm-short, body.sm-full-on .sm-short { display: none; }
 details.power.lv-flash > summary { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 /* V3.11: Dossier pins (strings can run through them) */
 .nb-bpin { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; z-index: 2000000001;
-  background: radial-gradient(circle at 35% 30%, #fff8 0 18%, transparent 22%), radial-gradient(circle at 50% 50%, #c9353a 0 60%, #7d1a1e 100%);
+  --pc: #b3121b; background: radial-gradient(circle at 35% 30%, #fff8 0 18%, transparent 22%), radial-gradient(circle at 50% 50%, var(--pc) 0 58%, color-mix(in srgb, var(--pc) 55%, #000) 100%);
   box-shadow: 2px 3px 3px rgba(0,0,0,0.45); cursor: grab; touch-action: none; }
 .nb-bpin::after { content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: rgba(0,0,0,0.35); }
 .nb-bpin.dragging { cursor: grabbing; transform: scale(1.15); }
 .nb-bpin.drop-on { outline: 3px solid var(--accent); outline-offset: 3px; transform: scale(1.25); }
+.nb-bpin.sel { outline: 2px solid var(--accent); outline-offset: 3px; }
 </style>
 <!-- CHARACTERS-MODULE:END css -->
 
@@ -8644,7 +8645,7 @@ V1.5
     NB_SHAPES.forEach(function (x) { shapes[x[0]] = 1; }); NB_COLS.forEach(function (x) { cols[x[0]] = 1; });
     if (!nb || typeof nb !== 'object' || Array.isArray(nb)) { delete c.notes; return; }
     /* Boards made before they had to be created count when they have something on them. */
-    if (!nb.v && !(nb.n && typeof nb.n === 'object' && Object.keys(nb.n).length) && !(nb.l && typeof nb.l === 'object' && Object.keys(nb.l).length)) { delete c.notes; return; }
+    if (!nb.v && !(nb.n && typeof nb.n === 'object' && Object.keys(nb.n).length) && !(nb.l && typeof nb.l === 'object' && Object.keys(nb.l).length) && !(nb.pn && typeof nb.pn === 'object' && Object.keys(nb.pn).length)) { delete c.notes; return; }
     var n = nb.n && typeof nb.n === 'object' && !Array.isArray(nb.n) ? nb.n : {}, l = nb.l && typeof nb.l === 'object' && !Array.isArray(nb.l) ? nb.l : {};
     var out = {}, cnt = 0;
     function num(v, d, lo, hi) { v = +v; return isFinite(v) ? Math.max(lo, Math.min(hi, Math.round(v))) : d; }
@@ -8677,16 +8678,22 @@ V1.5
       if (q && (!out[q] || !out[q].b)) { o.p = ''; return; }
       while (q) { if (q === id || seen[q]) { o.p = ''; return; } seen[q] = 1; q = out[q] ? out[q].p : ''; }
     });
+    /* Pins (V3.11): points on the board that strings can end at or run through. */
+    var pin = {}, pc = 0, pn0 = nb.pn && typeof nb.pn === 'object' && !Array.isArray(nb.pn) ? nb.pn : {};
+    Object.keys(pn0).forEach(function (id) { var x = pn0[id]; if (!okId.test(id) || !x || typeof x !== 'object' || out[id] || pc >= 200) return; pc++; pin[id] = { x: num(x.x, 0, -20000, 20000), y: num(x.y, 0, -20000, 20000) }; if (x.k && NB_STRINGS.some(function (k) { return k[0] === x.k; })) pin[id].k = x.k; });
+    function end(id) { return pin[id] || (out[id] && !out[id].tx); }
     var lo = {}, pairs = {}, lc = 0;
     Object.keys(l).forEach(function (id) {
       var x = l[id]; if (!okId.test(id) || !x || lc >= NB_LMAX) return;
       var a = String(x.a), b2 = String(x.b), key = a < b2 ? a + '|' + b2 : b2 + '|' + a;
-      if (a === b2 || !out[a] || !out[b2] || out[a].tx || out[b2].tx || pairs[key]) return;
+      if (a === b2 || !end(a) || !end(b2) || pairs[key]) return;
       pairs[key] = 1; lc++; lo[id] = { a: a, b: b2 };
+      if (Array.isArray(x.v)) { var vv = []; x.v.forEach(function (k) { k = String(k); if (pin[k] && k !== a && k !== b2 && vv.indexOf(k) < 0 && vv.length < 50) vv.push(k); }); if (vv.length) lo[id].v = vv; }
       if (x.c && NB_STRINGS.some(function (k) { return k[0] === x.c; })) lo[id].c = x.c;
       if (x.t) { var lt = String(x.t).replace(/\s+/g, ' ').trim().slice(0, NB_LBLMAX); if (lt) lo[id].t = lt; }
     });
     c.notes = { v: 1, n: out, l: lo };
+    if (pc) c.notes.pn = pin;
   }
   function normalize(c) {
     var b = blankKindred('');
@@ -16229,7 +16236,9 @@ V1.5
   }
 
   /* ---- selecting several things at once (Shift-click, Shift-drag a box, Ctrl+A) ---- */
-  var nbPick = {};
+  var nbPick = {}, nbLPick = {}, nbPPick = {};   // picked notes; picked strings and pins (Shift-click, to colour several at once)
+  function nbLPicked() { var c = nbC(), nb = c && nbOf(c), o = {}; if (!nb) return []; Object.keys(nbLPick).forEach(function (k) { if (nb.l[k]) o[k] = 1; }); if (nbSel && nbSel.k === 'l' && nb.l[nbSel.id]) o[nbSel.id] = 1; return Object.keys(o); }
+  function nbPPicked() { var c = nbC(), pn = c && nbPinsOf(nbOf(c)); return pn ? Object.keys(nbPPick).filter(function (k) { return pn[k]; }) : []; }
   function nbIsSel(id) { return !!(nbPick[id] || (nbSel && nbSel.k === 'n' && nbSel.id === id)); }
   function nbSelIds() {
     var c = nbC(); if (!c) return [];
@@ -16288,7 +16297,7 @@ V1.5
       '<div class="nb-stage" id="nbStage"></div><p class="nb-empty" id="nbEmpty" hidden>' + (lk ? 'This board is empty. Turn on Edit to add things.' : ro ? 'This board is empty.' : 'Right-click the board (or press and hold) to add a note, a container or some text.') + '</p></div>' +
       '<p class="hint" id="nbHelp">' + (lk ? 'Edit is off: drag the board to look around, Ctrl + scroll to zoom, Ctrl+click something to fit it on screen. Turn on Edit (above) to change the board.' : ro ? 'Drag the board to look around; Ctrl + scroll or the buttons above to zoom.' :
         'Right-click (or press and hold) the empty board to add a note, a container or text, and anything on it to change its shape, colour and so on. Double-click anything to edit its text. ' +
-        'Drag notes to move them, and into a container to put them inside. Drag the tack on a note\'s edge onto another note to tie them with string. Add a pin from the board\'s menu, then drag a string onto it to run the string through it (a string can go through several pins). ' +
+        'Drag notes to move them, and into a container to put them inside. Drag the tack on a note\'s edge onto another note to tie them with string. Add a pin from the board\'s menu, then drag a string onto it to run the string through it (a string can go through several pins). Shift-click strings and pins to colour several at once. ' +
         'Shift-click or Shift-drag a box to select several things; Ctrl+Z undoes. Drag the empty board or scroll to look around; Ctrl + scroll to zoom.') + '</p></section>';
   }
 
@@ -16427,12 +16436,28 @@ V1.5
   /* Selecting only restyles what's there (redrawing would break a double-click). */
   /* Attaching text: the next click on a note or container holds it there (Escape or a click elsewhere cancels). */
   var nbAttach = null;
-  window.nbBusyNow = function () { return !!(nbDrag || nbEdit || nbAttach); };   // dragging, editing or attaching: syncs wait
+  window.nbBusyNow = function () { return !!(nbDrag || nbEdit || nbAttach || nbTie); };   // dragging, editing or attaching: syncs wait
   function nbAttachKey(e) { if (e.key === 'Escape' && nbAttach) { e.preventDefault(); e.stopPropagation(); nbAttachEnd(); } }
   function nbAttachStart(id) {
     nbAttach = id; var bd = $('nbBoard'); if (bd) bd.classList.add('nb-attaching');
     document.addEventListener('keydown', nbAttachKey, true);
     toast('Click the note or container to attach this text to. Escape cancels.');
+  }
+  /* Tying a string from a pin: the next click on a note, container or another pin ties it (Escape cancels). */
+  var nbTie = null;
+  function nbTieMove(e) {
+    var c = nbC(), pn = nbTie && c && nbPinsOf(nbOf(c))[nbTie], tmp = $('nbTmp'); if (!pn || !tmp) return;
+    var p = nbPt(e); tmp.setAttribute('x1', pn.x); tmp.setAttribute('y1', pn.y); tmp.setAttribute('x2', p.x); tmp.setAttribute('y2', p.y); tmp.setAttribute('visibility', 'visible');
+  }
+  function nbTieKey(e) { if (e.key === 'Escape' && nbTie) { e.preventDefault(); e.stopPropagation(); nbTieEnd(); } }
+  function nbTieStart(pid) {
+    nbTie = pid; var bd = $('nbBoard'); if (bd) { bd.classList.add('nb-attaching'); bd.addEventListener('pointermove', nbTieMove); }
+    document.addEventListener('keydown', nbTieKey, true);
+    toast('Click a note, container or another pin to tie the string to. Escape cancels.');
+  }
+  function nbTieEnd() {
+    nbTie = null; var bd = $('nbBoard'); if (bd) { bd.classList.remove('nb-attaching'); bd.removeEventListener('pointermove', nbTieMove); }
+    document.removeEventListener('keydown', nbTieKey, true); var tmp = $('nbTmp'); if (tmp) tmp.setAttribute('visibility', 'hidden');
   }
   function nbAttachEnd() { nbAttach = null; var bd = $('nbBoard'); if (bd) bd.classList.remove('nb-attaching'); document.removeEventListener('keydown', nbAttachKey, true); }
   /* A selected text shows what it's attached to. */
@@ -16443,8 +16468,9 @@ V1.5
     if (o && o.tx && o.p) { var e = nbEl(o.p); if (e) e.classList.add('nb-anchor'); }
   }
   function nbSelect(sel, keepPick) {
-    nbSel = sel; if (!keepPick) nbPick = {};
+    nbSel = sel; if (!keepPick) { nbPick = {}; nbLPick = {}; nbPPick = {}; }
     var st = $('nbStage'); if (!st) return;
+    st.querySelectorAll('.nb-bpin').forEach(function (x) { x.classList.toggle('sel', !!nbPPick[x.getAttribute('data-pin')]); });
     st.querySelectorAll('.nb-node.sel').forEach(function (x) { x.classList.remove('sel'); });
     nbSelIds().forEach(function (k) { var e = nbEl(k); if (e) e.classList.add('sel'); });
     nbAnchorCue();
@@ -16639,7 +16665,7 @@ V1.5
      Pins live in c.notes.pn (by id, board coordinates); a string lists the pins it goes through, in order, in l.v. */
   var NB_PINS = 200, nbGhost = null;   // nbGhost: while a string is being dragged, the point it's pulled to
   function nbPinsOf(nb) { return nb.pn && typeof nb.pn === 'object' ? nb.pn : {}; }
-  function nbPinHTML(id, pn) { return '<div class="nb-bpin" data-pin="' + id + '" style="left:' + pn.x + 'px;top:' + pn.y + 'px" title="Pin: drag a string onto it to run the string through it"></div>'; }
+  function nbPinHTML(id, pn) { return '<div class="nb-bpin' + (nbPPick[id] ? ' sel' : '') + '" data-pin="' + id + '" style="left:' + pn.x + 'px;top:' + pn.y + 'px;--pc:' + nbStrCol(pn.k) + '" title="Pin: drag a string onto it to run the string through it"></div>'; }
   function nbPinAdd(pt) {
     var c = nbC(); if (!c || nbRO(c)) return;
     var nb = nbOf(c); if (!c.notes || !c.notes.n) c.notes = nb;
@@ -16652,7 +16678,7 @@ V1.5
   function nbPinDel(pid) {
     var c = nbC(); if (!c) return; var nb = nbOf(c); if (!nb.pn || !nb.pn[pid]) return;
     delete nb.pn[pid];
-    Object.keys(nb.l).forEach(function (k) { var l = nb.l[k]; if (Array.isArray(l.v)) { l.v = l.v.filter(function (x) { return x !== pid; }); if (!l.v.length) delete l.v; } });
+    Object.keys(nb.l).forEach(function (k) { var l = nb.l[k]; if (l.a === pid || l.b === pid) { delete nb.l[k]; return; } if (Array.isArray(l.v)) { l.v = l.v.filter(function (x) { return x !== pid; }); if (!l.v.length) delete l.v; } });
     nbChanged(); nbDraw();
   }
   function nbPinStrings(nb, pid) { return Object.keys(nb.l).filter(function (k) { return Array.isArray(nb.l[k].v) && nb.l[k].v.indexOf(pid) >= 0; }); }
@@ -16680,12 +16706,30 @@ V1.5
     }
     return P;
   }
+  /* Colour several strings and pins at once (from a picked group's menu). */
+  function nbRecolour(lids, pids, k) {
+    var c = nbC(); if (!c || nbRO(c)) return; var nb = nbOf(c), pn = nbPinsOf(nb);
+    lids.forEach(function (id) { var l = nb.l[id]; if (!l) return; if (k) l.c = k; else delete l.c; });
+    pids.forEach(function (id) { var x = pn[id]; if (!x) return; if (k) x.k = k; else delete x.k; });
+    if (lids.length) nbSetLastStr(k);
+    nbChanged(); nbDraw();
+  }
+  /* A pin as a stop on a string: a tiny round box at its point. */
+  function nbPinBox(pt) { return { x: pt[0] - 2, y: pt[1] - 2, w: 4, h: 4, sh: 'ellipse', pin: true }; }
+  function nbStopBox(nb, id) { var pn = nbPinsOf(nb)[id]; return pn ? nbPinBox([pn.x, pn.y]) : nbBox(nbHider(nb, id) || id); }
+  /* A string made of several stretches (through pins) drawn as one. */
+  function nbJoin(parts) {
+    var d = '', pts = [];
+    parts.forEach(function (G, i) { d += (i ? ' ' : '') + G.d; pts = pts.concat(i ? G.pts.slice(1) : G.pts); });
+    return { p: parts[0].p, q: parts[parts.length - 1].q, d: d, pts: pts, b: nbBB(pts) };
+  }
   /* A string dropped on a pin goes through it (at the place along the string that fits best). */
   function nbPinAttach(lid, pid) {
     var c = nbC(); if (!c) return false; var nb = nbOf(c), l = nb.l[lid], pn = nbPinsOf(nb); if (!l || !pn[pid]) return false;
     var v = Array.isArray(l.v) ? l.v.filter(function (k) { return pn[k]; }) : [];
     if (v.indexOf(pid) >= 0) { toast('That string already goes through this pin.'); return false; }
-    var A = nbBox(nbHider(nb, l.a) || l.a), B = nbBox(nbHider(nb, l.b) || l.b); if (!A || !B) return false;
+    if (l.a === pid || l.b === pid) { toast('That string is already tied to this pin.'); return false; }
+    var A = nbStopBox(nb, l.a), B = nbStopBox(nb, l.b); if (!A || !B) return false;
     var stops = [[A.x + A.w / 2, A.y + A.h / 2]].concat(v.map(function (k) { return [pn[k].x, pn[k].y]; }), [[B.x + B.w / 2, B.y + B.h / 2]]);
     v.splice(nbBestAt(stops, [pn[pid].x, pn[pid].y]), 0, pid); l.v = v;
     nbChanged(); return true;
@@ -16706,8 +16750,9 @@ V1.5
   function nbLinks(quick) {
     var c = nbC(), svg = $('nbLinks'); if (!c || !svg) return;
     var nb = nbOf(c), seen = {}, h = '', hits = '', boxes = {}, lbls = [], placed = [], fast = !!(quick || nbDrag);
-    function rep(id) { return nbHider(nb, id) || id; }
-    function bx(id) { return boxes[id] || (boxes[id] = nbBox(id)); }
+    var pins = nbPinsOf(nb);
+    function rep(id) { return pins[id] ? id : nbHider(nb, id) || id; }
+    function bx(id) { return boxes[id] || (boxes[id] = pins[id] ? nbPinBox([pins[id].x, pins[id].y]) : nbBox(id)); }
     function ups(id) { var out = [id], p0 = nb.n[id] && nb.n[id].p, g = 0; while (p0 && nb.n[p0] && g++ < 50) { out.push(p0); p0 = nb.n[p0].p; } return out; }
     nbPlanEnd = performance.now() + 100;
     var solidIds = fast ? [] : Object.keys(nb.n).filter(function (k) { return !nb.n[k].tx && !nbHider(nb, k); });
@@ -16720,29 +16765,35 @@ V1.5
       var l = nb.l[lid], a = rep(l.a), b = rep(l.b); if (a === b) return;
       var key = a < b ? a + '|' + b : b + '|' + a; if (seen[key]) return; seen[key] = 1;
       var A = bx(a), B = bx(b); if (!A || !B) return;
-      var p = nbEnd(A, B.x + B.w / 2, B.y + B.h / 2), q = nbEnd(B, A.x + A.w / 2, A.y + A.h / 2), S;
-      var ca = [A.x + A.w / 2, A.y + A.h / 2], cb = [B.x + B.w / 2, B.y + B.h / 2], kept = nbBend[lid], via = nbViaPts(nb, lid, A, B);
-      if (via.length) {   /* through its pins (and the point it's being pulled to) */
-        S = nbPinPath([nbEnd(A, via[0][0], via[0][1])].concat(via, [nbEnd(B, via[via.length - 1][0], via[via.length - 1][1])]));
-        S.b = nbBB(S.pts); placed.push(S);
-      } else if (!fast) {
-        var skip = ups(a).concat(ups(b)), obs = [];
-        solidIds.forEach(function (k) { if (skip.indexOf(k) >= 0) return; var r = bx(k); if (r) obs.push({ x: r.x - 6, y: r.y - 6, w: r.w + 12, h: r.h + 12 }); });
-        S = nbPlan(A, B, p, q, obs, placed); placed.push(S);
-        nbBend[lid] = { o: S.o || 0, wp: S.wp || null, ca: ca, cb: cb };
-      } else if (kept && kept.wp && Math.hypot(kept.ca[0] - ca[0], kept.ca[1] - ca[1]) < 30 && Math.hypot(kept.cb[0] - cb[0], kept.cb[1] - cb[1]) < 30) {
-        /* While dragging or typing, a weaving string keeps its way (its ends follow) until things move too far. */
-        var w2 = kept.wp.slice(); w2[0] = nbNear(A, w2[1]); w2[w2.length - 1] = nbNear(B, w2[w2.length - 2]); S = nbWPath(w2);
-      } else S = nbQPath(p, q, kept && !kept.wp ? kept.o : 0);
-      p = S.p; q = S.q;
-      var sel = nbSel && nbSel.k === 'l' && nbSel.id === lid, d = S.d, viaBox = a !== l.a || b !== l.b;
+      /* Its stops: the two ends (notes or pins) and the pins it runs through. Each stretch between two stops finds its own
+         way around notes and other strings, like a string with no pins. */
+      var via = nbViaPts(nb, lid, A, B), stops = [A].concat(via.map(nbPinBox), [B]), sid = [a].concat(via.map(function () { return ''; }), [b]);
+      var kept = nbBend[lid] && nbBend[lid].segs && nbBend[lid].segs.length === stops.length - 1 ? nbBend[lid].segs : null, segs = [], parts = [];
+      for (var si = 0; si < stops.length - 1; si++) {
+        var S0 = stops[si], S1 = stops[si + 1], c0 = [S0.x + S0.w / 2, S0.y + S0.h / 2], c1 = [S1.x + S1.w / 2, S1.y + S1.h / 2];
+        var p0 = nbEnd(S0, c1[0], c1[1]), q0 = nbEnd(S1, c0[0], c0[1]), K = kept && kept[si], G;
+        if (!fast) {
+          var skip = (sid[si] ? ups(sid[si]) : []).concat(sid[si + 1] ? ups(sid[si + 1]) : []), obs = [];
+          solidIds.forEach(function (k) { if (skip.indexOf(k) >= 0) return; var r = bx(k); if (r) obs.push({ x: r.x - 6, y: r.y - 6, w: r.w + 12, h: r.h + 12 }); });
+          G = nbPlan(S0, S1, p0, q0, obs, placed.concat(parts));
+        } else if (K && K.wp && Math.hypot(K.ca[0] - c0[0], K.ca[1] - c0[1]) < 30 && Math.hypot(K.cb[0] - c1[0], K.cb[1] - c1[1]) < 30) {
+          /* While dragging or typing, a weaving stretch keeps its way (its ends follow) until things move too far. */
+          var w2 = K.wp.slice(); w2[0] = nbNear(S0, w2[1]); w2[w2.length - 1] = nbNear(S1, w2[w2.length - 2]); G = nbWPath(w2);
+        } else G = nbQPath(p0, q0, K && !K.wp ? K.o : 0);
+        if (!G.b) G.b = nbBB(G.pts);
+        parts.push(G); segs.push({ o: G.o || 0, wp: G.wp || null, ca: c0, cb: c1 });
+      }
+      if (!fast) nbBend[lid] = { segs: segs };
+      var S = parts.length === 1 ? parts[0] : nbJoin(parts); placed.push(S);
+      var p = S.p, q = S.q;
+      var sel = (nbSel && nbSel.k === 'l' && nbSel.id === lid) || !!nbLPick[lid], d = S.d, viaBox = a !== l.a || b !== l.b;
       var col = nbStrCol(l.c), lp = nbLblPos(S.pts, 0.5), mid = lp.m, ang = lp.ang, side = lp.side, off = 12;
       nbLblAt[lid] = lp.at;
       if (l.t) lbls.push({ lid: lid, pts: S.pts });
       var lhit = nbQ && l.t && l.t.toLowerCase().indexOf(nbQ) >= 0, dim = nbMatch && !lhit && !(nbMatch[a] || nbMatch[b]);
       h += '<g class="nb-str' + (dim ? ' dim' : '') + '"><path class="nb-sh" d="' + d + '"></path><path class="nb-ln' + (sel ? ' sel' : '') + (viaBox ? ' via' : '') + '" style="stroke:' + col + '" d="' + d + '"></path>';
       hits += '<path class="nb-hit" data-lid="' + lid + '" d="' + d + '"></path>';
-      [p, q].forEach(function (e) { h += '<circle class="nb-tack" style="fill:' + col + '" cx="' + e[0].toFixed(1) + '" cy="' + e[1].toFixed(1) + '" r="4.5"></circle>'; });
+      [[p, A], [q, B]].forEach(function (e) { if (!e[1].pin) h += '<circle class="nb-tack" style="fill:' + col + '" cx="' + e[0][0].toFixed(1) + '" cy="' + e[0][1].toFixed(1) + '" r="4.5"></circle>'; });
       /* Its label: a paper tag at the middle of the string. */
       if (l.t) h += '<g class="nb-lbl' + (lhit ? ' found' : '') + (sel ? ' sel' : '') + '" data-lid="' + lid + '" transform="translate(' + mid[0].toFixed(1) + ' ' + mid[1].toFixed(1) + ') rotate(' + ang.toFixed(1) + ') translate(0 ' + (side * off) + ')"><rect rx="3" style="stroke:' + col + '"></rect><text x="0" y="0">' + esc(l.t) + '</text></g>';
       h += '</g>';
@@ -16844,6 +16895,7 @@ V1.5
     var c = nbC(); if (!c) return;
     var st = $('nbStage'), els = st ? Array.prototype.filter.call(st.querySelectorAll('.nb-node'), function (e) { return !only || only.indexOf(e.getAttribute('data-nid')) >= 0; }) : [], r = $('nbBoard').getBoundingClientRect(), v = nbV(c);
     if (only && !els.length) return;
+    if (!only && st) els = els.concat(Array.prototype.slice.call(st.querySelectorAll('.nb-bpin')));   // the whole board takes in its pins too
     if (!els.length) { v.x = 40; v.y = 40; v.z = 1; return nbApplyView(); }
     var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     Array.prototype.forEach.call(els, function (el) { x0 = Math.min(x0, el.offsetLeft); y0 = Math.min(y0, el.offsetTop); x1 = Math.max(x1, el.offsetLeft + el.offsetWidth); y1 = Math.max(y1, el.offsetTop + el.offsetHeight); });
@@ -17119,7 +17171,8 @@ V1.5
   function nbLink(a, b) {
     var c = nbC(); if (!c || a === b) return false;
     var nb = nbOf(c);
-    if (!nb.n[a] || !nb.n[b] || nb.n[a].tx || nb.n[b].tx || nbLinked(nb, a, b)) return false;
+    var pn = nbPinsOf(nb); function ok(x) { return pn[x] || (nb.n[x] && !nb.n[x].tx); }   // a string ends at a note, a container or a pin
+    if (!ok(a) || !ok(b) || nbLinked(nb, a, b)) return false;
     if (Object.keys(nb.l).length >= NB_LMAX) { toast('A board holds up to ' + NB_LMAX + ' links.'); return false; }
     if (nbFull(c, 60)) { toast('This board is full. Shorten or remove some notes to add more.'); return false; }
     var nl = { a: a, b: b }, lc = nbLastStr(); if (lc) nl.c = lc;
@@ -17326,10 +17379,21 @@ V1.5
     var lg = t.closest && t.closest('.nb-lbl'), pinEl = t.closest && t.closest('.nb-bpin');
     if (pinEl) {
       var pid = pinEl.getAttribute('data-pin'), ps = nbPinStrings(nbOf(c), pid);
-      return nbMenuOpen(cx, cy, (ps.length ? [{ label: 'Take the string' + (ps.length > 1 ? 's' : '') + ' off', run: function () { ps.forEach(function (k) { var lk = nbOf(c).l[k]; if (lk && lk.v) { lk.v = lk.v.filter(function (x) { return x !== pid; }); if (!lk.v.length) delete lk.v; } }); nbChanged(); nbDraw(); } }, null] : []).concat([{ label: 'Remove pin', danger: true, run: function () { nbPinDel(pid); } }]), 'Pin');
+      /* Colour: this pin, or every picked pin and string when it's one of them. */
+      var pp = nbPPicked(), grp = pp.indexOf(pid) >= 0 && pp.length + nbLPicked().length > 1, gl = grp ? nbLPicked() : [], gp = grp ? pp : [pid];
+      var pcol = NB_STRINGS.map(function (k) { return { label: k[1], on: !grp && (nbPinsOf(nbOf(c))[pid].k || '') === k[0], sw: k[2], run: function () { nbRecolour(gl, gp, k[0]); } }; });
+      if (grp) return nbMenuOpen(cx, cy, [{ label: 'Colour', sub: pcol }], gp.length + ' pin' + (gp.length > 1 ? 's' : '') + (gl.length ? ', ' + gl.length + ' string' + (gl.length > 1 ? 's' : '') : ''));
+      return nbMenuOpen(cx, cy, [{ label: 'Tie a string from this pin', run: function () { nbTieStart(pid); } }, { label: 'Colour', sub: pcol }].concat(ps.length ? [{ label: 'Take the string' + (ps.length > 1 ? 's' : '') + ' off', run: function () { ps.forEach(function (k) { var lk = nbOf(c).l[k]; if (lk && lk.v) { lk.v = lk.v.filter(function (x) { return x !== pid; }); if (!lk.v.length) delete lk.v; } }); nbChanged(); nbDraw(); } }] : [], [null, { label: 'Remove pin' + (function () { var n = Object.keys(nbOf(c).l).filter(function (k) { return nbOf(c).l[k].a === pid || nbOf(c).l[k].b === pid; }).length; return n ? ' and the string' + (n > 1 ? 's' : '') + ' tied to it' : ''; })(), danger: true, run: function () { nbPinDel(pid); } }]), 'Pin');
     }
     if ((t.classList && t.classList.contains('nb-hit')) || lg) {
       var lid = (lg || t).getAttribute('data-lid'), l = nbOf(c).l[lid]; if (!l) return;
+      /* One of several picked strings (and pins): colour or remove them together. */
+      var gL = nbLPicked(), gP = nbPPicked();
+      if (gL.indexOf(lid) >= 0 && gL.length + gP.length > 1) {
+        var gcol = NB_STRINGS.map(function (k) { return { label: k[1], sw: k[2], run: function () { nbRecolour(gL, gP, k[0]); } }; });
+        return nbMenuOpen(cx, cy, [{ label: 'Colour', sub: gcol }, null, { label: 'Remove ' + gL.length + ' string' + (gL.length > 1 ? 's' : ''), danger: true, run: function () { var nb2 = nbOf(c); gL.forEach(function (k) { delete nb2.l[k]; }); nbSelect(null); nbChanged(); nbDraw(); } }],
+          gL.length + ' string' + (gL.length > 1 ? 's' : '') + (gP.length ? ', ' + gP.length + ' pin' + (gP.length > 1 ? 's' : '') : ''));
+      }
       nbSelect({ k: 'l', id: lid });
       var cols = NB_STRINGS.map(function (k) { return { label: k[1], on: (l.c || '') === k[0], sw: k[2], run: function () { var lk = nbOf(c).l[lid]; if (!lk) return; if (k[0]) lk.c = k[0]; else delete lk.c; nbSetLastStr(k[0]); nbChanged(); nbDraw(); } }; });
       var li = [{ label: l.t ? 'Edit label' : 'Add label', run: function () { nbLabelEdit(lid); } }].concat(l.t ? [{ label: 'Remove label', run: function () { var lk = nbOf(c).l[lid]; if (lk) { delete lk.t; nbChanged(); nbDraw(); } } }] : []);
@@ -17415,6 +17479,12 @@ V1.5
     if ($('nbMenu')) nbMenuClose(true);
     if (e.button > 0) return;
     var t = e.target, ro = nbRO(c), nb = nbOf(c), ne = t.closest('.nb-node'), board = $('nbBoard');
+    if (nbTie) {
+      e.preventDefault(); e.stopPropagation();
+      var tFrom = nbTie, tPin = t.closest && t.closest('.nb-bpin'), tTo = tPin ? tPin.getAttribute('data-pin') : ne && ne.getAttribute('data-nid'); nbTieEnd();
+      if (ro || !tTo || tTo === tFrom || !nbLink(tFrom, tTo)) { toast('No string tied.'); nbDraw(); return; }
+      nbDraw(); return;
+    }
     if (nbAttach) {
       e.preventDefault(); e.stopPropagation();
       var from = nbAttach, to = ne && ne.getAttribute('data-nid'); nbAttachEnd();
@@ -17447,7 +17517,7 @@ V1.5
       nbDrag = { m: 'size', id: id0, px: p.x, py: p.y, sc: o0.b || o0.tx ? 1 : (o0.sc || 100) / 100, th: ne.offsetHeight, w: o0.w, h: o0.h || 0, fs: o0.fs || 0 };
     } else if (!ro && t.closest && t.closest('.nb-bpin')) {
       var pe0 = t.closest('.nb-bpin'), pid0 = pe0.getAttribute('data-pin'), pp0 = nbPinsOf(nb)[pid0];
-      if (pp0) nbDrag = { m: 'pin', id: pid0, el: pe0, ox: pp0.x - p.x, oy: pp0.y - p.y, sx: e.clientX, sy: e.clientY, moved: false };
+      if (pp0) nbDrag = { m: 'pin', id: pid0, el: pe0, ox: pp0.x - p.x, oy: pp0.y - p.y, sx: e.clientX, sy: e.clientY, moved: false, shift: e.shiftKey };
       else { var vp = nbV(c); nbDrag = { m: 'pan', sx: e.clientX, sy: e.clientY, vx: vp.x, vy: vp.y, moved: false }; }
     } else if (ne && !boxBody) {
       var nid = ne.getAttribute('data-nid');
@@ -17457,7 +17527,7 @@ V1.5
       if (!ro && !e.shiftKey && nbIsSel(nid) && nbSelIds().length > 1) nbDrag.group = nbTops(nb, nbSelIds());
       nbDrag.olds = (nbDrag.group || [nid]).map(function (k) { return nb.n[k] && nb.n[k].p; }).filter(Boolean);
     } else if (t.classList.contains('nb-hit') || (t.closest && t.closest('.nb-lbl'))) {
-      nbDrag = { m: 'linkpick', id: (t.closest('.nb-lbl') || t).getAttribute('data-lid'), sx: e.clientX, sy: e.clientY };
+      nbDrag = { m: 'linkpick', id: (t.closest('.nb-lbl') || t).getAttribute('data-lid'), sx: e.clientX, sy: e.clientY, shift: e.shiftKey };
     } else if (!ro && e.shiftKey) {
       /* Shift-drag on the empty board: draw a box to select what's in it. */
       var rb = board.getBoundingClientRect();
@@ -17594,7 +17664,10 @@ V1.5
     }
     if (d.m === 'pin') {
       var pel2 = $('nbStage').querySelector('.nb-bpin[data-pin="' + d.id + '"]'); if (pel2) pel2.classList.remove('dragging');
-      if (d.moved) { nbChanged(); nbLinkSig = ''; nbLinks(); }
+      if (d.moved) { nbChanged(); nbLinkSig = ''; nbLinks(); return; }
+      /* A click picks the pin (Shift-click adds it to the picked strings and pins). */
+      if (d.shift) { var hadL = nbLPicked(); hadL.forEach(function (k) { nbLPick[k] = 1; }); nbPick = {}; if (nbPPick[d.id]) delete nbPPick[d.id]; else nbPPick[d.id] = 1; nbSelect(null, true); }
+      else { nbSelect(null); nbPPick[d.id] = 1; nbSelect(null, true); }
       return;
     }
     if (d.m === 'linkpick' && d.moved && nbGhost) {
@@ -17607,6 +17680,11 @@ V1.5
       /* Double-click a string (or its label) to write its label. */
       var tnow = Date.now(), ldbl = nbLastTap.id === 'l:' + d.id && tnow - nbLastTap.t < 450;
       nbLastTap = { id: ldbl ? '' : 'l:' + d.id, t: tnow };
+      if (d.shift) {   /* Shift-click: add the string to (or take it from) the picked strings and pins */
+        var had = nbLPicked(); nbPick = {}; had.forEach(function (k) { nbLPick[k] = 1; });
+        if (nbLPick[d.id]) delete nbLPick[d.id]; else nbLPick[d.id] = 1;
+        nbSelect(null, true); return;
+      }
       nbSelect({ k: 'l', id: d.id });
       if (ldbl && !nbRO(c)) { var lid0 = d.id; setTimeout(function () { nbLabelEdit(lid0); }, 0); }
       return;
@@ -17616,6 +17694,7 @@ V1.5
     if (d.m === 'link') {
       var under = nbHover(e, d.id, 'link'), tmp = $('nbTmp'); if (tmp) tmp.setAttribute('visibility', 'hidden');
       if (under) { var to = under.getAttribute('data-nid'); if (nbLink(d.id, to)) { nbSel = { k: 'n', id: d.id }; } }
+      else { var toPin = nbPinAt(e); if (toPin && nbLink(d.id, toPin)) nbSel = { k: 'n', id: d.id }; }
       nbDraw(); return;
     }
     if (d.m === 'node' && d.moved) {
@@ -17680,7 +17759,7 @@ V1.5
     if (e.key === '-') { e.preventDefault(); return nbZoomAt(v.z / 1.2); }
     if (!ne) {
       if (arrows[e.key]) { e.preventDefault(); v.x -= arrows[e.key][0] * step * 4; v.y -= arrows[e.key][1] * step * 4; nbApplyView(); }
-      else if (e.key === 'Escape' && (nbSel || Object.keys(nbPick).length)) { e.preventDefault(); nbSelect(null); }
+      else if (e.key === 'Escape' && (nbSel || Object.keys(nbPick).length || Object.keys(nbLPick).length || Object.keys(nbPPick).length)) { e.preventDefault(); nbSelect(null); }
       else if (!ro && (e.key === 'Delete' || e.key === 'Backspace') && nbSelIds().length) { e.preventDefault(); nbDeleteMany(nbSelIds()); }
       return;
     }

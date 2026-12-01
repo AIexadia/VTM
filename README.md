@@ -737,3 +737,15 @@ V3.11
 --Changes:
 ---Players only see the map once one of their characters is on it; until then it tells them to add one.
 ---Players can only add a character to the encounter once the host has set a Starting Zone (the Actors list says so until then).
+
+V3.11.1
+-Dossier:
+--Fixes:
+---Fixed pins, and the strings running through them, disappearing when the sheet was reloaded.
+---Strings through pins now find their way around notes and other strings between each pair of stops, like strings without pins.
+--Additions:
+---Strings can end at pins: drag a note's tack onto a pin, or right-click a pin and choose "Tie a string from this pin", then click a note, container or another pin. Removing a pin removes the strings tied to it.
+---Pins have colours (the same ones as strings): right-click a pin and choose Colour.
+---Several strings and pins can be coloured at once: Shift-click them to pick them, then right-click one of them and choose Colour (or remove the picked strings together).
+--Changes:
+---Fit (for the whole board) takes in the pins too.
