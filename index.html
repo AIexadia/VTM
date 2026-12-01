@@ -2715,6 +2715,31 @@ details.power.lv-flash > summary { outline: 2px solid var(--accent); outline-off
 .nb-bpin.dragging { cursor: grabbing; transform: scale(1.15); }
 .nb-bpin.drop-on { outline: 3px solid var(--accent); outline-offset: 3px; transform: scale(1.25); }
 .nb-bpin.sel { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* V3.11.2: subcontainers (a window over the board) */
+.nb-wrap { position: relative; height: min(72vh, 820px); min-height: 420px; }
+.nb-wrap > .nb-board { height: 100%; min-height: 0; }
+.nb-full .nb-wrap { height: auto; flex: 1; min-height: 0; }
+.nb-full .nb-wrap > .nb-board { height: 100%; }
+.nb-backdrop { position: absolute; inset: 0; cursor: pointer; z-index: 0; }
+.nb-backdrop::after { content: ""; position: absolute; inset: 0; background: rgba(10,6,4,0.55); backdrop-filter: blur(1.5px); }
+.nb-backdrop .nb-stage { pointer-events: none; }
+.nb-wrap.nb-in-sb > #nbBoard { position: absolute; z-index: 2; border-radius: 14px; box-shadow: 0 24px 70px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.18); }
+.nb-sbhead { position: absolute; left: 0; right: 0; top: 0; z-index: 2000000005; display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 14px;
+  background: linear-gradient(rgba(30,20,14,0.92), rgba(30,20,14,0.78)); color: #f1e6cf; border-bottom: 1px solid rgba(255,255,255,0.12); cursor: default; }
+.nb-sbh-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; user-select: text; }
+.nb-sbh-t { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nb-sbh-d { font-size: 0.85em; opacity: 0.85; white-space: pre-wrap; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; }
+.nb-sbhead.editing { align-items: flex-start; }
+.nb-sbhead .nb-ti, .nb-sbhead .nb-di { font: inherit; color: #2a1d12; background: #f3ead6; border: 1px solid rgba(0,0,0,0.3); border-radius: 4px; padding: 3px 6px; width: 100%; box-sizing: border-box; }
+.nb-sbhead .nb-ti { font-weight: 700; }
+.nb-sbhead .nb-di { font-size: 0.9em; resize: none; min-height: 2.4em; }
+.nb-sbh-acts { margin-left: auto; display: flex; gap: 6px; flex: none; }
+.nb-sbsize { display: none; position: absolute; right: 2px; bottom: 2px; width: 18px; height: 18px; z-index: 2000000005; cursor: nwse-resize;
+  background: linear-gradient(135deg, transparent 50%, rgba(241,230,207,0.7) 50% 58%, transparent 58% 70%, rgba(241,230,207,0.7) 70% 78%, transparent 78%); }
+.nb-wrap.nb-in-sb .nb-sbsize { display: block; }
+.nb-card.nb-locked .nb-sbsize { display: none; }
+.nb-node.nb-sb { border-style: double; border-width: 4px; }
+.nb-node.nb-sb .nb-sbopen { cursor: pointer; }
 </style>
 <!-- CHARACTERS-MODULE:END css -->
 
@@ -8508,7 +8533,7 @@ V1.5
   var NB_STAMPS = [['dead', 'Final Death', '#d2283c'], ['torpor', 'Torpor', '#a58bd8'], ['missing', 'Missing', '#d9a441'], ['diab', 'Diablerized', '#d2283c'],
     ['bound', 'Blood Bound', '#d2283c'], ['ally', 'Ally', '#d9a441'], ['enemy', 'Enemy', '#d2283c'], ['suspect', 'Suspect', '#d9a441']];
   var NB_LBLMAX = 60;   // a label on a string
-  var NB_STRINGS = [['', 'Red', '#b3121b'], ['scarlet', 'Scarlet', '#e0333b'], ['gold', 'Gold', '#d9a441'], ['bone', 'Bone', '#e6dcc4'], ['black', 'Black', '#141015'], ['violet', 'Violet', '#8c6bb5']];
+  var NB_STRINGS = [['', 'Red', '#b3121b'], ['scarlet', 'Scarlet', '#f2622a'], ['gold', 'Gold', '#d9a441'], ['bone', 'Bone', '#e6dcc4'], ['black', 'Black', '#141015'], ['violet', 'Violet', '#8c6bb5']];
   var NB_MAX = 2000, NB_LMAX = 4000, NB_TMAX = 120, NB_DMAX = 2000, NB_BYTES = 1800000;   // NB_BYTES: under the server's 1.9 MB for a board
   var EDIT_TABS = { details: 1, story: 1 };   // Story Progression edits one entry at a time instead
   var TEMPLATES = [
@@ -8664,7 +8689,8 @@ V1.5
         x: num(x.x, 0, -20000, 20000), y: num(x.y, 0, -20000, 20000), w: num(x.w, b ? 360 : 200, b ? 180 : 120, 40000),   // notes as wide as you like (V3.9.3), like containers
         s: shapes[x.s] && (!b || NB_BOX_SHAPES[x.s]) ? x.s : (b ? 'round' : 'rect'), k: cols[x.k] ? x.k : '', f: !!x.f, p: typeof x.p === 'string' ? x.p : '', z: num(x.z, 0, 0, 1e9)
       };
-      if (b) { o.b = true; o.h = num(x.h, 240, 100, 40000); if (x.ns) o.ns = 1; }   // ns: auto-shrink off (it only grows)
+      if (b) { o.b = true; o.h = num(x.h, 240, 100, 40000); if (x.ns) o.ns = 1; }
+      if (b && x.sb) { o.sb = 1; o.f = true; var ow = num(x.ow, 0, 0, 8000), oh = num(x.oh, 0, 0, 8000); if (ow && oh) { o.ow = ow; o.oh = oh; } }   // a subcontainer: always shown by its title; ow/oh: its window's size   // ns: auto-shrink off (it only grows)
       if (!b && typeof x.cr === 'string' && /^[\w.:-]{1,80}$/.test(x.cr)) o.cr = x.cr;   // a character it stands for (a chronicle's Grand Dossier)
       if (!b && x.st && NB_STAMPS.some(function (k) { return k[0] === x.st; })) o.st = x.st;
       if (!b && typeof x.im === 'string' && /^[a-f0-9]{32}$/.test(x.im)) { o.im = x.im; var ia0 = +x.ia; o.ia = isFinite(ia0) && ia0 >= 0.1 && ia0 <= 10 ? Math.round(ia0 * 10000) / 10000 : 0.75; if (x.ip === 'l' || x.ip === 'r') o.ip = x.ip; }   // ip: the image left or right of the text (V3.8.1)   // an image on the note (V3.8): its id, and its height / width
@@ -8680,7 +8706,7 @@ V1.5
     });
     /* Pins (V3.11): points on the board that strings can end at or run through. */
     var pin = {}, pc = 0, pn0 = nb.pn && typeof nb.pn === 'object' && !Array.isArray(nb.pn) ? nb.pn : {};
-    Object.keys(pn0).forEach(function (id) { var x = pn0[id]; if (!okId.test(id) || !x || typeof x !== 'object' || out[id] || pc >= 200) return; pc++; pin[id] = { x: num(x.x, 0, -20000, 20000), y: num(x.y, 0, -20000, 20000) }; if (x.k && NB_STRINGS.some(function (k) { return k[0] === x.k; })) pin[id].k = x.k; });
+    Object.keys(pn0).forEach(function (id) { var x = pn0[id]; if (!okId.test(id) || !x || typeof x !== 'object' || out[id] || pc >= 200) return; pc++; pin[id] = { x: num(x.x, 0, -20000, 20000), y: num(x.y, 0, -20000, 20000) }; if (typeof x.p === 'string' && out[x.p] && out[x.p].b) pin[id].p = x.p; if (x.k && NB_STRINGS.some(function (k) { return k[0] === x.k; })) pin[id].k = x.k; });
     function end(id) { return pin[id] || (out[id] && !out[id].tx); }
     var lo = {}, pairs = {}, lc = 0;
     Object.keys(l).forEach(function (id) {
@@ -16180,12 +16206,17 @@ V1.5
   function nbLocked(c) { return !isReadOnly(c) && nbEM !== c.id; }
   function nbLeave() { if (!nbEM) return; nbEM = ''; nbMenuClose(true); nbAttachEnd(); nbEdit = null; nbLabelClose(true); }
   function nbRO(c) { return isReadOnly(c) || nbEM !== c.id; }
-  function nbV(c) { return nbView[c.id] || (nbView[c.id] = { x: 40, y: 40, z: 1, fit: true }); }
+  function nbV(c) { var k = c.id + (nbScope.length ? '/' + nbS() : ''); return nbView[k] || (nbView[k] = { x: 40, y: 40, z: 1, fit: true }); }   // each open subcontainer has its own view
   function nbKids(nb, id) { return Object.keys(nb.n).filter(function (k) { return nb.n[k].p === id; }); }
   function nbDesc(nb, id) { var out = [], q = [id]; while (q.length) { var k = q.shift(); nbKids(nb, k).forEach(function (x) { out.push(x); q.push(x); }); } return out; }
   function nbDepth(nb, id) { var d = 0, p = nb.n[id] && nb.n[id].p; while (p && nb.n[p] && d < 50) { d++; p = nb.n[p].p; } return d; }
   /* The top collapsed container that hides this note, or '' when it shows. */
-  function nbHider(nb, id) { if (nb.n[id] && nb.n[id].tx && nb.n[id].p) return nb.n[nb.n[id].p] ? nbHider(nb, nb.n[id].p) : ''; var h = '', p = nb.n[id] && nb.n[id].p, g = 0; while (p && nb.n[p] && g++ < 50) { if (nb.n[p].f) h = p; p = nb.n[p].p; } return h; }
+  /* Within the open subcontainer (nbS); NB_OUT for what's in another space altogether. */
+  function nbHider(nb, id) {
+    var o = nb.n[id]; if (!o) return '';
+    if (o.tx && o.p && nb.n[o.p] && !nb.n[o.p].sb) return nbHider(nb, o.p);   // text attached to a note goes with it
+    return nbChainHider(nb, o.p);
+  }
   /* Each note sits a little askew, the same way every time (from its id). */
   function nbTilt(id) { var h = 0; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) | 0; return ((Math.abs(h) % 7) - 3) * 0.6; }
   function nbTitle(o) { return o.t.trim().split('\n')[0].slice(0, 80) || (o.b ? 'Untitled container' : o.tx ? 'Empty text' : 'Untitled note'); }
@@ -16199,7 +16230,7 @@ V1.5
     var pc = Math.min(100, Math.round(nbSize(c) / (c.nbMax || NB_BYTES) * 100));
     el.textContent = pc >= 1 ? 'Board ' + pc + '% full' : ''; el.classList.toggle('warn', pc >= 85);
   }
-  function nbChanged() { var c = nbC(); if (c) nbRecord(c); if (c && c.nbSave) c.nbSave(); else save(); nbCap(); nbUndoBtns(); if (c) dimgRefsSoon(c); }
+  function nbChanged() { var c = nbC(); if (c && c.notes && c.notes.l) nbFixScopes(c.notes); if (c) nbRecord(c); if (c && c.nbSave) c.nbSave(); else save(); nbCap(); nbUndoBtns(); if (c) dimgRefsSoon(c); }
 
   /* ---- undo and redo (this device, this session): snapshots of the board ---- */
   var nbHist = {};
@@ -16293,16 +16324,19 @@ V1.5
     var undo = ro ? '' : '<span class="nb-undo" role="group" aria-label="History"><button type="button" class="btn small" data-nb="undo" title="Undo (Ctrl+Z)" aria-label="Undo">↶</button><button type="button" class="btn small" data-nb="redo" title="Redo (Ctrl+Y)" aria-label="Redo">↷</button></span>';
     var esw = isReadOnly(c) ? '' : '<label class="switch nb-esw" for="nbEditSw" title="Turn on to add, move, change or delete things on the board"><input type="checkbox" role="switch" id="nbEditSw"' + (lk ? '' : ' checked') + '><span class="track" aria-hidden="true"></span><span class="txt"><strong>Edit</strong></span></label>';
     return '<section class="card nb-card' + (lk ? ' nb-locked' : '') + '" id="nbCard"><div class="card-head"><h2>Dossier</h2><span class="nb-tools2">' + esw + find + undo + zoom + '</span></div>' +
+      '<div class="nb-wrap" id="nbWrap"><div class="nb-board nb-backdrop" id="nbBackdrop" hidden title="Click to close the subcontainer"></div>' +
       '<div class="nb-board" id="nbBoard" tabindex="0" aria-describedby="nbHelp" aria-label="Notes board for ' + esc(c.info.name || 'this character') + '">' +
-      '<div class="nb-stage" id="nbStage"></div><p class="nb-empty" id="nbEmpty" hidden>' + (lk ? 'This board is empty. Turn on Edit to add things.' : ro ? 'This board is empty.' : 'Right-click the board (or press and hold) to add a note, a container or some text.') + '</p></div>' +
+      '<div class="nb-sbhead" id="nbSbHead" hidden></div><span class="nb-sbsize" id="nbSbSize" title="Drag to resize the window" aria-hidden="true"></span>' +
+      '<div class="nb-stage" id="nbStage"></div><p class="nb-empty" id="nbEmpty" hidden>' + (lk ? 'This board is empty. Turn on Edit to add things.' : ro ? 'This board is empty.' : 'Right-click the board (or press and hold) to add a note, a container or some text.') + '</p></div></div>' +
       '<p class="hint" id="nbHelp">' + (lk ? 'Edit is off: drag the board to look around, Ctrl + scroll to zoom, Ctrl+click something to fit it on screen. Turn on Edit (above) to change the board.' : ro ? 'Drag the board to look around; Ctrl + scroll or the buttons above to zoom.' :
         'Right-click (or press and hold) the empty board to add a note, a container or text, and anything on it to change its shape, colour and so on. Double-click anything to edit its text. ' +
-        'Drag notes to move them, and into a container to put them inside. Drag the tack on a note\'s edge onto another note to tie them with string. Add a pin from the board\'s menu, then drag a string onto it to run the string through it (a string can go through several pins). Shift-click strings and pins to colour several at once. ' +
+        'Drag notes to move them, and into a container to put them inside. Drag the tack on a note\'s edge onto another note to tie them with string. Add a pin from the board\'s menu, then drag a string onto it to run the string through it (a string can go through several pins). Shift-click strings and pins to colour several at once. A subcontainer shows only its title: open it with its corner button to work inside it in a window, and click outside the window (or press Escape) to close it. ' +
         'Shift-click or Shift-drag a box to select several things; Ctrl+Z undoes. Drag the empty board or scroll to look around; Ctrl + scroll to zoom.') + '</p></section>';
   }
 
   function nbMount(c) {
     if (nbEM && nbEM !== c.id) nbLeave();
+    if (nbCid !== c.id) { nbScope = []; nbSnap = []; }
     nbCid = c.id;
     var board = $('nbBoard'); if (!board) return;
     nbMenuClose(true);
@@ -16319,6 +16353,9 @@ V1.5
     });
     if (nbEdit && !nbOf(c).n[nbEdit]) nbEdit = null;
     board.addEventListener('pointerdown', nbDown);
+    if ($('nbSbHead')) $('nbSbHead').addEventListener('dblclick', function (e) { var S = nbS(); if (!S || nbRO(c) || e.target.closest('button, input, textarea')) return; nbStartEdit(S, e.target.closest('.nb-sbh-d') ? 'd' : ''); });
+    if ($('nbBackdrop')) $('nbBackdrop').addEventListener('pointerdown', function (e) { e.preventDefault(); nbSbClose(); });
+    if ($('nbSbSize')) $('nbSbSize').addEventListener('pointerdown', nbSbResizeStart);
     board.addEventListener('contextmenu', nbContext);
     board.addEventListener('pointerover', function (e) { var ne = e.target.closest && e.target.closest('.nb-node'), id = ne ? ne.getAttribute('data-nid') : ''; if (id !== nbHov) { nbHov = id; nbFade(); } });
     board.addEventListener('pointerleave', function () { if (nbHov) { nbHov = ''; nbFade(); } });
@@ -16344,6 +16381,7 @@ V1.5
   function nbDraw() {
     var c = nbC(), stage = $('nbStage'); if (!c || !stage) return;
     var nb = nbOf(c), ro = nbRO(c), ids = Object.keys(nb.n);
+    while (nbScope.length && !(nb.n[nbS()] && nb.n[nbS()].sb)) { nbScope.pop(); nbSnap.pop(); }   // undone or deleted elsewhere
     var fid = document.activeElement && document.activeElement.closest && document.activeElement.closest('.nb-node') ? document.activeElement.closest('.nb-node').getAttribute('data-nid') : '';
     var focusBoard = document.activeElement === $('nbBoard');
     var vis = ids.filter(function (id) { return !nbHider(nb, id); });
@@ -16356,11 +16394,12 @@ V1.5
     /* Strings are drawn over everything (nbLinks); where you can click them sits under the notes (nbHits). */
     var html = '<svg class="nb-hits" id="nbHits" aria-hidden="true"></svg><svg class="nb-links" id="nbLinks" aria-hidden="true"></svg>';
     html += vis.map(function (id) { return nbNodeHTML(nb, id, ro); }).join('');
-    var pins0 = nbPinsOf(nb); html += Object.keys(pins0).map(function (k) { return nbPinHTML(k, pins0[k]); }).join('');
+    var pins0 = nbPinsOf(nb); html += Object.keys(pins0).filter(function (k) { return !nbPinHider(nb, k); }).map(function (k) { return nbPinHTML(k, pins0[k]); }).join('');
     stage.innerHTML = html;
     dimgFill(stage);
     nbPrivMark(c);
-    $('nbEmpty').hidden = ids.length > 0;
+    $('nbEmpty').hidden = vis.length > 0 || nbScope.length > 0;
+    nbSbFrame();
     nbApplyView();
     nbFindApply();   // marks what's found and draws the strings
     nbAnchorCue();
@@ -16396,19 +16435,22 @@ V1.5
     var sc = (o.sc || 100) / 100, ww = o.b ? o.w : Math.round(o.w * sc);
     var st = 'left:' + o.x + 'px;top:' + o.y + 'px;width:' + ww + 'px;--w:' + ww + 'px;' + (sc !== 1 ? '--sc:' + sc + ';' : '') + (o.b ? '' : '--r:' + nbTilt(id) + 'deg;') + (o.b && !o.f ? 'height:' + o.h + 'px;' : '') + 'z-index:' + (ed ? 100000 : o.b ? 1 + nbDepth(nb, id) : 1000 + (o.z || 0)) + ';' + (o.st && o.f && !o.b ? '--stl:' + nbStampLen(o) + ';' : '');
     var inside = o.b ? nbDesc(nb, id).filter(function (k) { return !nb.n[k].tx; }).length : 0;
-    var fold = '<button type="button" class="nb-fb" data-nb="fold" data-id="' + id + '" aria-expanded="' + !o.f + '" aria-label="' + (o.f ? 'Expand ' : 'Collapse ') + esc(nbTitle(o)) + '"' + (ro && (!nbC() || isReadOnly(nbC())) ? ' disabled' : '') + '>' +
+    var fold = o.sb ? '<button type="button" class="nb-fb nb-sbopen" data-nb="sbOpen" data-id="' + id + '" aria-label="Open ' + esc(nbTitle(o)) + '" title="Open">' +
+      '<svg viewBox="0 0 14 14" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h4v4M12 2L7.5 6.5M6 12H2V8M2 12l4.5-4.5"></path></svg></button>' :
+      '<button type="button" class="nb-fb" data-nb="fold" data-id="' + id + '" aria-expanded="' + !o.f + '" aria-label="' + (o.f ? 'Expand ' : 'Collapse ') + esc(nbTitle(o)) + '"' + (ro && (!nbC() || isReadOnly(nbC())) ? ' disabled' : '') + '>' +
       '<svg viewBox="0 0 14 14" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5l4 4 4-4"></path></svg></button>';
+    if (o.sb) cls += ' nb-sb';
     var untitled = !o.b && !o.t.trim();   // a note can have no title: then it shows only its details
     var rc = o.cr ? store.chars[o.cr] : null;   // a character reference (Grand Dossier): portrait, and a button to open the sheet
     if (o.cr) cls += ' nb-ref';
     var title = ed ? '<input class="nb-ti" maxlength="' + NB_TMAX + '" value="' + esc(o.t) + '" aria-label="Title" placeholder="Title (optional)">' :
       untitled ? (o.f ? '<span class="nb-t nb-ph">' + esc((o.d.trim().split('\n')[0] || 'Untitled note').slice(0, 60)) + '</span>' : '') : '<span class="nb-t">' + nbHl(nbTitle(o)) + '</span>';
-    var count = o.b && o.f && inside ? '<span class="nb-cnt">' + inside + ' inside</span>' : '';
-    var body = o.f ? '' : ed ? '<textarea class="nb-di" maxlength="' + NB_DMAX + '" aria-label="Details" placeholder="Details">' + esc(o.d) + '</textarea>' :
+    var count = o.b && o.f && inside ? '<span class="nb-cnt">' + inside + ' inside</span>' : o.sb ? '<span class="nb-cnt">Empty</span>' : '';
+    var body = o.f && !(o.sb && ed) ? '' : ed ? '<textarea class="nb-di" maxlength="' + NB_DMAX + '" aria-label="Details" placeholder="Details">' + esc(o.d) + '</textarea>' :
       (o.d.trim() ? '<div class="nb-d">' + nbHl(o.d) + '</div>' : (o.b || o.im ? '' : '<div class="nb-d nb-ph">No details yet</div>'));
     if (o.im && !o.b && !o.f) body = o.ip ? '<div class="nb-irow ip-' + o.ip + '">' + dimgHTML(o) + '<div class="nb-icol">' + body + '</div></div>' : dimgHTML(o) + body;   // an image on the note: above its details, or beside them
     if (untitled && !ed) cls += ' nb-untitled';
-    return '<div class="' + cls + '" data-nid="' + id + '" style="' + st + '" tabindex="0" role="group" aria-roledescription="' + (o.b ? 'container' : 'note') + '" aria-label="' + esc(nbTitle(o)) + (o.f ? ', collapsed' : '') + '">' +
+    return '<div class="' + cls + '" data-nid="' + id + '" style="' + st + '" tabindex="0" role="group" aria-roledescription="' + (o.sb ? 'subcontainer' : o.b ? 'container' : 'note') + '" aria-label="' + esc(nbTitle(o)) + (o.sb ? '' : o.f ? ', collapsed' : '') + '"' + (o.sb && o.d && o.d.trim() ? ' title="' + esc(o.d.trim().slice(0, 300)) + '"' : '') + '>' +
       (o.b ? '' : '<span class="nb-pin" aria-hidden="true"></span>') +
       '<div class="nb-in"' + (sc !== 1 ? ' style="zoom:' + sc + '"' : '') + '><div class="nb-head">' + fold + (o.cr ? (rc ? avatar(rc, 'nb-av') : '<span class="lib-av nb-av" aria-hidden="true">?</span>') : '') + title + count + '</div>' + body +
       (o.cr && !o.f ? '<button type="button" class="btn small nb-open" data-nb="openRef" data-id="' + id + '"' + (rc ? '' : ' disabled title="Not on this device"') + '>Open sheet</button>' : '') + '</div>' + nbStampHTML(o) +
@@ -16478,6 +16520,11 @@ V1.5
   }
   /* Redraws one note in place (starting or ending an edit) without touching the toolbar. */
   function nbRedraw(id) {
+    if (id && id === nbS()) {   /* the open subcontainer's own title and details are in the window's header */
+      nbSbFrame(); var hd0 = $('nbSbHead');
+      if (nbEdit === id && hd0) { var f0 = (nbEditF === 'd' && hd0.querySelector('.nb-di')) || hd0.querySelector('.nb-ti'); if (f0) { f0.focus(); if (f0.select && nbEditF !== 'd') f0.select(); } }
+      return;
+    }
     var c = nbC(), el = nbEl(id); if (!c || !el || !nbOf(c).n[id]) return nbDraw();
     var tmp = document.createElement('div'); tmp.innerHTML = nbNodeHTML(nbOf(c), id, nbRO(c));
     el.parentNode.replaceChild(tmp.firstChild, el); dimgFill(nbEl(id)); nbPrivMark(c, id); nbLinks();
@@ -16661,6 +16708,151 @@ V1.5
     }
     return best;
   }
+  /* ---- Subcontainers (V3.11.2): a container that always shows only its title on the board. Opening one shows what's in
+     it in a window over the board (the board itself doesn't change); clicking outside the window closes it again.
+     Its contents live in their own space: strings can tie to the subcontainer, but not to anything inside it.
+     nbScope: the subcontainers open, outermost first; the last one is what the board shows. */
+  var nbScope = [], NB_OUT = '~', nbSnap = [];
+  function nbS() { return nbScope.length ? nbScope[nbScope.length - 1] : ''; }
+  /* The space something lives in: the nearest subcontainer around it ('' for the board itself). */
+  function nbSpaceP(nb, p) { var g = 0; while (p && nb.n[p] && g++ < 60) { if (nb.n[p].sb) return p; p = nb.n[p].p; } return ''; }
+  function nbSpace(nb, id) { var pn = nbPinsOf(nb)[id]; if (pn) return nbSpaceP(nb, pn.p); var o = nb.n[id]; return o ? nbSpaceP(nb, o.p) : ''; }
+  /* What hides something inside a container chain (a collapsed container or a subcontainer), within the open space. */
+  function nbChainHider(nb, p) {
+    var S = nbS(), h = '', g = 0, inS = !S;
+    while (p && nb.n[p] && g++ < 60) { if (p === S) { inS = true; break; } if (nb.n[p].f || nb.n[p].sb) h = p; p = nb.n[p].p; }
+    return inS ? h : NB_OUT;
+  }
+  function nbPinHider(nb, pid) { var pn = nbPinsOf(nb)[pid]; return pn ? nbChainHider(nb, pn.p) : NB_OUT; }
+  /* Strings only tie things in the same space: one that crosses into a subcontainer ties to the subcontainer instead
+     (an end that's inside it moves out to it); one left tying something to itself, or doubling another, goes. */
+  function nbOuter(nb, id, sp) { var o = nb.n[id] || nbPinsOf(nb)[id], q = id, g = 0; while (o && nbSpace(nb, q) !== sp && g++ < 60) { q = nbSpace(nb, q); o = nb.n[q]; } return q; }
+  function nbFixScopes(nb) {
+    var changed = false, pn = nbPinsOf(nb);
+    Object.keys(nb.l).forEach(function (k) {
+      var l = nb.l[k]; if (!l) return;
+      var sa = nbSpace(nb, l.a), sb = nbSpace(nb, l.b);
+      if (sa !== sb) {
+        /* The innermost space both are in: walk each side out until they meet. */
+        var up = {}, q = sa, g = 0; up[''] = 1; while (q && g++ < 60) { up[q] = 1; q = nbSpace(nb, q); }
+        var m = sb, g2 = 0; while (m && !up[m] && g2++ < 60) m = nbSpace(nb, m);
+        var a2 = nbOuter(nb, l.a, m), b2 = nbOuter(nb, l.b, m);
+        if (a2 === b2 || Object.keys(nb.l).some(function (j) { return j !== k && nb.l[j] && ((nb.l[j].a === a2 && nb.l[j].b === b2) || (nb.l[j].a === b2 && nb.l[j].b === a2)); })) { delete nb.l[k]; changed = true; return; }
+        l.a = a2; l.b = b2; changed = true; sa = m;
+      }
+      if (Array.isArray(l.v)) { var v2 = l.v.filter(function (x) { return pn[x] && nbSpace(nb, x) === sa; }); if (v2.length !== l.v.length) { changed = true; if (v2.length) l.v = v2; else delete l.v; } }
+    });
+    return changed;
+  }
+  /* Putting things into a subcontainer: they keep their layout, placed beside what's already inside it. */
+  function nbSbPutIn(nb, ids, sb) {
+    var set = {}; ids.forEach(function (k) { set[k] = 1; nbDesc(nb, k).forEach(function (d) { set[d] = 1; }); });
+    var inside = Object.keys(nb.n).filter(function (k) { return !set[k] && k !== sb && nbSpace(nb, k) === sb; });
+    function bb(ks) { var x0 = Infinity, y0 = Infinity, x1 = -Infinity; ks.forEach(function (k) { var o = nb.n[k]; x0 = Math.min(x0, o.x); y0 = Math.min(y0, o.y); x1 = Math.max(x1, o.x + (o.w || 200)); }); return { x0: x0, y0: y0, x1: x1 }; }
+    var mine = bb(ids), there = inside.length ? bb(inside) : { x0: 0, y0: 0, x1: -NB_GAP * 2 };
+    var dx = Math.round(there.x1 + NB_GAP * 2 - mine.x0), dy = Math.round(there.y0 - mine.y0);
+    ids.forEach(function (k) { nb.n[k].p = sb; nb.n[k].z = nbTopZ(nb); nbMove(nb, k, dx, dy); });
+  }
+  /* Taking something out of the open subcontainer: it goes beside the subcontainer, in the space around it. */
+  function nbSbTakeOut(id) {
+    var c = nbC(); if (!c || nbRO(c)) return; var nb = nbOf(c), o = nb.n[id], S = o && o.p; if (!S || !nb.n[S] || !nb.n[S].sb) return;
+    var chip = nb.n[S], dx = Math.round(chip.x + (chip.w || 220) + NB_GAP * 2 - o.x), dy = Math.round(chip.y - o.y);
+    o.p = chip.p || ''; o.z = nbTopZ(nb); nbMove(nb, id, dx, dy);
+    nbSel = null; nbChanged(); nbDraw();
+    toast(nbTitle(o) + ' is now beside ' + nbTitle(chip) + '.');
+  }
+  /* Opening a subcontainer: its contents fill a window over the board, growing out of it. */
+  function nbSbOpen(id) {
+    var c = nbC(), st = $('nbStage'), bd = $('nbBoard'); if (!c || !st || !bd) return; var nb = nbOf(c), o = nb.n[id]; if (!o || !o.sb) return;
+    nbMenuClose(true); if (nbEdit) nbFinishEdit(false);
+    var chip = st.querySelector('.nb-node[data-nid="' + id + '"]'), from = chip ? chip.getBoundingClientRect() : null;
+    nbSnap.push({ html: st.innerHTML, tf: st.style.transform, bg: bd.style.backgroundPosition + '|' + bd.style.backgroundSize });
+    nbScope.push(id); nbSelect(null);
+    var v = nbV(c); v.fit = true;
+    nbDraw(); nbSbFrame(from);
+  }
+  function nbSbClose() {
+    if (!nbScope.length) return;
+    var c = nbC(), id = nbS(); nbMenuClose(true); if (nbEdit) nbFinishEdit(false); nbTieEnd(); nbAttachEnd();
+    var win = $('nbBoard'), wrap = $('nbWrap');
+    function done() {
+      nbScope.pop(); nbSnap.pop(); nbSelect(null); nbDraw(); nbSbFrame(null, true);
+      var ch = $('nbStage') && $('nbStage').querySelector('.nb-node[data-nid="' + id + '"]'); if (ch) ch.focus({ preventScroll: true });
+    }
+    /* It shrinks back into the subcontainer it came from. */
+    var chipEl = $('nbBackdrop') && $('nbBackdrop').querySelector('.nb-node[data-nid="' + id + '"]'), to = chipEl ? chipEl.getBoundingClientRect() : null;
+    if (to && win.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      var r = win.getBoundingClientRect(), sx = to.width / r.width, sy = to.height / r.height;
+      var an = win.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(' + (to.left - r.left) + 'px,' + (to.top - r.top) + 'px) scale(' + sx + ',' + sy + ')', opacity: 0.2 }], { duration: 180, easing: 'ease-in' });
+      an.onfinish = done; return;
+    }
+    done();
+  }
+  /* The window: the board area becomes the window, with what was behind it (frozen and dimmed) around it. */
+  function nbSbFrame(from, closing) {
+    var c = nbC(), wrap = $('nbWrap'), win = $('nbBoard'), bdp = $('nbBackdrop'), hd = $('nbSbHead'); if (!c || !wrap || !win || !bdp) return;
+    var S = nbS(), nb = nbOf(c), o = S && nb.n[S];
+    if (!o) {
+      wrap.classList.remove('nb-in-sb'); bdp.hidden = true; bdp.innerHTML = ''; bdp.removeAttribute('data-d'); win.style.left = win.style.top = win.style.width = win.style.height = ''; if (hd) hd.hidden = true;
+      return;
+    }
+    var snap = nbSnap[nbSnap.length - 1];
+    bdp.hidden = false;
+    if (bdp.getAttribute('data-d') !== String(nbScope.length)) {
+      bdp.setAttribute('data-d', String(nbScope.length));
+      bdp.innerHTML = '<div class="nb-stage nb-bd-stage" style="transform:' + snap.tf + '">' + snap.html + '</div>';
+      bdp.querySelectorAll('[id]').forEach(function (e) { e.removeAttribute('id'); });
+      var bgp = snap.bg.split('|'); bdp.style.backgroundPosition = bgp[0]; bdp.style.backgroundSize = bgp[1];
+    }
+    wrap.classList.add('nb-in-sb');
+    /* Its size: what's inside it (or what it was last resized to), within the board. */
+    var W = wrap.clientWidth, H = wrap.clientHeight, m = 28, ww, hh;
+    if (o.ow && o.oh) { ww = o.ow; hh = o.oh; }
+    else {
+      var ks = Object.keys(nb.n).filter(function (k) { return nbSpace(nb, k) === S && !nb.n[k].tx; }), x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      ks.forEach(function (k) { var e = $('nbStage').querySelector('.nb-node[data-nid="' + k + '"]'); if (!e) return; x0 = Math.min(x0, e.offsetLeft); y0 = Math.min(y0, e.offsetTop); x1 = Math.max(x1, e.offsetLeft + e.offsetWidth); y1 = Math.max(y1, e.offsetTop + e.offsetHeight); });
+      ww = isFinite(x0) ? x1 - x0 + 120 : 520; hh = isFinite(y0) ? y1 - y0 + 150 : 360;
+    }
+    ww = Math.max(Math.min(560, W - 2 * m), Math.min(W - 2 * m, ww)); hh = Math.max(Math.min(400, H - 2 * m), Math.min(H - 2 * m, hh));
+    win.style.width = ww + 'px'; win.style.height = hh + 'px'; win.style.left = Math.round((W - ww) / 2) + 'px'; win.style.top = Math.round((H - hh) / 2) + 'px';
+    if (hd) {
+      hd.hidden = false;
+      /* Its title and details, edited like a container's: double-click them (Enter goes from the title to the details, Escape finishes). */
+      var ed = nbEdit === S && !nbRO(c);
+      hd.classList.toggle('editing', ed);
+      hd.innerHTML = '<div class="nb-sbh-txt"' + (nbRO(c) ? '' : ' title="Double-click to edit"') + '>' + (ed ? '<input class="nb-ti" maxlength="' + NB_TMAX + '" value="' + esc(o.t) + '" aria-label="Title">' +
+          '<textarea class="nb-di" maxlength="' + NB_DMAX + '" aria-label="Details" placeholder="Details">' + esc(o.d || '') + '</textarea>' :
+        '<span class="nb-sbh-t">' + nbHl(nbTitle(o)) + '</span>' + (o.d && o.d.trim() ? '<span class="nb-sbh-d">' + nbHl(o.d) + '</span>' : '')) + '</div>' +
+        '<span class="nb-sbh-acts"><button type="button" class="btn small" data-nb="sbClose" aria-label="Close ' + esc(nbTitle(o)) + '" title="Close (or click outside it)">✕</button></span>';
+      if (ed) { var di1 = hd.querySelector('.nb-di'); di1.style.height = 'auto'; di1.style.height = Math.min(160, di1.scrollHeight) + 'px'; }
+    }
+    var v = nbV(c);
+    if (v.fit) { v.fit = false; nbFit(); }
+    /* It grows out of the subcontainer on the board. */
+    if (from && win.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      var r = win.getBoundingClientRect();
+      win.animate([{ transform: 'translate(' + (from.left - r.left) + 'px,' + (from.top - r.top) + 'px) scale(' + (from.width / r.width) + ',' + (from.height / r.height) + ')', opacity: 0.3 }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    }
+  }
+  /* Resizing the window by its corner: it keeps that size (a subcontainer's own setting, saved with the board). */
+  function nbSbResizeStart(e) {
+    var c = nbC(), S = nbS(), win = $('nbBoard'); if (!c || !S || nbRO(c)) return;
+    e.preventDefault(); e.stopPropagation();
+    var r = win.getBoundingClientRect(), sx = e.clientX, sy = e.clientY, o = nbOf(c).n[S], wrap = $('nbWrap');
+    function mv(ev) {
+      var W = wrap.clientWidth, H = wrap.clientHeight;
+      var ww = Math.max(320, Math.min(W - 56, Math.round(r.width + (ev.clientX - sx) * 2))), hh = Math.max(240, Math.min(H - 56, Math.round(r.height + (ev.clientY - sy) * 2)));
+      o.ow = ww; o.oh = hh; win.style.width = ww + 'px'; win.style.height = hh + 'px'; win.style.left = Math.round((W - ww) / 2) + 'px'; win.style.top = Math.round((H - hh) / 2) + 'px';
+    }
+    function up() { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); nbChanged(); }
+    document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up);
+  }
+  /* Pins sit in the innermost open container under them (or loose in the open space). */
+  function nbPinParent(nb, x, y) {
+    var best = '', area = Infinity, S = nbS();
+    Object.keys(nb.n).forEach(function (k) { var o = nb.n[k]; if (!o.b || o.f || o.sb || nbHider(nb, k)) return; if (x >= o.x && x <= o.x + o.w && y >= o.y && y <= o.y + o.h && o.w * o.h < area) { best = k; area = o.w * o.h; } });
+    return best || S;
+  }
   /* ---- Pins: tacks on the board that strings can be drawn through on their way between notes ----
      Pins live in c.notes.pn (by id, board coordinates); a string lists the pins it goes through, in order, in l.v. */
   var NB_PINS = 200, nbGhost = null;   // nbGhost: while a string is being dragged, the point it's pulled to
@@ -16672,8 +16864,9 @@ V1.5
     if (!nb.pn || typeof nb.pn !== 'object') nb.pn = {};
     if (Object.keys(nb.pn).length >= NB_PINS) return toast('A board holds up to ' + NB_PINS + ' pins.');
     if (nbFull(c, 60)) return toast('This board is full.');
-    nb.pn[rid()] = { x: Math.round(pt.x), y: Math.round(pt.y) };
-    nbChanged(); nbDraw();
+    var np = { x: Math.round(pt.x), y: Math.round(pt.y) }, par = nbPinParent(nb, np.x, np.y); if (par) np.p = par;
+    nb.pn[rid()] = np;
+    if (par && !nb.n[par].sb) nbSettleNow([], [par]); else { nbChanged(); nbDraw(); }
   }
   function nbPinDel(pid) {
     var c = nbC(); if (!c) return; var nb = nbOf(c); if (!nb.pn || !nb.pn[pid]) return;
@@ -16699,7 +16892,7 @@ V1.5
   }
   /* The points a string goes through, in order: its pins, plus the point it's being pulled to while dragged. */
   function nbViaPts(nb, lid, A, B) {
-    var l = nb.l[lid], pn = nbPinsOf(nb), P = (Array.isArray(l.v) ? l.v : []).filter(function (k) { return pn[k]; }).map(function (k) { return [pn[k].x, pn[k].y]; });
+    var l = nb.l[lid], pn = nbPinsOf(nb), P = (Array.isArray(l.v) ? l.v : []).filter(function (k) { return pn[k] && !nbPinHider(nb, k); }).map(function (k) { return [pn[k].x, pn[k].y]; });
     if (nbGhost && nbGhost.lid === lid) {
       var stops = [[A.x + A.w / 2, A.y + A.h / 2]].concat(P, [[B.x + B.w / 2, B.y + B.h / 2]]);
       P.splice(nbBestAt(stops, nbGhost.pt), 0, nbGhost.pt);
@@ -16744,14 +16937,14 @@ V1.5
     var el = document.elementsFromPoint(e.clientX, e.clientY).filter(function (x) { return x.classList && x.classList.contains('nb-bpin'); })[0];
     if (el) return el.getAttribute('data-pin');
     var c = nbC(), nb = nbOf(c), pn = nbPinsOf(nb), p = nbPt(e), z = nbV(c).z, best = '', bd = 22 / z;
-    Object.keys(pn).forEach(function (k) { var d = Math.hypot(pn[k].x - p.x, pn[k].y - p.y); if (d < bd) { bd = d; best = k; } });
+    Object.keys(pn).forEach(function (k) { if (nbPinHider(nb, k)) return; var d = Math.hypot(pn[k].x - p.x, pn[k].y - p.y); if (d < bd) { bd = d; best = k; } });
     return best;
   }
   function nbLinks(quick) {
     var c = nbC(), svg = $('nbLinks'); if (!c || !svg) return;
     var nb = nbOf(c), seen = {}, h = '', hits = '', boxes = {}, lbls = [], placed = [], fast = !!(quick || nbDrag);
     var pins = nbPinsOf(nb);
-    function rep(id) { return pins[id] ? id : nbHider(nb, id) || id; }
+    function rep(id) { return pins[id] ? nbPinHider(nb, id) || id : nbHider(nb, id) || id; }
     function bx(id) { return boxes[id] || (boxes[id] = pins[id] ? nbPinBox([pins[id].x, pins[id].y]) : nbBox(id)); }
     function ups(id) { var out = [id], p0 = nb.n[id] && nb.n[id].p, g = 0; while (p0 && nb.n[p0] && g++ < 50) { out.push(p0); p0 = nb.n[p0].p; } return out; }
     nbPlanEnd = performance.now() + 100;
@@ -16910,16 +17103,18 @@ V1.5
      Nothing opens for editing: double-click it for that. */
   function nbAdd(kind, at, inside, ref, ex) {
     var c = nbC(); if (!c || nbRO(c)) return;
-    var nb = nbOf(c), box = kind === 'box', tx = kind === 'text';
+    var nb = nbOf(c), sub = kind === 'sub', box = kind === 'box' || sub, tx = kind === 'text';
     if (Object.keys(nb.n).length >= NB_MAX) return toast('A board holds up to ' + NB_MAX + ' notes.');
     if (nbFull(c, 400)) return toast('This board is full. Shorten or remove some notes to add more.');
     var r = $('nbBoard').getBoundingClientRect(), v = nbV(c), w = box ? 360 : tx ? 160 : ex && ex.im ? 260 : 200;
     if (!at) at = { x: (r.width / 2 - v.x) / v.z - w / 2, y: (r.height / 2 - v.y) / v.z - (box ? 120 : 30) };
     var x = Math.round(at.x), y = Math.round(at.y), p = '';
     if (!tx && inside && nb.n[inside] && nb.n[inside].b && !nb.n[inside].f) p = inside;
+    if (!p && nbS()) p = nbS();   // inside an open subcontainer: it goes in it
     var g = 0; while (g++ < 40 && Object.keys(nb.n).some(function (k) { return Math.abs(nb.n[k].x - x) < 8 && Math.abs(nb.n[k].y - y) < 8; })) { x += 24; y += 24; }
     var id = rid(); stAdd(tx ? 'nbText' : box ? 'nbBox' : 'nbNote');
     nb.n[id] = tx ? { tx: true, t: 'New Text', x: x, y: y, w: w, fs: 20, fo: 't', r: 0, k: '', z: nbTopZ(nb), p: '' } :
+      sub ? { t: 'New subcontainer', d: '', x: x, y: y, w: 220, s: 'round', k: '', f: true, sb: 1, p: p, z: nbTopZ(nb), b: true, h: 240 } :
       box ? { t: 'New container', d: '', x: x, y: y, w: w, s: 'round', k: '', f: false, p: p, z: nbTopZ(nb), b: true, h: 240 } :
       (function () { var ln = nbLastNote(), o = { t: 'New note', d: '', x: x, y: y, w: w, s: ln.s, k: ln.k, f: false, p: p, z: nbTopZ(nb) }; if (ref && store.chars[ref]) { o.t = (store.chars[ref].info.name || 'Unnamed').slice(0, NB_TMAX); o.cr = ref; } if (ex) { Object.keys(ex).forEach(function (k) { o[k] = ex[k]; }); } return o; })();
     nbSel = { k: 'n', id: id };
@@ -17010,9 +17205,10 @@ V1.5
     /* Fit a container around what's in it (an empty one keeps its size). */
     function fit(L) {
       var o = nb.n[L]; if (!o || !o.b || o.f || nbHider(nb, L)) return;
-      var kids = nbKids(nb, L).filter(solid); if (!kids.length) return;
+      var kids = nbKids(nb, L).filter(solid), pnf = nbPinsOf(nb), kp = Object.keys(pnf).filter(function (k) { return pnf[k].p === L; }); if (!kids.length && !kp.length) return;
       var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
       kids.forEach(function (k) { var r = rect(k); x0 = Math.min(x0, r.x); y0 = Math.min(y0, r.y); x1 = Math.max(x1, r.x + r.w); y1 = Math.max(y1, r.y + r.h); });
+      kp.forEach(function (k) { var q = pnf[k]; x0 = Math.min(x0, q.x - 10); y0 = Math.min(y0, q.y - 10); x1 = Math.max(x1, q.x + 10); y1 = Math.max(y1, q.y + 10); });   // its pins too
       var ox0 = o.x, oy0 = o.y, ow0 = o.w, oh0 = o.h;
       o.x = Math.round(x0 - NB_PAD); o.y = Math.round(y0 - headH(L) - NB_GAP);
       /* Text attached to the container keeps its place relative to the container's corner. */
@@ -17111,8 +17307,9 @@ V1.5
     var cx = b.x + b.w / 2, cy = b.y + b.h / 2, bad = {}; bad[id] = 1; nbDesc(nb, id).forEach(function (k) { bad[k] = 1; });
     var best = '', area = Infinity;
     Object.keys(nb.n).forEach(function (k) {
-      var o = nb.n[k]; if (!o.b || o.f || bad[k] || nbHider(nb, k)) return;
-      if (cx >= o.x && cx <= o.x + o.w && cy >= o.y && cy <= o.y + o.h && o.w * o.h < area) { best = k; area = o.w * o.h; }
+      var o = nb.n[k]; if (!o.b || (o.f && !o.sb) || bad[k] || nbHider(nb, k)) return;
+      var r = o.sb ? nbBox(k) : o; if (!r) return;   // a subcontainer takes what's dropped on it
+      if (cx >= r.x && cx <= r.x + r.w && cy >= r.y && cy <= r.y + r.h && r.w * r.h < area) { best = k; area = r.w * r.h; }
     });
     /* A note only leaves its container once its middle is twice its width away from it (closer, the container stretches to follow).
        Dropped into another container (not one around this one), it goes there straight away. */
@@ -17128,8 +17325,17 @@ V1.5
   function nbDelete(id) {
     var c = nbC(); if (!c) return;
     var nb = nbOf(c), o = nb.n[id]; if (!o) return;
+    var inSb = o.sb ? nbDesc(nb, id) : [];
     function go() {
-      var kids0 = nbKids(nb, id); kids0.forEach(function (k) { nb.n[k].p = nb.n[k].tx ? '' : o.p; });
+      if (o.sb) {   /* a subcontainer goes with everything in it */
+        var gone = {}; gone[id] = 1; inSb.forEach(function (k) { gone[k] = 1; delete nb.n[k]; });
+        var pn1 = nbPinsOf(nb); Object.keys(pn1).forEach(function (k) { if (pn1[k].p && (gone[pn1[k].p] || !nb.n[pn1[k].p])) { gone[k] = 1; delete pn1[k]; } });
+        Object.keys(nb.l).forEach(function (k) { if (gone[nb.l[k].a] || gone[nb.l[k].b]) delete nb.l[k]; });
+        delete nb.n[id]; if (nbEdit === id) nbEdit = null; nbSel = null;
+        nbSettleNow([], [o.p]); $('nbBoard').focus(); return;
+      }
+      var kids0 = nbKids(nb, id); kids0.forEach(function (k) { nb.n[k].p = nb.n[k].tx ? nbS() : o.p; });
+      var pn0 = nbPinsOf(nb); Object.keys(pn0).forEach(function (k) { if (pn0[k].p === id) { if (o.p) pn0[k].p = o.p; else delete pn0[k].p; } });
       Object.keys(nb.l).forEach(function (k) { if (nb.l[k].a === id || nb.l[k].b === id) delete nb.l[k]; });
       delete nb.n[id];
       if (nbEdit === id) nbEdit = null; nbSel = null;
@@ -17137,7 +17343,9 @@ V1.5
     }
     var kids = o.b ? nbKids(nb, id).length : 0;
     if (!(o.d || '').trim() && !kids) return go();
-    openModal('<h2>Delete ' + (o.b ? 'container' : 'note') + '</h2><p>Delete <b>' + esc(nbTitle(o)) + '</b>' + ((o.d || '').trim() ? ' and its details' : '') + '?' +
+    if (o.sb) openModal('<h2>Delete subcontainer</h2><p>Delete <b>' + esc(nbTitle(o)) + '</b> and everything in it (' + inSb.length + ' thing' + (inSb.length === 1 ? '' : 's') + ')? Ctrl+Z brings it back.</p>' +
+      '<div class="acts"><button type="button" class="btn" id="mNo">Cancel</button><button type="button" class="btn primary" id="mOk">Delete</button></div>');
+    else openModal('<h2>Delete ' + (o.b ? 'container' : 'note') + '</h2><p>Delete <b>' + esc(nbTitle(o)) + '</b>' + ((o.d || '').trim() ? ' and its details' : '') + '?' +
       (kids ? ' The ' + (kids === 1 ? 'note' : kids + ' notes') + ' inside stay on the board.' : '') + '</p>' +
       '<div class="acts"><button type="button" class="btn" id="mNo">Cancel</button><button type="button" class="btn primary" id="mOk">Delete</button></div>');
     $('mNo').onclick = function () { closeModal(); var e = $('nbStage') && $('nbStage').querySelector('.nb-node[data-nid="' + id + '"]'); if (e) e.focus(); };
@@ -17150,12 +17358,19 @@ V1.5
     if (ids.length === 1) return nbDelete(ids[0]);
     var nb = nbOf(c);
     function go() {
-      var del = {}; ids.forEach(function (k) { del[k] = 1; });
+      var del = {}; ids.forEach(function (k) { del[k] = 1; if (nb.n[k] && nb.n[k].sb) nbDesc(nb, k).forEach(function (d0) { del[d0] = 1; }); });   // a subcontainer takes its contents with it
       Object.keys(nb.n).forEach(function (k) {
         if (del[k]) return;
         var p = nb.n[k].p, g = 0; while (p && del[p] && g++ < 50) p = nb.n[p] ? nb.n[p].p : '';
         nb.n[k].p = p || '';
       });
+      var pnm = nbPinsOf(nb); Object.keys(pnm).forEach(function (k) {
+        var p = pnm[k].p, g = 0; if (!p || !del[p]) return;
+        if (nbSpaceP(nb, p) && del[nbSpaceP(nb, p)]) { del[k] = 1; delete pnm[k]; return; }
+        while (p && del[p] && g++ < 50) p = nb.n[p] ? nb.n[p].p : '';
+        if (p) pnm[k].p = p; else delete pnm[k].p;
+      });
+      ids = Object.keys(del).filter(function (k) { return nb.n[k]; });
       var olds0 = ids.map(function (k) { return nb.n[k] && nb.n[k].p; }).filter(function (k) { return k && ids.indexOf(k) < 0; });
       ids.forEach(function (k) { delete nb.n[k]; });
       Object.keys(nb.l).forEach(function (k) { if (del[nb.l[k].a] || del[nb.l[k].b]) delete nb.l[k]; });
@@ -17173,22 +17388,26 @@ V1.5
     var nb = nbOf(c);
     var pn = nbPinsOf(nb); function ok(x) { return pn[x] || (nb.n[x] && !nb.n[x].tx); }   // a string ends at a note, a container or a pin
     if (!ok(a) || !ok(b) || nbLinked(nb, a, b)) return false;
+    if (nbSpace(nb, a) !== nbSpace(nb, b)) { toast('Strings can tie to a subcontainer, but not to anything inside it.'); return false; }
     if (Object.keys(nb.l).length >= NB_LMAX) { toast('A board holds up to ' + NB_LMAX + ' links.'); return false; }
     if (nbFull(c, 60)) { toast('This board is full. Shorten or remove some notes to add more.'); return false; }
     var nl = { a: a, b: b }, lc = nbLastStr(); if (lc) nl.c = lc;
     nb.l[rid()] = nl; stAdd('nbString'); nbChanged(); return true;
   }
   function nbMove(nb, id, dx, dy) {
-    [id].concat(nbDesc(nb, id)).forEach(function (k) {   // a container's contents, and text attached to it
-      var o = nb.n[k]; o.x = Math.max(-20000, Math.min(20000, Math.round(o.x + dx))); o.y = Math.max(-20000, Math.min(20000, Math.round(o.y + dy)));
+    var all = [id].concat(nbDesc(nb, id)), set = {};
+    all.forEach(function (k) {   // a container's contents, and text attached to it
+      set[k] = 1; var o = nb.n[k]; o.x = Math.max(-20000, Math.min(20000, Math.round(o.x + dx))); o.y = Math.max(-20000, Math.min(20000, Math.round(o.y + dy)));
     });
+    var pn = nbPinsOf(nb); Object.keys(pn).forEach(function (k) { if (pn[k].p && set[pn[k].p]) { pn[k].x = Math.max(-20000, Math.min(20000, Math.round(pn[k].x + dx))); pn[k].y = Math.max(-20000, Math.min(20000, Math.round(pn[k].y + dy))); } });   // and its pins
   }
   /* After a drag: the note goes into the innermost open container under its middle, or out of all of them. */
   function nbDrop(nb, id) {
     if (nb.n[id].tx) { nb.n[id].z = nbTopZ(nb); return; }   // text stays loose on the board
     if (!nbBox(id)) return;
     var best = nbDropTarget(nb, id);
-    nb.n[id].p = best; nb.n[id].z = nbTopZ(nb);
+    if (best && nb.n[best] && nb.n[best].sb) { nbSbPutIn(nb, [id], best); toast(nbTitle(nb.n[id]) + ' is now in ' + nbTitle(nb.n[best]) + '.'); return; }
+    nb.n[id].p = best || nbS(); nb.n[id].z = nbTopZ(nb);
     if (best) nbGrow(nb, id);
   }
   function nbFinishEdit(refocus) {
@@ -17290,7 +17509,8 @@ V1.5
     function add(kind) { return function () { nbAdd(kind, { x: pt.x - (kind === 'text' ? 10 : 20), y: pt.y - 14 }, box ? inside : ''); }; }
     var out = [{ label: 'Add note' + where, run: add('note') }, { label: 'Add image' + where + '…', run: function () { nbImageNew({ x: pt.x - 20, y: pt.y - 14 }, box ? inside : ''); } }, { label: 'Add container' + where, run: add('box') }, { label: 'Add text', run: add('text') }];
     /* On a chronicle's Grand Dossier: a card for one of your characters (or one shared with you) that opens its sheet. */
-    if (!box) out.push({ label: 'Add pin', run: function () { nbPinAdd(pt); } });
+    out.splice(3, 0, { label: 'Add subcontainer' + where, run: add('sub') });
+    out.push({ label: 'Add pin' + where, run: function () { nbPinAdd(pt); } });
     if (c && c.chrRefs) out.splice(1, 0, { label: 'Add a character' + where + '…', run: function () { chrGdPick(function (cid) { nbAdd('note', { x: pt.x - 20, y: pt.y - 14 }, box ? inside : '', cid); }); } });
     return out;
   }
@@ -17334,7 +17554,7 @@ V1.5
     var del = { label: 'Delete', danger: true, run: function () { nbDelete(id); } };
     var pv = nbPrivItem(c, [id]);
     if (o.tx) {
-      var att = o.p && nb.n[o.p] ? [{ label: 'Detach from ' + esc(nbTitle(nb.n[o.p])), run: nbSet(id, function (x) { x.p = ''; }) }] : [{ label: 'Attach to…', run: function () { nbAttachStart(id); } }];
+      var att = o.p && nb.n[o.p] && !nb.n[o.p].sb ? [{ label: 'Detach from ' + esc(nbTitle(nb.n[o.p])), run: nbSet(id, function (x) { x.p = nbS(); }) }] : [{ label: 'Attach to…', run: function () { nbAttachStart(id); } }];
       return [{ label: 'Edit text', run: function () { nbStartEdit(id); } }].concat(att, [
         { label: 'Font', sub: [{ label: 'Titles', on: o.fo === 't', run: nbSet(id, function (x) { x.fo = 't'; }) }, { label: 'Details', on: o.fo === 'd', run: nbSet(id, function (x) { x.fo = 'd'; }) }] },
         { label: 'Colour', sub: nbColours(id, o, true) }, nbSizeItem([id])]).concat(o.r ? [{ label: 'Straighten', run: nbSet(id, function (x) { x.r = 0; }) }] : []).concat(pv, [null, del]);
@@ -17347,13 +17567,14 @@ V1.5
     var img = o.b ? [] : [{ label: o.im ? 'Change image…' : 'Add image…', run: function () { nbImageSet(id); } }].concat(o.im ? [
       { label: 'Image position', sub: [{ label: 'Above the text', on: !o.ip, run: ipSet('') }, { label: 'Left of the text', on: o.ip === 'l', run: ipSet('l') }, { label: 'Right of the text', on: o.ip === 'r', run: ipSet('r') }] },
       { label: 'Remove image', run: nbSet(id, function (x) { delete x.im; delete x.ia; delete x.ip; }) }] : []);
-    items = items.concat([{ label: 'Edit text', run: function () { nbStartEdit(id); } }], img, [
-      { label: 'Shape', sub: shapes }, { label: 'Colour', sub: nbColours(id, o) }, nbSizeItem([id])].concat(o.b ? [] : [{ label: 'Stamp', sub: stamps }]).concat([
+    items = items.concat(o.sb ? [{ label: 'Open', run: function () { nbSbOpen(id); } }, { label: 'Edit text', run: function () { nbStartEdit(id); } }] : [{ label: 'Edit text', run: function () { nbStartEdit(id); } }], img, [
+      { label: 'Shape', sub: shapes }, { label: 'Colour', sub: nbColours(id, o) }, nbSizeItem([id])].concat(o.b ? [] : [{ label: 'Stamp', sub: stamps }]).concat(o.sb ? [] : [
       { label: o.f ? 'Expand' : 'Collapse', run: nbSet(id, function (x) { x.f = !x.f; if (nbEdit === id) nbEdit = null; }) }]));
-    if (o.b) items.push({ label: 'Auto-shrink', toggle: true, on: !o.ns, run: nbSet(id, function (x) { if (x.ns) delete x.ns; else x.ns = 1; }) });   // off: it only ever grows
-    if (o.p && nb.n[o.p]) items.push({ label: 'Take out of ' + esc(nbTitle(nb.n[o.p])), run: nbSet(id, function (x) { x.p = ''; x.z = nbTopZ(nb); }) });
+    if (o.b && !o.sb) items.push({ label: 'Auto-shrink', toggle: true, on: !o.ns, run: nbSet(id, function (x) { if (x.ns) delete x.ns; else x.ns = 1; }) });   // off: it only ever grows
+    if (o.p && nb.n[o.p]) items.push(nb.n[o.p].sb ? { label: 'Take out of ' + esc(nbTitle(nb.n[o.p])), run: function () { nbSbTakeOut(id); } } :
+      { label: 'Take out of ' + esc(nbTitle(nb.n[o.p])), run: nbSet(id, function (x) { x.p = nbSpaceP(nb, x.p); x.z = nbTopZ(nb); }) });
     var links = Object.keys(nb.l).filter(function (k) { return nb.l[k].a === id || nb.l[k].b === id; });
-    if (links.length) items.push({ label: 'Cut string', sub: links.map(function (k) { var other = nb.l[k].a === id ? nb.l[k].b : nb.l[k].a; return { label: 'to ' + esc(nbTitle(nb.n[other])), run: function () { nbUnlink(k); } }; }) });
+    if (links.length) items.push({ label: 'Cut string', sub: links.map(function (k) { var other = nb.l[k].a === id ? nb.l[k].b : nb.l[k].a; return { label: 'to ' + (nb.n[other] ? esc(nbTitle(nb.n[other])) : 'a pin'), run: function () { nbUnlink(k); } }; }) });
     return items.concat(pv, [null, del]);
   }
   /* Several selected: change them all at once. */
@@ -17367,7 +17588,7 @@ V1.5
     if (plain.length) items.push({ label: 'Stamp', sub: [{ label: 'None', run: each(function (x) { delete x.st; }) }].concat(NB_STAMPS.map(function (k) { return { label: k[1], sw: k[2], run: each(function (x) { if (!x.tx && !x.b) x.st = k[0]; }) }; })) });
     if (notes.length) {
       var anyOpen = notes.some(function (k) { return !nb.n[k].f; });
-      items.push({ label: anyOpen ? 'Collapse all' : 'Expand all', run: each(function (x) { if (!x.tx) x.f = anyOpen; }) });
+      items.push({ label: anyOpen ? 'Collapse all' : 'Expand all', run: each(function (x) { if (!x.tx && !x.sb) x.f = anyOpen; }) });
     }
     return items.concat(nbPrivItem(c, ids), [null, { label: 'Delete ' + ids.length + ' things', danger: true, run: function () { nbDeleteMany(ids); } }]);
   }
@@ -17441,6 +17662,8 @@ V1.5
       return;
     }
     if (a === 'openRef' && nb.n[id] && store.chars[nb.n[id].cr]) { e.stopPropagation(); store.cur = nb.n[id].cr; setView('chars'); commit(); window.scrollTo({ top: 0 }); return; }
+    if (a === 'sbOpen' && nb.n[id] && nb.n[id].sb) { e.stopPropagation(); return nbSbOpen(id); }
+    if (a === 'sbClose') { e.stopPropagation(); return nbSbClose(); }
     if (a === 'fold' && nb.n[id] && !isReadOnly(c)) { e.stopPropagation(); nb.n[id].f = !nb.n[id].f; if (nbEdit === id) nbEdit = null; nbSettleNow([id]); var fe = $('nbStage').querySelector('.nb-node[data-nid="' + id + '"] .nb-fb'); if (fe) fe.focus(); return; }
     if (ro) return;
     if (a === 'undo' || a === 'redo') return nbUndo(a === 'redo');
@@ -17453,13 +17676,13 @@ V1.5
     o[key] = e.target.value.slice(0, isX ? NB_XMAX : isT ? NB_TMAX : NB_DMAX);
     /* A full board takes no more text (it couldn't sync). */
     if (o[key].length > old.length && nbFull(c)) { o[key] = old; e.target.value = old; toast('This board is full. Shorten or remove some notes to add more.'); return; }
-    if (isT) e.target.closest('.nb-node').setAttribute('aria-label', nbTitle(o));
+    var ne1 = e.target.closest('.nb-node'); if (isT && ne1) ne1.setAttribute('aria-label', nbTitle(o));
     if (!isT || isX) { e.target.style.height = 'auto'; e.target.style.height = e.target.scrollHeight + 'px'; }
     nbChanged(); nbLinks(true);   // bends are worked out again when the typing's done
   }
   function nbFocusOut(e) {
     if (!nbEdit) return;
-    var ne = $('nbStage') && $('nbStage').querySelector('.nb-node[data-nid="' + nbEdit + '"]');
+    var ne = nbEdit === nbS() ? $('nbSbHead') : $('nbStage') && $('nbStage').querySelector('.nb-node[data-nid="' + nbEdit + '"]');
     if (ne && e.relatedTarget && ne.contains(e.relatedTarget)) return;
     /* Focus that goes nowhere right as an edit starts (the end of a double-click) gets put back. */
     if (!e.relatedTarget && Date.now() - nbEditT < 400 && ne && ne.contains(e.target)) { var back = e.target; setTimeout(function () { if (nbEdit && document.body.contains(back)) back.focus(); }, 0); return; }
@@ -17488,12 +17711,12 @@ V1.5
     if (nbAttach) {
       e.preventDefault(); e.stopPropagation();
       var from = nbAttach, to = ne && ne.getAttribute('data-nid'); nbAttachEnd();
-      if (ro || !to || to === from || !nb.n[to] || nb.n[to].tx || !nb.n[from]) { toast('Not attached.'); return; }
+      if (ro || !to || to === from || !nb.n[to] || nb.n[to].tx || nb.n[to].sb || !nb.n[from]) { toast('Not attached.'); return; }
       nb.n[from].p = to; nbSel = { k: 'n', id: from }; nbSettleNow([]); nbAnchorCue();
       toast('Attached to ' + nbTitle(nb.n[to]) + ': it moves with it.');
       return;
     }
-    if (t.closest('input, textarea, select, button')) return;
+    if (t.closest('input, textarea, select, button, .nb-sbhead')) return;   // the window's header doesn't drag the board
     /* Ctrl+click (Cmd on a Mac): fit that note or container on screen, or the whole board from an empty spot. */
     if ((e.ctrlKey || e.metaKey) && e.button === 0) {
       e.preventDefault();
@@ -17664,7 +17887,13 @@ V1.5
     }
     if (d.m === 'pin') {
       var pel2 = $('nbStage').querySelector('.nb-bpin[data-pin="' + d.id + '"]'); if (pel2) pel2.classList.remove('dragging');
-      if (d.moved) { nbChanged(); nbLinkSig = ''; nbLinks(); return; }
+      if (d.moved) {
+        var pq2 = nbPinsOf(nb)[d.id], old = pq2 && pq2.p, par2 = pq2 ? nbPinParent(nb, pq2.x, pq2.y) : '';
+        if (pq2) { if (par2) pq2.p = par2; else delete pq2.p; }
+        var lv = [old, par2].filter(function (k) { return k && nb.n[k] && !nb.n[k].sb; });
+        if (lv.length) nbSettleNow([], lv); else { nbChanged(); nbLinkSig = ''; nbLinks(); }
+        return;
+      }
       /* A click picks the pin (Shift-click adds it to the picked strings and pins). */
       if (d.shift) { var hadL = nbLPicked(); hadL.forEach(function (k) { nbLPick[k] = 1; }); nbPick = {}; if (nbPPick[d.id]) delete nbPPick[d.id]; else nbPPick[d.id] = 1; nbSelect(null, true); }
       else { nbSelect(null); nbPPick[d.id] = 1; nbSelect(null, true); }
@@ -17700,6 +17929,11 @@ V1.5
     if (d.m === 'node' && d.moved) {
       if (d.group) {
         /* The note being held decides: dropped into a container, everything selected goes into it with it. */
+        var sbT = nb.n[d.id] ? nbDropTarget(nb, d.id) : '';
+        if (sbT && nb.n[sbT] && nb.n[sbT].sb) {   /* dropped on a subcontainer: they all go in, as they were laid out */
+          nbSbPutIn(nb, nbTops(nb, d.group.filter(function (k) { return nb.n[k] && k !== sbT; })), sbT); nbPick = {}; nbSel = null;
+          nbDropCue(); nbSettleNow([], d.olds); toast('Put into ' + nbTitle(nb.n[sbT]) + '.'); return;
+        }
         if (nb.n[d.id]) nbDrop(nb, d.id);
         var into = nb.n[d.id] && nb.n[d.id].p, inBad = {};
         if (into) { inBad[into] = 1; var up = nb.n[into] && nb.n[into].p, g0 = 0; while (up && nb.n[up] && g0++ < 50) { inBad[up] = 1; up = nb.n[up].p; } }
@@ -17733,7 +17967,7 @@ V1.5
     var t = e.target, ro = nbRO(c), nb = nbOf(c), v = nbV(c);
     if (t.classList && (t.classList.contains('nb-ti') || t.classList.contains('nb-di') || t.classList.contains('nb-xi'))) {
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); nbFinishEdit(true); }
-      else if (e.key === 'Enter' && t.classList.contains('nb-ti')) { e.preventDefault(); var di = t.closest('.nb-node').querySelector('.nb-di'); if (di) di.focus(); else nbFinishEdit(true); }
+      else if (e.key === 'Enter' && t.classList.contains('nb-ti')) { e.preventDefault(); var di = t.closest('.nb-node, .nb-sbhead').querySelector('.nb-di'); if (di) di.focus(); else nbFinishEdit(true); }
       else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); nbFinishEdit(true); }
       return;
     }
@@ -17760,6 +17994,7 @@ V1.5
     if (!ne) {
       if (arrows[e.key]) { e.preventDefault(); v.x -= arrows[e.key][0] * step * 4; v.y -= arrows[e.key][1] * step * 4; nbApplyView(); }
       else if (e.key === 'Escape' && (nbSel || Object.keys(nbPick).length || Object.keys(nbLPick).length || Object.keys(nbPPick).length)) { e.preventDefault(); nbSelect(null); }
+      else if (e.key === 'Escape' && nbScope.length) { e.preventDefault(); nbSbClose(); }
       else if (!ro && (e.key === 'Delete' || e.key === 'Backspace') && nbSelIds().length) { e.preventDefault(); nbDeleteMany(nbSelIds()); }
       return;
     }

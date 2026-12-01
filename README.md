@@ -749,3 +749,16 @@ V3.11.1
 ---Several strings and pins can be coloured at once: Shift-click them to pick them, then right-click one of them and choose Colour (or remove the picked strings together).
 --Changes:
 ---Fit (for the whole board) takes in the pins too.
+
+V3.11.2
+-Dossier:
+--Additions:
+---Subcontainers: a container that always shows only its title on the board. Its corner button (or Open in its menu) opens it in a window over the board, without changing the board; click outside the window or press Escape to close it again.
+----Anything can go inside one, other subcontainers included: drop things on it, or add them while it's open. "Take out of" puts something back beside it.
+----Strings can tie to a subcontainer, but not to anything inside it (strings to something that's put inside it move to the subcontainer).
+----Its title and details are edited like a container's (double-click them on the board, or in the window's header).
+----The window fits what's inside it, and can be resized by its corner (it keeps that size).
+----Deleting a subcontainer deletes what's inside it too (Ctrl+Z brings it back).
+---Pins can go inside containers: they move with the container, hide when it's collapsed, and the container fits around them.
+--Changes:
+---Scarlet strings and pins are now an orange-red, so they're easy to tell apart from Red.
