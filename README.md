@@ -792,3 +792,26 @@ V3.11.4a
 ---Colour presets: pick any colour from a colour wheel and name it ("New colour…" at the end of any Colour menu, or New preset in the board's settings). Presets are saved to your account and show in every Colour menu (notes, containers, text, strings and pins) on all your boards. Remove one from the board's settings: things in that colour can keep it, or go back to the default colour on all your boards.
 --Changes:
 ---The switches in the board's settings show their explanation when hovered, instead of under each one.
+
+V3.11.5
+-Character Manager:
+--Additions:
+---Guided creation: hovering any dot of a trait (Attributes, Abilities, Backgrounds, Disciplines, Virtues and more) shows what that rating means, for the dots you have and the ones you don't, so you can see what raising it would get you.
+---New "Story Given" button beside Planning and Spend XP: gives the character something the story granted, for free. Raise any trait (Backgrounds too), add a Background, Discipline or path, learn a combination, or give a Merit or Flaw. Each gift asks what happened (optional), is noted in the XP log (the last one can be undone) and spends no XP. Show Progression gives Story Given dots their own colour, and marks Merits and Flaws given that way.
+---Specialties for Attributes and Abilities offer the book's suggested specialties to pick from (or type your own).
+---Right-click a field (a trait's name or dots, a specialty, a Merit or Flaw, the name and other details) to set its note, in any mode, instead of only in Free-form edit.
+---A character's picture can be added, changed or removed on their sheet in Play mode too, not only in Free-form edit.
+-Rule Book:
+--Additions:
+---Ctrl + scroll wheel zooms in and out.
+---Shift + scroll wheel turns pages (the scroll wheel alone still just scrolls the page).
+---A section picked from the index, or from a sheet's right-click menu, is highlighted on the page (briefly pulsing), and the page scrolls to it. A text search highlights every match on the page.
+---With Discipline Homebrew on, the core rulebook's System text for Potence, Celerity and Fortitude (the rules for levels 1 to 5 that the homebrew replaces) is covered, and so is their "6+" text about the generic progression the homebrew drops (also where it carries over to the next page). A button shows the homebrew levels in a pop-up over the page, which closes with a click outside it or Escape, and can also show the book's own text on that page.
+-Skirmish Map:
+--Fixes:
+---Fog of war no longer gets slower and slower as tokens explore a map with many floors: opening doors, going up and down floors and dropping tokens stay quick however much has been seen. What's been seen is painted onto the fog only as it's new (instead of all of it again each time), and the last few floors looked at are kept ready.
+---"Show on map" in the tracker now switches to the floor the actor's token is on.
+---Measurements are drawn over the fog of war (players' fog and the host's Token view), so their line and label can be read the whole way, also where they cross unseen parts of the map.
+--Changes:
+---Measurements stay readable however far the map is zoomed out: their line and label grow so they keep a usable size on screen.
+---With Token view on, the host's click on another token only switches the view to it; a second click starts a measurement.

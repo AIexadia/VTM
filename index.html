@@ -2828,6 +2828,33 @@ input[type="range"]::-moz-range-track { height: 6px; border-radius: 999px; backg
 input[type="range"]::-moz-range-progress { height: 6px; border-radius: 999px; background: var(--accent); }
 input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--accent), 0 2px 6px rgba(0, 0, 0, 0.35); }
 input[type="range"]:disabled { opacity: 0.5; cursor: default; }
+/* Story Given: free gifts from the story (their own colour in Show Progression and the XP log) */
+:root { --sgc: #4fbf86; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --sgc: #1f8a55; } }
+:root[data-theme="light"] { --sgc: #1f8a55; }
+.dot.pg-s::before { background: var(--sgc); border-color: var(--sgc); }
+.xp-log .amt.sg { color: var(--sgc); }
+.cm-tag.sg-tag { color: var(--sgc); border-color: var(--sgc); }
+.btn.toggle.sg-btn[aria-pressed="true"] { background: var(--sgc); border-color: var(--sgc); color: #0b1a12; }
+/* Rule Book: the section asked for, highlighted on the page */
+.rules-tl span.rl-hl { background: rgba(255, 196, 0, 0.42); border-radius: 3px; box-shadow: 0 0 0 3px rgba(255, 196, 0, 0.42); animation: rlHl 1.6s ease-out 2; }
+@keyframes rlHl { 0% { background: rgba(255, 196, 0, 0.85); box-shadow: 0 0 0 6px rgba(255, 196, 0, 0.6); } 100% { background: rgba(255, 196, 0, 0.42); box-shadow: 0 0 0 3px rgba(255, 196, 0, 0.42); } }
+/* Rule Book: the book's text the table's homebrew replaces, covered (with a button to read the homebrew) */
+.rl-hb { position: absolute; z-index: 3; background: #17121a; border-radius: 6px; box-shadow: 0 0 0 1px rgba(0,0,0,0.5), 0 3px 10px rgba(0,0,0,0.35); display: flex; align-items: center; justify-content: center; line-height: 1.3;
+  background-image: repeating-linear-gradient(135deg, rgba(255,255,255,0.035) 0 10px, transparent 10px 20px); }
+.rl-hbbtn { font: 600 0.9rem/1.3 var(--font-body, serif); padding: 8px 14px; border-radius: 8px; border: 1px solid var(--accent, #9b2c3a); background: rgba(155, 44, 58, 0.25); color: #f3e9ef; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; max-width: 90%; }
+.rl-hbbtn:hover { background: rgba(155, 44, 58, 0.45); }
+.rl-hbnote { border: 0; background: none; cursor: pointer; padding: 6px; }
+.rl-hbtag, .rl-hbnote { font: 700 0.7rem/1 var(--font-data, monospace); letter-spacing: 0.06em; text-transform: uppercase; color: #e6c46a; }
+.rl-hbpop { position: absolute; z-index: 5; overscroll-behavior: contain; width: min(420px, calc(100% - 16px)); max-height: 70%; overflow: auto; text-align: left; line-height: 1.4; padding: 12px 14px; border-radius: 10px;
+  background: var(--surface, #1d1a22); color: var(--fg, #eee); border: 1px solid var(--line-strong, #555); border-left: 3px solid var(--accent, #9b2c3a); box-shadow: 0 14px 34px rgba(0,0,0,0.5); font-family: var(--font-body, serif); }
+.rl-hbhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.rl-hbx { border: 0; background: none; color: var(--muted, #aaa); font-size: 1.3rem; cursor: pointer; line-height: 1; }
+.rl-hbintro { margin: 0 0 8px; color: var(--muted, #aaa); font-size: 0.85rem; }
+.rl-hblv { margin: 0 0 8px; } .rl-hblv b { color: var(--accent-text, #e46); } .rl-hblv p { margin: 2px 0 0; font-size: 0.9rem; }
+.rl-hbbook { margin-top: 4px; border: 0; background: none; color: var(--muted, #aaa); text-decoration: underline; cursor: pointer; padding: 0; font: inherit; font-size: 0.82rem; }
+/* With fog on, measurements are drawn over it (in the fog's top layer) instead of under it */
+.sm-svg.sm-meas-hi .sm-meas-ly, .sm-svg.sm-meas-hi .sm-lbls .sm-lbl-meas { display: none; }
 </style>
 <!-- CHARACTERS-MODULE:END css -->
 
@@ -8001,7 +8028,7 @@ V1.5
     var b = mk('button', cls || 'rl-chip'); b.type = 'button';
     b.appendChild(document.createTextNode(n.t.replace(/\s+/g, ' ')));
     b.appendChild(mk('small', '', (n.x ? n.x + ' \u00b7 ' : '') + lab(n.p)));
-    b.addEventListener('click', function () { go(n.p, true); });
+    b.addEventListener('click', function () { go(n.p, true, n.t); });
     if (kidsOf(n).length && cls !== 'rl-head') {
       var w = mk('span', 'rl-more', '\u203a'); w.title = 'List what is inside ' + n.t; w.setAttribute('role', 'button');
       w.addEventListener('click', function (e) { e.stopPropagation(); commit(queryEl.value.trim()); queryEl.value = n.t; commit(n.t); renderIndex(); resultsEl.scrollTop = 0; queryEl.focus(); });
@@ -8053,7 +8080,7 @@ V1.5
       th.slice(0, 40).forEach(function (r) {
         var b = mk('button', 'rl-term'); b.type = 'button';
         b.appendChild(document.createTextNode(r[0])); b.appendChild(mk('small', '', lab(r[1])));
-        b.addEventListener('click', function () { go(r[1], true); });
+        b.addEventListener('click', function () { go(r[1], true, r[0]); });
         tc.appendChild(b);
       });
       tg.appendChild(tc); box.appendChild(tg);
@@ -8082,7 +8109,7 @@ V1.5
             var b = mk('button', 'rl-hit'); b.type = 'button';
             b.appendChild(mk('b', '', lab(r.p) + (r.n > 1 ? ' \u00b7 ' + r.n + ' matches' : '')));
             var sn = mk('span'); snippet(sn, r); b.appendChild(sn);
-            b.addEventListener('click', function () { go(r.p, true); });
+            b.addEventListener('click', function () { go(r.p, true, q, true); });
             xg.appendChild(b);
           });
           box.appendChild(xg);
@@ -8217,7 +8244,7 @@ V1.5
       var b = mk('button', 'rl-hit'); b.type = 'button';
       b.appendChild(mk('b', '', lab(r.p) + (r.n > 1 ? ' \u00b7 ' + r.n + ' matches' : '')));
       var sn = mk('span'); exSnippet(sn, r); b.appendChild(sn);
-      b.addEventListener('click', function () { go(r.p, true); });
+      b.addEventListener('click', function () { go(r.p, true, q, true); });
       g.appendChild(b);
     });
     box.appendChild(g);
@@ -8358,7 +8385,9 @@ V1.5
     $('rulesPrev').disabled = !pdf || cur <= 1;
     $('rulesNext').disabled = !pdf || cur >= total;
   }
-  function go(p, toView) {
+  var hlNext = '', hlAll = false, goEnd = false;   // what to highlight on the next page drawn (all its matches, or the heading)
+  function go(p, toView, hl, all) {
+    hlNext = hl ? String(hl) : ''; hlAll = !!all;
     cur = pdf ? clamp(p) : Math.max(1, p | 0);
     cfg.page = cur; save(); updateBar();
     if (toView) $('rulesBack').setAttribute('data-view', 'page');
@@ -8366,7 +8395,7 @@ V1.5
     draw();
   }
   function draw() {
-    var my = ++token;
+    var my = ++token, myHl = !!hlNext;   // a highlight scrolls to itself once the words are there
     pdf.getPage(cur).then(function (page) {
       if (my !== token) return;
       var b = page.getViewport({ scale: 1 }), avail = Math.max(240, pane.clientWidth - 24);
@@ -8379,7 +8408,7 @@ V1.5
       canvas.style.width = Math.floor(vp.width / dpr) + 'px'; canvas.style.height = Math.floor(vp.height / dpr) + 'px';
       canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'Rulebook page ' + shown(cur));
       task = page.render({ canvasContext: ctx, viewport: vp });
-      task.promise.then(function () { pane.scrollTop = 0; }, function () {});
+      task.promise.then(function () { if (!myHl) { pane.scrollTop = goEnd ? pane.scrollHeight : 0; goEnd = false; } }, function () {});
       // selectable text on top of the page image (so it can be copied)
       var tv = page.getViewport({ scale: css }), tw = Math.floor(vp.width / dpr), th = Math.floor(vp.height / dpr);
       page.getTextContent().then(function (tc) {
@@ -8387,11 +8416,97 @@ V1.5
         tlayer.textContent = ''; tlayer.style.setProperty('--scale-factor', String(css)); tlayer.style.width = tw + 'px'; tlayer.style.height = th + 'px';
         if (!window.pdfjsLib.renderTextLayer) return;
         var rt = window.pdfjsLib.renderTextLayer({ textContentSource: tc, container: tlayer, viewport: tv, textDivs: [] });
-        rt.promise.then(function () { if (my === token) { var eoc = document.createElement('div'); eoc.className = 'eoc'; tlayer.appendChild(eoc); } }, function () {});
+        rt.promise.then(function () { if (my === token) { var eoc = document.createElement('div'); eoc.className = 'eoc'; tlayer.appendChild(eoc); hbCover(); markHl(); } }, function () {});
       }).catch(function () {});
     }).catch(function () {});
   }
   var effZoom = 1;
+  /* ---- the table's homebrew over the book (Settings > Rules > Discipline Homebrew) ---- */
+  var hbShowBook = {};   // pages where the book's own text was asked for (until the Rule Book is closed)
+  function spFs(e) { var m = String(e.style.fontSize).match(/([\d.]+)px/); return m ? +m[1] : 0; }   // its size on the page (pdf.js writes calc(var(--scale-factor) * Npx))
+  var HB_FIRST6 = { Celerity: 'Projectile', Fortitude: 'Personal Armor', Potence: 'Imprint' };   // the first elder power after each "6+" part
+  function hbCover() {
+    [].slice.call(wrap.querySelectorAll('.rl-hb, .rl-hbpop')).forEach(function (e) { e.remove(); });
+    var H = window.vtmHB; if (!H || !H.on() || bk.id !== 'core' || hbShowBook[cur]) return;
+    var sp = [].slice.call(tlayer.querySelectorAll('span')).filter(function (e) { return !e.children.length && e.textContent.trim(); });
+    var fs = spFs, tx = function (i) { return sp[i] ? sp[i].textContent.trim() : ''; };
+    var body = 0, cnt = {}; sp.forEach(function (e) { var f = fs(e); cnt[f] = (cnt[f] || 0) + 1; if (!body || cnt[f] > cnt[body]) body = f; });   // the usual text size
+    var head = function (i) { return fs(sp[i]) >= body * 1.2; };   // a heading (power names are a little bigger than the text)
+    Object.keys(H.data).forEach(function (d) {
+      var hd = -1, big = 0, six = -1, eld = -1;
+      sp.forEach(function (e, i) { var t = tx(i); if (t === d && fs(e) > big) { big = fs(e); hd = i; } if (head(i) && t.indexOf(d) === 0 && /6\+?$/.test(t)) six = i; if (head(i) && t.slice(-HB_FIRST6[d].length) === HB_FIRST6[d]) eld = i; });
+      var segs = [], a;
+      if (hd >= 0) { for (a = hd + 1; a < sp.length && !/^System:/.test(tx(a)); a++) if (head(a)) { a = sp.length; break; } if (a < sp.length) { var z = a + 1; while (z < sp.length && !head(z)) z++; segs.push([a, z]); } }
+      if (six >= 0) { var a6 = six + 1; while (a6 < sp.length && head(a6)) a6++; var z6 = a6; while (z6 < sp.length && !head(z6)) z6++; while (z6 > a6 && /^[•\s]*$/.test(tx(z6 - 1))) z6--; if (z6 > a6) segs.push([a6, z6]); }   // the "6+" text, past its heading ("Celerity 6" "+")
+      else if (eld >= 0) {   // the "6+" text carried over from the page before: what's above its first power
+        var s0 = 0; while (s0 < eld && fs(sp[s0]) < body * 0.95) s0++;   // past the running header and page number
+        var e0 = eld; while (e0 > s0 && /^[•\s]*$/.test(tx(e0 - 1))) e0--;
+        if (e0 > s0 && !sp.slice(s0, e0).some(function (e, k) { return head(s0 + k); })) segs.push([s0, e0]);
+      }
+      segs.forEach(function (sg, si) { hbPanel(d, sp, sg[0], sg[1], si === 0); });
+    });
+  }
+  function hbPanel(d, sp, a, z, btn) {
+    var wr = wrap.getBoundingClientRect(), mid = wr.width / 2, cols = {};
+    for (var j = a; j < z; j++) {
+      var r = sp[j].getBoundingClientRect(); if (!r.width || spFs(sp[j]) < 9) continue;
+      var x0 = r.left - wr.left, y0 = r.top - wr.top, k = (x0 + r.width / 2) < mid ? 'l' : 'r', b = cols[k] || (cols[k] = [x0, y0, x0 + r.width, y0 + r.height]);
+      b[0] = Math.min(b[0], x0); b[1] = Math.min(b[1], y0); b[2] = Math.max(b[2], x0 + r.width); b[3] = Math.max(b[3], y0 + r.height);
+    }
+    Object.keys(cols).forEach(function (k, n) {
+      var b = cols[k], pad = 4, el = mk('div', 'rl-hb');
+      el.style.left = (b[0] - pad) + 'px'; el.style.top = (b[1] - pad) + 'px'; el.style.width = (b[2] - b[0] + pad * 2) + 'px'; el.style.height = (b[3] - b[1] + pad * 2) + 'px';
+      if (n === 0 && btn && b[3] - b[1] > 24) {
+        var bt = mk('button', 'rl-hbbtn'); bt.type = 'button';
+        bt.appendChild(mk('span', 'rl-hbtag', 'Homebrew')); bt.appendChild(document.createTextNode(' Show ' + d + ' levels 1 to 5'));
+        bt.title = 'Your table plays ' + d + ' by its own rules (Settings > Rules > Discipline Homebrew). Show them.';
+        bt.addEventListener('click', function (e) { e.stopPropagation(); hbPop(d, el); });
+        el.appendChild(bt);
+      } else {
+        var nb = mk('button', 'rl-hbnote', 'Homebrew'); nb.type = 'button'; nb.title = 'Covered by your table\'s ' + d + ' homebrew. Show it.';
+        nb.addEventListener('click', function (e) { e.stopPropagation(); hbPop(d, el); }); el.appendChild(nb);
+      }
+      wrap.appendChild(el);
+    });
+  }
+  function hbPop(d, at) {
+    [].slice.call(wrap.querySelectorAll('.rl-hbpop')).forEach(function (e) { e.remove(); });
+    var X = window.vtmHB.data[d], pop = mk('div', 'rl-hbpop'); pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', d + ' (homebrew)');
+    var hd = mk('div', 'rl-hbhead'); hd.appendChild(mk('b', '', d + ' (homebrew)'));
+    var x = mk('button', 'rl-hbx', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.addEventListener('click', function () { pop.remove(); }); hd.appendChild(x); pop.appendChild(hd);
+    pop.appendChild(mk('p', 'rl-hbintro', X.intro));
+    X.lv.map(function (v, i) { return [i + 1, v[0], v[1]]; }).concat(X.extra ? [X.extra] : []).forEach(function (v) {
+      var r = mk('div', 'rl-hblv'); r.appendChild(mk('b', '', '•'.repeat(v[0]) + ' ' + v[1])); r.appendChild(mk('p', '', v[2])); pop.appendChild(r);
+    });
+    var bb = mk('button', 'rl-hbbook', 'Show the book’s text on this page'); bb.type = 'button';
+    bb.addEventListener('click', function () { hbShowBook[cur] = 1; hbCover(); });
+    pop.appendChild(bb);
+    pop.style.left = Math.max(8, Math.min(parseFloat(at.style.left), wrap.clientWidth - 440)) + 'px'; pop.style.top = Math.max(8, parseFloat(at.style.top)) + 'px';
+    pop.addEventListener('click', function (e) { e.stopPropagation(); });
+    wrap.appendChild(pop);
+    var shut = function () { pop.remove(); document.removeEventListener('pointerdown', out, true); document.removeEventListener('keydown', esc, true); };
+    var out = function (e) { if (!pop.contains(e.target)) shut(); };
+    var esc = function (e) { if (e.key === 'Escape' && pop.isConnected) { e.stopPropagation(); e.preventDefault(); shut(); } };
+    setTimeout(function () { document.addEventListener('pointerdown', out, true); document.addEventListener('keydown', esc, true); }, 0);
+    x.onclick = shut;
+  }
+  /* The section asked for, highlighted: the words on the page (its biggest, so the heading over a mention), or every match
+     of a search. Spans that only hold part of it are marked too. */
+  function hlNorm(x) { return norm(String(x)).replace(/[‘’']/g, "'").replace(/[^a-z0-9']+/g, ' ').trim(); }
+  function markHl() {
+    var want = hlNorm(hlNext), all = hlAll; hlNext = ''; if (!want || !tlayer) return;
+    var sp = [].slice.call(tlayer.querySelectorAll('span')).filter(function (e) { return !e.children.length; }), txt = '', at = [];
+    sp.forEach(function (e, i) { var t = hlNorm(e.textContent); if (!t) return; if (txt) txt += ' '; at.push([txt.length, txt.length + t.length, i]); txt += t; });
+    var found = [], from = 0, k;
+    while ((k = txt.indexOf(want, from)) >= 0) { found.push(k); from = k + 1; }
+    if (!found.length) { var ws = want.split(' ').filter(function (w) { return w.length > 2; }); ws.forEach(function (w) { var j = 0, q; while ((q = txt.indexOf(w, j)) >= 0) { found.push(q); j = q + 1; } }); all = true; want = ''; }
+    var runs = found.map(function (k0) { var len = want ? want.length : (txt.slice(k0).match(/^[a-z0-9']+/) || [''])[0].length; return at.filter(function (a) { return a[1] > k0 && a[0] < k0 + len; }).map(function (a) { return sp[a[2]]; }); }).filter(function (r) { return r.length; });
+    if (!runs.length) { pane.scrollTop = 0; return; }
+    if (!all) { var fs = function (r) { return spFs(r[0]); }; runs.sort(function (a, b) { return fs(b) - fs(a); }); runs = [runs[0]]; }
+    runs.forEach(function (r) { r.forEach(function (e) { e.classList.add('rl-hl'); }); });
+    var first = runs[0][0], pr = pane.getBoundingClientRect(), er = first.getBoundingClientRect();
+    pane.scrollTop = Math.max(0, pane.scrollTop + er.top - pr.top - pane.clientHeight * 0.3);
+  }
   var FITS = { width: ['Width', 'Fit to width (click: fit to height)'], height: ['Height', 'Fit to height (click: back to your own zoom)'], manual: ['Zoom', 'Your own zoom (click: fit to width)'] };
   function fitBtn() { var f = FITS[cfg.fit]; $('rulesFit').textContent = f[0]; $('rulesFit').title = f[1]; $('rulesFit').setAttribute('aria-label', f[1]); }
   function zoom(f) { cfg.zoom = Math.max(0.4, Math.min(4, f)); cfg.fit = 'manual'; save(); fitBtn(); if (pdf) draw(); }
@@ -8436,7 +8551,7 @@ V1.5
     if (!pdf) restore(); else draw();
     queryEl.focus();
   }
-  function close() { $('rulesPop').hidden = true; $('rulesBack').hidden = true; $('rulesBtn').focus(); }
+  function close() { hbShowBook = {}; $('rulesPop').hidden = true; $('rulesBack').hidden = true; $('rulesBtn').focus(); }
   function applyShow() { $('rulesBtn').hidden = !cfg.show; $('rulesSep').hidden = !cfg.show; $('modRules').checked = cfg.show; if (!cfg.show && !$('rulesBack').hidden) close(); }
   function init() {
     pane = $('rulesPane'); resultsEl = $('rulesResults'); queryEl = $('rulesQuery');
@@ -8464,6 +8579,19 @@ V1.5
     $('rulesClose').addEventListener('click', close);
     $('rulesToIndex').addEventListener('click', function () { $('rulesBack').setAttribute('data-view', 'index'); queryEl.focus(); });
     $('rulesPrev').addEventListener('click', function () { go(cur - 1, false); });
+    /* The wheel: Ctrl zooms, Shift turns the page (the wheel alone just scrolls). Not over the homebrew pop-up. */
+    var wheelT = 0, wheelAcc = 0;
+    pane.addEventListener('wheel', function (e) {
+      if (!pdf || !canvas || (e.target.closest && e.target.closest('.rl-hbpop'))) return;
+      if (e.ctrlKey || e.metaKey) { e.preventDefault(); var now = Date.now(); if (now - wheelT < 60) return; wheelT = now; zoom(effZoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12)); return; }
+      if (!e.shiftKey) { wheelAcc = 0; return; }
+      var dd = e.deltaY || e.deltaX; if (!dd) return;   // Shift + wheel comes as sideways scrolling in some browsers
+      e.preventDefault();
+      if (Date.now() - wheelT < 300) return;   // one page per flick (trackpads send many)
+      wheelAcc += Math.abs(dd); if (wheelAcc < 30) return;
+      wheelAcc = 0; wheelT = Date.now();
+      if (dd > 0 && cur < total) go(cur + 1, false); else if (dd < 0 && cur > 1) go(cur - 1, false);
+    }, { passive: false });
     $('rulesNext').addEventListener('click', function () { go(cur + 1, false); });
     $('rulesZoomIn').addEventListener('click', function () { zoom(effZoom * 1.25); });
     $('rulesZoomOut').addEventListener('click', function () { zoom(effZoom / 1.25); });
@@ -8499,7 +8627,7 @@ V1.5
   }
   init();
   window.vtmRules = { open: open, close: close, go: function (p) { go(p, true); }, index: RAW };   // CHARACTERS-MODULE: index for page links
-  window.vtmRules.go = function (p, id) { useBook(id || 'core'); go(p, true); };   // a page of another book: go(page, 'lotc')
+  window.vtmRules.go = function (p, id, hl) { useBook(id || 'core'); go(p, true, hl); };   // hl: words to highlight on it   // a page of another book: go(page, 'lotc')
   window.vtmRules.books = BOOKS.map(function (b) { return { id: b.id, name: b.name, off: b.off, pk: b.pk, url: b.url, index: b.raw }; });
 })();
 </script>
@@ -8566,6 +8694,29 @@ V1.5
   };
   /* These Abilities take a specialty from the first dot (V20). Everything else needs 4 dots. */
   var SPEC_ANY = ['abil.expression', 'abil.crafts', 'abil.performance', 'abil.academics', 'abil.law', 'abil.science', 'abil.technology'];
+  /* The V20 core rulebook's suggested specialties (pick one, or type your own). */
+  var SPEC_BOOK = {
+    strength: ['Never Lets Go', 'Powerful Arms', 'Reserves of Strength', 'Vicious'], dexterity: ['Precise', 'Swift', 'Feline Grace', 'Lightning Reflexes'],
+    stamina: ['Tireless', 'Determined', 'Tough as Nails', 'Vigorous'], charisma: ['Graceful', 'Smooth Talker', 'Forceful', 'Urbane', 'Witty', 'Eloquent', 'Hustler'],
+    manipulation: ['Persuasive', 'Seductive', 'Well-Reasoned', 'Misdirection', 'Conjurer of "Facts"'], appearance: ['Unconventional Looks', 'Photogenic', 'Fashion Sense', 'Unforgettable Face', 'Memorable Pose'],
+    perception: ['Attentive', 'Insightful', 'Careful', 'Discerning', 'Tactical'], intelligence: ['Book Knowledge', 'Creative', 'Analytical', 'Problem Solver', 'Subject Authority'],
+    wits: ['Getting the Jump on Others', 'Witty Bon Mots', 'Changes in Strategy', 'Ambushes'],
+    alertness: ['Noises', 'Eavesdropping', 'Fine Details', 'Hidden Weapons', 'Crowds', 'Forests', 'Animals'], athletics: ['Swimming', 'Rock Climbing', 'Acrobatics', 'Dancing', 'Parkour'],
+    awareness: ['Ghostly Activity', 'Mystical Objects', 'Someone\'s In My Head', 'Debunking'], brawl: ['Dirty Fighting', 'Strikes', 'Throws', 'Submission Holds'],
+    empathy: ['Emotions', 'Insight', 'Motives', 'Gaining Trust'], expression: ['Acting', 'Poetry', 'Fiction', 'Impromptu', 'Conversation', 'Social Media'],
+    intimidation: ['Veiled Threats', 'Pulling Rank', 'Physical Coercion', 'Blackmail', 'Internet'], leadership: ['Oratory', 'Compelling', 'Friendly', 'Open', 'Noble', 'Military', 'Multimedia'],
+    streetwise: ['Fencing', 'Illegal Drugs', 'Illegal Weapons', 'Free Wifi', 'Gangs', 'Being On the Guest List', 'Local Slang'], subterfuge: ['Seduction', 'Impeccable Lies', 'Feigning Mortality', 'The Long Con'],
+    animalken: ['Dogs', 'Attack Training', 'Big Cats', 'Horses', 'Farm Animals', 'Falconry'], crafts: ['Pottery', 'Sewing', 'Home Repair', 'Carpentry', 'Appraisal', 'Carburetors'],
+    drive: ['Off-Road', 'Motorcycles', 'High Speed', 'Heavy Traffic', 'Avoiding Traffic Cops'], etiquette: ['At Elysium', 'Business', 'High Society', 'Sabbat Protocol'],
+    firearms: ['Fast-Draw', 'Gunsmithing', 'Pistols', 'Marksmanship', 'Revolvers', 'Shotguns'], larceny: ['Safecracking', 'Misdirection', 'Lockpicking', 'Hotwiring', 'Pickpocketing'],
+    melee: ['Knives', 'Swords', 'Improvised Weaponry', 'Riposte', 'Disarms'], performance: ['Dancing', 'Singing', 'Rock and Roll', 'Acting', 'Guitar Solos', 'Drunken Karaoke'],
+    stealth: ['Hiding', 'Silent Movement', 'Shadowing', 'Crowds'], survival: ['Tracking', 'Woodlands', 'Jungle', 'Street Life', 'Hunting', 'Urban Exploration'],
+    academics: ['Poststructuralism', 'Impressionist Painting', 'Imperial Rome', 'Color Theory', 'Linguistics'], computer: ['The YouTubes', 'Computer Languages', 'Internet', 'Database Administration', 'HCI', 'Viruses'],
+    finance: ['Stock Market', 'Laundering', 'Appraisal', 'Foreign Currencies', 'Accounting', 'Fencing', 'Corporations', 'Federal Bailouts'], investigation: ['Forensics', 'Shadowing', 'Search', 'Discolorations', 'Database Research'],
+    law: ['Criminal', 'Suits', 'Courtroom Protocol', 'Contracts', 'Police Procedure', 'The Traditions', 'The Code of Milan'], medicine: ['Organ Transplants', 'Emergency Care', 'Poison Treatments', 'Pathology', 'Pharmaceuticals', 'The Kindred Condition'],
+    occult: ['Kindred Lore', 'Rituals', 'Infernalism', 'Witches', 'Noddist Lore'], politics: ['City', 'State', 'Federal', 'Bureaucracy', 'Dogma', 'Radical', 'Camarilla'],
+    science: ['Chemistry', 'Biology', 'Geology', 'Physics', 'Astronomy'], technology: ['Telecom', 'Computers', 'Security', 'Communications', 'Improvised Solutions', 'Industrial Espionage']
+  };
   var LABELS = {};
   [ATTR_GROUPS, ABIL_GROUPS].forEach(function (G) { Object.keys(G).forEach(function (g) { G[g].forEach(function (l) { LABELS[keyOf(l)] = l; }); }); });
 
@@ -9199,13 +9350,13 @@ V1.5
   }
   function noteBtn(c, key, label, ed) {
     var t = noteTarget(c, key), txt = t ? t.get() : '';
-    if (!txt && !ed) return '';
+    if (!txt && !ed) return '<span class="note-anchor" hidden data-key="' + esc(key) + '" data-label="' + esc(label) + '"></span>';   // right-click the field to add one
     return '<button type="button" class="note-btn' + (txt ? ' has' : '') + (ed ? ' ed' : '') + '" data-act="note" data-key="' + esc(key) + '" data-label="' + esc(label) + '"' + (ed ? ' data-ed="1"' : '') + (txt ? ' data-note="' + esc(txt) + '"' : '') +
       ' aria-label="' + (txt ? 'Note on ' : 'Add a note to ') + esc(label) + '">' + NOTE_SVG + '</button>';
   }
 
   /* ================= RENDER HELPERS ================= */
-  var xpMode = false, planMode = false;
+  var xpMode = false, storyMode = false, planMode = false;   // storyMode: Story Given (free raises, noted in the XP log)
   var tabEdit = {};
   var discShowAll = false;
   /* Show Progression (Sheet tab): where a trait's dots came from, counted up from the bottom in this order.
@@ -9215,9 +9366,10 @@ V1.5
   function detLost(c, p) { return sum((c.xp && c.xp.log) || [], function (e) { return e.type === 'det' && e.p === p ? Math.max(0, (+e.from || 0) - (+e.to || 0)) : 0; }); }
   function progOf(c, p) {
     var v = val(c, p), fb = fbOf(c, p), xp = 0;
-    ((c.xp && c.xp.log) || []).forEach(function (e) { if (e.type === 'spend' && e.p === p) xp += Math.max(0, (+e.to || 0) - (+e.from || 0)); });
-    var base = Math.max(0, v - fb - xp), f = Math.min(fb, v - base);
-    return { base: base, fb: f, xp: Math.min(xp, v - base - f) };
+    var sg = 0;
+    ((c.xp && c.xp.log) || []).forEach(function (e) { var d = e.p === p ? Math.max(0, (+e.to || 0) - (+e.from || 0)) : 0; if (e.type === 'spend') xp += d; else if (e.type === 'story') sg += d; });
+    var base = Math.max(0, v - fb - xp - sg), f = Math.min(fb, v - base), x = Math.min(xp, v - base - f);
+    return { base: base, fb: f, xp: x, sg: Math.min(sg, v - base - f - x) };   // Story Given dots on top (they go first if it's lowered)
   }
   function dotsHTML(c, p, live) {
     var v = val(c, p), max = maxFor(c, p), f = creating(c) ? fbOf(c, p) : 0, h = '';
@@ -9225,10 +9377,12 @@ V1.5
     var pl = planMode && c.mode === 'play' && activeTab() === 'sheet' ? v + planCount(c, p) : v;   // planned dots, while Planning is on
     max = Math.max(max, v);
     var tipAll = live ? '' : traitDotTip(c, p);   // every dot shows what the current rating means
+    var tipEach = live && creating(c);   // guided creation: each dot shows what that rating would mean
     for (var i = 1; i <= max; i++) {
-      var cls = 'dot' + (i <= v ? ' on' : i <= pl ? ' pl' : '') + (pg ? (i > v ? '' : i <= pg.base ? ' pg-b' : i <= pg.base + pg.fb ? ' fb' : ' pg-x') : (i <= v && i > v - f ? ' fb' : ''));
+      var cls = 'dot' + (i <= v ? ' on' : i <= pl ? ' pl' : '') + (pg ? (i > v ? '' : i <= pg.base ? ' pg-b' : i <= pg.base + pg.fb ? ' fb' : i <= pg.base + pg.fb + pg.xp ? ' pg-x' : ' pg-s') : (i <= v && i > v - f ? ' fb' : ''));
       var dg = !live && i <= v && kind(p) === 'disc' ? split(p)[1] : '', tt = '';   // a learned Discipline dot: hover for the level, click to read it
-      h += live ? '<button type="button" class="' + cls + '" data-n="' + i + '" aria-label="' + i + '"></button>' :
+      var te = tipEach ? (kind(p) === 'disc' ? discDotTip(c, split(p)[1], i) : traitDotTip(c, p, i)) : '';
+      h += live ? '<button type="button" class="' + cls + '" data-n="' + i + '" aria-label="' + i + '"' + (te ? ' data-sum="' + esc(te) + '"' : '') + '></button>' :
         dg ? '<span class="' + cls + ' disc-go" role="button" tabindex="0" data-act="discGo" data-d="' + esc(dg) + '" data-n="' + i + '" data-sum="' + esc(discDotTip(c, dg, i)) + '" aria-label="' + esc(dg + ' level ' + i + ': open on the Disciplines tab') + '"></span>' :
         (tt = tipAll) ? '<span class="' + cls + ' dot-tip" data-sum="' + esc(tt) + '"></span>' : '<span class="' + cls + '"></span>';
     }
@@ -9241,7 +9395,8 @@ V1.5
     if (k !== 'attr' && k !== 'abil') return '';
     var s = c.spec[p] || '', lbl = labelOf(c, p) + ' specialty';
     if (specAllowed(c, p) || (ctx.edit && s)) {
-      if (ctx.text) return '<span class="spec-row"><input class="spec" data-spec="' + esc(p) + '" value="' + esc(s) + '" placeholder="Specialty" aria-label="' + esc(lbl) + '">' + noteBtn(c, 'spec.' + p, lbl, ctx.notes) + '</span>';
+      var sl = SPEC_BOOK[split(p)[1]], dl = sl ? 'dl-spec-' + split(p)[1] : '';   // the book's suggestions, to pick from (or type your own)
+      if (ctx.text) return '<span class="spec-row"><input class="spec" data-spec="' + esc(p) + '" value="' + esc(s) + '" placeholder="Specialty" aria-label="' + esc(lbl) + '"' + (dl ? ' list="' + dl + '"' : '') + '>' + (dl ? '<datalist id="' + dl + '">' + sl.map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist>' : '') + noteBtn(c, 'spec.' + p, lbl, ctx.notes) + '</span>';
       return s ? '<small>' + esc(s) + noteBtn(c, 'spec.' + p, lbl, false) + '</small>' : '';
     }
     return '';
@@ -9429,7 +9584,7 @@ V1.5
   /* Combination Disciplines (Lore of the Clans): learned ones, planned ones (Planning on), and the way to add, learn or plan one. */
   function comboBlock(c, ctx) {
     var ks = Object.keys(combosOf(c)).sort(), pl = planMode ? planOf(c).filter(function (e) { return kind(e.p) === 'combo'; }).map(function (e) { return split(e.p)[1]; }) : [];
-    var add = ctx.edit || xpMode || planMode;
+    var add = ctx.edit || xpMode || planMode || storyMode;
     if (!ks.length && !pl.length && !add) return '';
     var h = '<div class="combo-box" data-pv="sec:sheet:combos"><h4 class="combo-h">Combination Disciplines</h4>';
     function line(n, tag) {
@@ -9439,7 +9594,7 @@ V1.5
     ks.forEach(function (n) { h += line(n, ''); });
     pl.forEach(function (n) { if (ks.indexOf(n) < 0) h += line(n, ' <span class="cm-tag plan">planned</span>'); });
     if (!ks.length && !pl.length) h += '<p class="muted small" style="margin:0">None yet.</p>';
-    if (add) h += '<div class="add"><button type="button" class="btn small" data-act="comboPick">' + (ctx.edit ? 'Add combination' : planMode ? 'Plan a combination' : 'Learn a combination') + '</button></div>';
+    if (add) h += '<div class="add"><button type="button" class="btn small" data-act="comboPick">' + (ctx.edit ? 'Add combination' : planMode ? 'Plan a combination' : storyMode ? 'Give a combination' : 'Learn a combination') + '</button></div>';
     return h + '</div>';
   }
   function bgCol(c, ctx, opts) {
@@ -9447,7 +9602,7 @@ V1.5
     var ks = Object.keys(c.bg);
     if (opts.all) BACKGROUNDS.forEach(function (b) { if (ks.indexOf(b) < 0) ks.push(b); });
     ks = ks.filter(function (b) { return !thinBgBlocked(c, b); });   // Thin Blood: no Generation or Status
-    if (!opts.all && !ctx.edit) ks = ks.filter(function (b) { return c.bg[b] > 0; });
+    if (!opts.all && !ctx.edit && !(storyMode && c.mode === 'play')) ks = ks.filter(function (b) { return c.bg[b] > 0; });   // Story Given: a new one shows at 0, to raise
     ks.sort();
     if (!ks.length) h += '<p class="muted small">No Backgrounds.</p>';
     ks.forEach(function (b) {
@@ -9511,13 +9666,15 @@ V1.5
         var nb = noteBtn(c, 'arr:' + k + ':' + m.id, m.name || label.slice(0, -1), editable);
         var bm = mfFind(k, m.name), mk = bm ? ' <span class="cm-tag" title="' + bm.kind + ' ' + label.slice(0, -1).toLowerCase() + ', ' + mfCost(bm) + ' in the book">' + bm.kind + '</span>' : '';
         if (editable) h += '<div class="row-ed" data-pv="i:' + k + ':' + esc(m.id) + '"' + (sumFor(c, k, m.name, m) ? ' data-sum="' + esc(sumFor(c, k, m.name, m)) + '"' : '') + '><input data-f="' + k + '.' + i + '.name" value="' + esc(m.name) + '" placeholder="Name (pick from the book or type)" list="dl-' + k + '" aria-label="' + label + ' name"><input type="number" min="1" max="7" data-f="' + k + '.' + i + '.cost" data-num data-rr value="' + esc(m.cost) + '" aria-label="Points">' + nb + '<button type="button" class="x-btn" data-act="rmArr" data-k="' + k + '" data-i="' + i + '" aria-label="Remove">×</button></div>';
-        else h += '<div class="trait" data-pv="i:' + k + ':' + esc(m.id) + '"><span class="tn"><span class="cm-nm" data-bk="' + (k === 'merits' ? 'merit' : 'flaw') + ':' + esc(m.name) + '"' + (sumFor(c, k, m.name, m) ? ' data-sum="' + esc(sumFor(c, k, m.name, m)) + '"' : '') + '>' + esc(m.name || 'Unnamed') + mk + nb + '</span></span><span class="ctr">' + esc(m.cost) + '</span></div>';
+        else h += '<div class="trait" data-pv="i:' + k + ':' + esc(m.id) + '"><span class="tn"><span class="cm-nm" data-bk="' + (k === 'merits' ? 'merit' : 'flaw') + ':' + esc(m.name) + '"' + (sumFor(c, k, m.name, m) ? ' data-sum="' + esc(sumFor(c, k, m.name, m)) + '"' : '') + '>' + esc(m.name || 'Unnamed') + mk + (m.sg && progOn() ? ' <span class="cm-tag sg-tag" title="Given by the story">Story Given</span>' : '') + nb + '</span></span><span class="ctr">' + esc(m.cost) + '</span></div>';
       });
       if (editable) h += '<div class="add"><button type="button" class="btn small" data-act="addArr" data-k="' + k + '">Add ' + label.slice(0, -1).toLowerCase() + '</button></div>';
+      if (sgAdd) h += '<div class="add"><button type="button" class="btn small sg-btn" data-act="storyMF" data-k="' + k + '">Give a ' + label.slice(0, -1).toLowerCase() + '</button></div>';
       return h + '</div>';
     }
     if (thinLock) return '<section class="card" data-pv="sec:sheet:merits"><h2>Merits &amp; Flaws</h2><p class="muted small">Thin Blood takes no Merits or Flaws at creation, except its Generation Flaw (set in Finishing touches).</p><div class="cols2">' + list('merits', 'Merits') + list('flaws', 'Flaws') + '</div></section>';
-    if (!editable && !c.merits.length && !c.flaws.length) return '';
+    var sgAdd = !editable && storyMode && c.mode === 'play' && !creating(c);   // Story Given: a Merit or Flaw for free
+    if (!editable && !sgAdd && !c.merits.length && !c.flaws.length) return '';
     return '<section class="card" data-pv="sec:sheet:merits"><h2>Merits &amp; Flaws</h2>' + (c.mode === 'play' ? '' : '') + '<div class="cols2">' + list('merits', 'Merits') + list('flaws', 'Flaws') + '</div></section>';
   }
   function dmgPool(c, s) {
@@ -9733,10 +9890,11 @@ V1.5
     var h = '<section class="card" data-pv="sec:sheet:experience"><div class="card-head"><h2>Experience</h2>' + (play ? '<span class="xp-btns">' +
       (planMode ? '<button type="button" class="btn" data-act="xpPlan">XP Plan' + (planOf(c).length ? ' <span class="cm-tag">' + planOf(c).length + '</span>' : '') + '</button>' : '') +
       '<button type="button" class="btn toggle" data-act="planToggle" aria-pressed="' + planMode + '">Planning</button>' +
-      '<button type="button" class="btn toggle" data-act="xpToggle" aria-pressed="' + xpMode + '">Spend XP</button></span>' : '') + '</div>';
+      '<button type="button" class="btn toggle" data-act="xpToggle" aria-pressed="' + xpMode + '">Spend XP</button>' +
+      '<button type="button" class="btn toggle sg-btn" data-act="storyToggle" aria-pressed="' + storyMode + '" title="Give the character something the story granted, for free: raise any trait (Backgrounds too), learn a Discipline, path or combination, or take a Merit or Flaw. It\'s noted in the XP log.">Story Given</button></span>' : '') + '</div>';
     h += '<div class="xp-stats"><span class="ctr">Earned ' + xpTotal(c) + '</span><span class="ctr">Spent ' + xpSpent(c) + '</span><span class="ctr ' + (xpAvail(c) < 0 ? 'over' : 'ok') + '">Available ' + xpAvail(c) + '</span></div>';
     if (play) {
-      h += '<p class="muted small" style="margin:0">' + (planMode ? 'Planning: tap the dot you want a trait to reach. Planned dots show in red; nothing changes until you confirm them in XP Plan.' : xpMode ? 'Tap a higher dot to buy it. New Disciplines and paths can be added from their sections. Backgrounds, Merits and Flaws change only in Free-form edit.' : 'Turn on Spend XP, then tap the dot you want to raise a trait to. Or turn on Planning to plan raises ahead.') + '</p>';
+      h += '<p class="muted small" style="margin:0">' + (storyMode ? 'Story Given: tap the dot a trait should reach (Backgrounds too), add a Discipline or path from its section, or give a Merit or Flaw below. No XP is spent; each gift is noted in the XP log.' : planMode ? 'Planning: tap the dot you want a trait to reach. Planned dots show in red; nothing changes until you confirm them in XP Plan.' : xpMode ? 'Tap a higher dot to buy it. New Disciplines and paths can be added from their sections. Backgrounds, Merits and Flaws change only in Free-form edit.' : 'Turn on Spend XP, then tap the dot you want to raise a trait to. Or turn on Planning to plan raises ahead.') + '</p>';
       h += '<div class="award"><h3 class="sub">Award XP</h3><div class="row">' +
         '<label class="fld">Date<input type="date" id="awDate" value="' + today() + '"></label>' +
         '<label class="fld">Amount<input type="number" min="1" id="awAmt" placeholder="XP"></label>' +
@@ -9749,6 +9907,8 @@ V1.5
     var log = c.xp.log.map(function (e, i) { return [e, i]; }).sort(function (a, b) { return (b[0].t || 0) - (a[0].t || 0); });
     var lastSpend = -1;
     for (var i = c.xp.log.length - 1; i >= 0; i--) if (c.xp.log[i].type === 'spend') { lastSpend = i; break; }
+    var lastSg = -1;
+    for (var q = c.xp.log.length - 1; q >= 0; q--) if (c.xp.log[q].type === 'story') { lastSg = q; break; }
     var lastDet = -1;
     for (var j = c.xp.log.length - 1; j >= 0; j--) if (c.xp.log[j].type === 'det') { lastDet = j; break; }
     /* Collapsible (remembered on this device), newest 10 per page. */
@@ -9765,6 +9925,8 @@ V1.5
         return '<li><span class="what"><span><b>XP awarded</b> <span class="muted small">' + esc(e.date || '') + '</span></span>' + (e.notes ? '<span class="small">' + esc(e.notes) + '</span>' : '') + (flags ? '<span class="flags">' + flags + '</span>' : '') + xpStamp(e) + '</span>' +
           '<span class="inline"><span class="amt earn">+' + e.amount + '</span><button type="button" class="btn small ghost" data-act="xpEdit" data-i="' + i + '" aria-label="Edit this award">Edit</button>' + (edit ? '<button type="button" class="x-btn" data-act="xpRm" data-i="' + i + '" aria-label="Remove award">×</button>' : '') + '</span></li>';
       }
+      if (e.type === 'story') return '<li class="xp-sg"><span class="what"><span><b>Story Given</b> ' + (e.mf ? (e.mf === 'merits' ? 'Merit: ' : 'Flaw: ') + esc(e.label) + ' (' + (+e.pts || 0) + ' pt)' : kind(e.p || '') === 'combo' ? 'Learned ' + esc(e.label) : esc(e.label) + ' ' + e.from + ' → ' + e.to) + ' <span class="muted small">' + new Date(e.t).toLocaleDateString() + '</span></span>' + (e.notes ? '<span class="small">' + esc(e.notes) + '</span>' : '') + xpStamp(e) + '</span>' +
+        '<span class="inline"><span class="amt sg">free</span>' + (i === lastSg ? '<button type="button" class="btn small ghost" data-act="storyUndo">Undo</button>' : '') + '</span></li>';
       if (e.type === 'det') return '<li class="xp-det"><span class="what"><span><b>Deterioration</b> ' + esc(e.label) + ' ' + e.from + ' → ' + e.to + ' <span class="muted small">' + new Date(e.t).toLocaleDateString() + '</span></span>' + (e.notes ? '<span class="small">' + esc(e.notes) + '</span>' : '') + xpStamp(e) + '</span>' +
         '<span class="inline"><span class="amt det">−' + (e.from - e.to) + ' ' + dotsWord(e.from - e.to) + '</span>' + (i === lastDet ? '<button type="button" class="btn small ghost" data-act="detUndo" data-i="' + i + '">Undo</button>' : '') + '</span></li>';
       return '<li><span class="what"><span>' + (kind(e.p || '') === 'combo' ? 'Learned ' + esc(e.label) + ' <span class="cm-tag">combination</span>' : esc(e.label) + ' ' + e.from + ' → ' + e.to) + ' <span class="muted small">' + new Date(e.t).toLocaleDateString() + '</span></span></span><span class="inline"><span class="amt spend">−' + e.cost + '</span>' +
@@ -9781,13 +9943,13 @@ V1.5
     var edit = c.mode === 'edit', play = c.mode === 'play';
     var ctx = {
       edit: edit, text: edit, rm: edit, notes: edit, pick: play && !xpMode && !planMode,
-      addPath: edit || (play && (xpMode || planMode)),
-      live: function (p) { return edit || c.mode === 'det' || (play && (xpMode || planMode) && kind(p) !== 'bg'); }
+      addPath: edit || (play && (xpMode || planMode || storyMode)),
+      live: function (p) { return edit || c.mode === 'det' || (play && storyMode) || (play && (xpMode || planMode) && kind(p) !== 'bg'); }
     };
     syncDerived(c);
     return (c.mode === 'det' ? '<p class="det-note" role="status">Deterioration: tap the dot to lower a trait to (the top dot takes one off). Each change is noted in the XP log.</p>' : '') +
       infoSection(c, edit, edit) + attrSection(c, ctx) + abilSection(c, ctx) +
-      advSection(c, ctx, { disc: { add: edit || (play && (xpMode || planMode)), combo: edit || play }, bg: { add: edit }, virt: {} }) +
+      advSection(c, ctx, { disc: { add: edit || (play && (xpMode || planMode || storyMode)), combo: edit || play }, bg: { add: edit || (play && storyMode) }, virt: {} }) +
       sorcSection(c, ctx) + moralSection(c, ctx) + mfSection(c, edit) + equipSection(c, edit) + xpSection(c);
   }
 
@@ -10381,8 +10543,8 @@ V1.5
     8: 'More human than human: holds to a stricter code than most mortals, rare among Kindred.'
   };
   function humLv(n) { return HUM_LV[n] || HUM_LV[n === 3 ? 2 : n === 6 ? 5 : n >= 9 ? 8 : 0]; }
-  function traitDotTip(c, p) {
-    var k = kind(p), nm = split(p)[1], lab = labelOf(c, p), v = val(c, p);
+  function traitDotTip(c, p, lv) {   // lv: what that rating would mean (guided creation), else the current one
+    var k = kind(p), nm = split(p)[1], lab = labelOf(c, p), v = lv || val(c, p);
     if (!(v > 0)) return '';
     var r = Math.min(v, 5), head = lab + ' ' + v + (v > 5 ? ' (the book describes up to 5)' : '') + ' · ';
     if (k === 'attr') return ATTR_LV[nm] ? head + ATTR_LV[nm][r - 1] : '';
@@ -10900,8 +11062,8 @@ V1.5
       }).join('') + '</span>' +
         (!c.creation.done ? '<button type="button" class="btn small ghost" data-act="skipCreate">Finish without the guide</button>' : '') +
         '<span class="chip">' + (isThinTpl(c) ? 'Thin Blood' : 'Kindred') + ' · V20</span>' +
-        '<span class="prog-wrap">' + (progOn() ? '<span class="pg-legend" aria-label="Dot colours"><span><i class="dot on pg-b" aria-hidden="true"></i>Base</span><span><i class="dot on fb" aria-hidden="true"></i>Freebies</span><span><i class="dot on pg-x" aria-hidden="true"></i>XP</span></span>' : '') +
-        '<label class="switch prog-sw" for="progSw" title="Colour each dot by how it was gained: Base (creation and Free-form edit), Freebies, or XP"><input type="checkbox" role="switch" id="progSw"' + (progOn() ? ' checked' : '') + '><span class="track" aria-hidden="true"></span><span class="txt"><strong>Show Progression</strong></span></label></span>';
+        '<span class="prog-wrap">' + (progOn() ? '<span class="pg-legend" aria-label="Dot colours"><span><i class="dot on pg-b" aria-hidden="true"></i>Base</span><span><i class="dot on fb" aria-hidden="true"></i>Freebies</span><span><i class="dot on pg-x" aria-hidden="true"></i>XP</span><span><i class="dot on pg-s" aria-hidden="true"></i>Story Given</span></span>' : '') +
+        '<label class="switch prog-sw" for="progSw" title="Colour each dot by how it was gained: Base (creation and Free-form edit), Freebies, XP, or Story Given"><input type="checkbox" role="switch" id="progSw"' + (progOn() ? ' checked' : '') + '><span class="track" aria-hidden="true"></span><span class="txt"><strong>Show Progression</strong></span></label></span>';
     } else if (EDIT_TABS[t]) {
       var on = !!tabEdit[t];
       h = '<div class="edit-bar"><button type="button" class="btn toggle" data-act="tabEdit" aria-pressed="' + on + '">' + (on ? 'Done editing' : 'Edit') + '</button><span class="edit-note">' + (on ? 'Changes save as you type.' : 'Locked, so nothing changes by accident.') + '</span></div>';
@@ -10992,13 +11154,26 @@ V1.5
   }
   function renderInner() { shRenderLater = false; hideTip(); applyGate(); var c = gated() ? null : cur(); renderBar(); renderTabs(c); renderModes(c); renderSheet(); renderPick(); renderModule(); if (libOpen) { if (gated()) closeLib(); else renderLib(); } }  // renderLib keeps a folder name being typed
   function commit() { save(); render(); }
+  document.addEventListener('contextmenu', function (e) {
+    var t = e.target; if (!t.closest || t.closest('input, textarea, select, [contenteditable]')) return;   // typing keeps its own menu
+    var box = $('cmView'); if (!box || !box.contains(t)) return;
+    var c = cur(); if (!c || gated() || isReadOnly(c)) return;
+    var a = null;
+    for (var el = t; el && el !== box && !a; el = el.parentElement) {   // the field's own row: never a whole card or column
+      if (el.matches('.note-btn, .note-anchor')) { a = el; break; }
+      if (el.matches('.card, .col, section, .cols2, .cols3, dl, ul, .grid, .tab-body')) break;
+      if (el.matches('.trait, .row-ed, .combo-row, .cm-nm, small, .spec-row, .fld, dd, dt, dl.kv > div, li, h2, h3')) a = el.querySelector('.note-btn, .note-anchor') || (el.matches('dt') && el.parentNode.querySelector('dd .note-btn, dd .note-anchor'));
+    }
+    if (!a || !a.dataset.key) return;
+    e.preventDefault(); hideTip(); actions.noteCtx(a);
+  });
 
   /* ================= DOT CLICKS ================= */
   function onDot(p, n) {
     var c = cur(); if (!c) return;
     var v = val(c, p);
     if (c.mode === 'det') return detDot(c, p, n);
-    if (c.mode === 'play' && !creating(c)) return planMode ? planDot(c, p, n) : xpDot(c, p, n);
+    if (c.mode === 'play' && !creating(c)) return planMode ? planDot(c, p, n) : storyMode ? storyDot(c, p, n) : xpDot(c, p, n);
     if (n === v) n = v - 1;
     if (creating(c)) return createDot(c, p, n);
     if (c.mode === 'edit') return editDot(c, p, n);
@@ -11063,6 +11238,45 @@ V1.5
       planDrop(c, p, n - v);   // those steps were planned: they're done now
       commit();
     });
+  }
+  /* ---- Story Given: the story grants something (a raise, a Background, a Discipline, a Merit or Flaw) for free. It's
+     noted in the XP log (and Show Progression gives those dots their own colour); the last one can be undone. */
+  function storyDot(c, p, n) {
+    var k = kind(p), v = val(c, p), lbl = labelOf(c, p);
+    if (n <= v) return toast('Story Given only raises traits. Undo the last gift, or use Free-form edit.');
+    if (p === 'attr.appearance' && isNos(c)) return toast('Nosferatu Appearance can never be raised.');
+    if (n > maxFor(c, p)) return toast('That\'s above the trait maximum for your Generation.');
+    if (k === 'spath') { var sp = spathParts(p); if (n > spathCap(c, sp.d)) return toast(spathMsg(c, sp.d)); }
+    storyAsk('Raise <b>' + esc(lbl) + '</b> from ' + v + ' to ' + n + ' for free?', 'Give ' + lbl + ' ' + n, function (why) {
+      setVal(c, p, n);
+      if (k === 'willpower') c.willpower.cur += n - v;
+      if (p === 'bg.Generation') c.info.generation = thinGen(c) || 13 - Math.min(5, n);
+      c.xp.log.push({ type: 'story', id: rid(), p: p, label: lbl, from: v, to: n, notes: why, t: Date.now(), by: whoAmI() });
+      planDrop(c, p, n - v);
+      syncDerived(c); commit(); toast(lbl + ' raised to ' + n + ' (Story Given).');
+    });
+  }
+  function storyAsk(q, ok, fn, extra) {
+    openModal('<h2>Story Given</h2><p>' + q + ' It\'s noted in the XP log; no XP is spent.</p>' + (extra || '') +
+      '<label class="fld">What happened (optional)<input id="sgWhy" maxlength="200" placeholder="e.g. A boon from the Prince"></label>' +
+      '<div class="acts"><button type="button" class="btn" id="mNo">Cancel</button><button type="button" class="btn primary" id="mOk">' + esc(ok) + '</button></div>');
+    var w = $('sgWhy'); if (!extra) w.focus();
+    w.addEventListener('keydown', function (e) { if (e.key === 'Enter') $('mOk').click(); });
+    $('mNo').onclick = closeModal;
+    $('mOk').onclick = function () { var r = fn($('sgWhy').value.trim()); if (r !== false) closeModal(); };
+  }
+  function storyMF(c, k) {
+    if (!c || (k !== 'merits' && k !== 'flaws')) return;
+    var one = k === 'merits' ? 'Merit' : 'Flaw';
+    storyAsk('Give a ' + one + ' for free:', 'Give ' + one, function (why) {
+      var name = ($('sgMfName').value || '').trim(), pts = Math.max(1, Math.min(7, Math.round(+$('sgMfPts').value || 1)));
+      if (!name) { $('sgMfName').focus(); toast('Type a name first.'); return false; }
+      var m = { id: rid(), name: name, cost: pts, sg: 1 }; c[k].push(m);
+      c.xp.log.push({ type: 'story', id: rid(), mf: k, mid: m.id, label: name, pts: pts, notes: why, t: Date.now(), by: whoAmI() });
+      syncDerived(c); commit(); toast(one + ' ' + name + ' given (Story Given).');
+    }, '<div class="row"><label class="fld">' + one + '<input id="sgMfName" list="dl-' + k + '" placeholder="Pick from the book or type"></label><label class="fld" style="max-width:90px">Points<input id="sgMfPts" type="number" min="1" max="7" value="1"></label></div>');
+    var nm = $('sgMfName'); nm.focus();
+    nm.addEventListener('change', function () { var bm = mfFind(k, nm.value); if (bm) $('sgMfPts').value = bm.lo; });   // a book one: its (lowest) cost
   }
   /* ---- Deterioration: story events lower a trait. No XP involved; noted in the XP log. Tap the dot to lower it to
      (the top dot takes one off). */
@@ -11293,7 +11507,7 @@ V1.5
     dup: function () {
       var c = cur(); if (!c) return;
       var d = JSON.parse(JSON.stringify(c)); d.id = uid(); d.info.name = (c.info.name || 'Unnamed') + ' (copy)'; d.created = Date.now(); delete d.share; delete d.temp;
-      var at = store.order.indexOf(c.id); store.chars[d.id] = d; stAdd('chDup'); if (folderOf(c.id)) placeIn(d.id, folderOf(c.id)); store.order.splice(at < 0 ? store.order.length : at + 1, 0, d.id); store.cur = d.id; xpMode = false; tabEdit = {};
+      var at = store.order.indexOf(c.id); store.chars[d.id] = d; stAdd('chDup'); if (folderOf(c.id)) placeIn(d.id, folderOf(c.id)); store.order.splice(at < 0 ? store.order.length : at + 1, 0, d.id); store.cur = d.id; xpMode = false; storyMode = false; tabEdit = {};
       commit(); toast('Duplicated.'); dimgRefsSoon(d);   // the copy's Dossier holds the same images
     },
     del: function () {
@@ -11329,7 +11543,7 @@ V1.5
       var bd = $('nbBoard'); if (bd) bd.focus();
     },
     tabEdit: function () { var t = activeTab(); tabEdit[t] = !tabEdit[t]; inline = null; if (t === 'journal') journalToEnd = true; render(); },
-    mode: function (el) { var c = cur(); c.mode = el.dataset.m; xpMode = false; planMode = false; syncDerived(c); commit(); },   // the mode itself isn't saved
+    mode: function (el) { var c = cur(); c.mode = el.dataset.m; xpMode = false; storyMode = false; planMode = false; syncDerived(c); commit(); },   // the mode itself isn't saved
     skipCreate: function () {
       var c = cur();
       confirmBox('Leave guided creation and treat this character as finished? Nothing is checked, and you can still change anything in Free-form edit.', 'Finish', function () {
@@ -11509,8 +11723,29 @@ V1.5
       $('mOk').onclick = function () { t.set($('noteTxt').value.trim()); if (cs) cs.set($('sumTxt').value.trim()); closeModal(); commit(); };
       if (had) $('noteDel').onclick = function () { t.set(''); if (cs) cs.set($('sumTxt').value.trim()); closeModal(); commit(); };
     },
-    xpToggle: function () { xpMode = !xpMode; if (xpMode) planMode = false; render(); },
-    planToggle: function () { planMode = !planMode; if (planMode) xpMode = false; render(); },
+    /* Right-click a field (its name, dots, specialty, a Merit…) to set its note, in any mode. */
+    noteCtx: function (el) { actions.note({ dataset: { key: el.dataset.key, label: el.dataset.label, ed: '1' } }); },
+    xpToggle: function () { xpMode = !xpMode; if (xpMode) planMode = storyMode = false; render(); },
+    planToggle: function () { planMode = !planMode; if (planMode) xpMode = storyMode = false; render(); },
+    storyToggle: function () { storyMode = !storyMode; if (storyMode) xpMode = planMode = false; render(); },
+    storyUndo: function () {
+      var c = cur(), idx = -1;
+      for (var i = c.xp.log.length - 1; i >= 0; i--) if (c.xp.log[i].type === 'story') { idx = i; break; }
+      if (idx < 0) return;
+      var e = c.xp.log[idx];
+      if (e.mf) {
+        var at = -1; c[e.mf].forEach(function (m, j) { if (m.id === e.mid) at = j; });
+        if (at < 0) return toast(e.label + ' isn\'t on the sheet any more, so it can\'t be undone automatically.');
+        c[e.mf].splice(at, 1);
+      } else {
+        if (val(c, e.p) !== e.to) return toast(e.label + ' changed since it was given, so it can\'t be undone automatically.');
+        setVal(c, e.p, e.from);
+        if (kind(e.p) === 'willpower') c.willpower.cur = Math.min(c.willpower.cur, e.from);
+        if (e.p === 'bg.Generation') c.info.generation = thinGen(c) || 13 - Math.min(5, e.from);
+      }
+      c.xp.log.splice(idx, 1); syncDerived(c); commit(); toast('Story Given undone: ' + e.label + '.');
+    },
+    storyMF: function (el) { storyMF(cur(), el.dataset.k); },
     xpPlan: function () { planModal(); },
     imgPick: function () { imgPick(); },
     imgRm: function () { imgRemove(); },
@@ -11649,7 +11884,7 @@ V1.5
   });
   document.addEventListener('change', function (e) {
     var t = e.target;
-    if (t.id === 'charSel') { store.cur = t.value; xpMode = false; tabEdit = {}; inline = null; commit(); return; }
+    if (t.id === 'charSel') { store.cur = t.value; xpMode = false; storyMode = false; tabEdit = {}; inline = null; commit(); return; }
     var c = cur(); if (!c) return;
     if (t.hasAttribute('data-bookweapon')) {
       var bw = bookW.list && bookW.list[+t.value];
@@ -11832,7 +12067,7 @@ V1.5
       if (start === 'blank') { c.mode = 'edit'; c.creation.done = true; }
       c.tracker.type = actT();
       if ($('ncGoon').checked) c.goon = true;
-      store.chars[c.id] = c; store.order.push(c.id); store.cur = c.id; xpMode = false; tabEdit = {}; stAdd('chNew');
+      store.chars[c.id] = c; store.order.push(c.id); store.cur = c.id; xpMode = false; storyMode = false; tabEdit = {}; stAdd('chNew');
       closeModal(); commit(); window.scrollTo({ top: 0 });
     };
     $('ncName').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('mOk').click(); });
@@ -11974,7 +12209,7 @@ V1.5
         store.cur = x.id;
       });
       if (!added && !over) return;
-      xpMode = false; tabEdit = {}; closeModal(); commit();
+      xpMode = false; storyMode = false; tabEdit = {}; closeModal(); commit();
       toast([added ? 'Imported ' + added + ' character' + (added > 1 ? 's' : '') : '', over ? 'overwrote ' + over : ''].filter(Boolean).join(', ').replace(/^o/, 'O') + '.');
     }
     draw();
@@ -12231,7 +12466,7 @@ V1.5
   }
   document.addEventListener('change', function (e) {
     var t = e.target;
-    if (t.id === 'cmModSel') { store.cur = t.value; xpMode = false; tabEdit = {}; pb.a = pb.b = null; commit(); return; }
+    if (t.id === 'cmModSel') { store.cur = t.value; xpMode = false; storyMode = false; tabEdit = {}; pb.a = pb.b = null; commit(); return; }
     if (t.dataset && t.dataset.pb) { var c = cur(); pb[t.dataset.pb] = t.value || null; if (!pb.a && pb.b) { pb.a = pb.b; pb.b = null; } pb.spec = false; if (c) { renderModule(); renderPick(); } return; }
     if (t.hasAttribute && t.hasAttribute('data-pbspec')) { pb.spec = t.checked; return; }
     if (t.dataset && t.dataset.conv === 'pb') { pb.vig = t.checked; return; }
@@ -12567,8 +12802,8 @@ V1.5
   actions.comboPick = function () { comboQ = ''; comboModal(); };
   function comboModal() {
     var c = cur(); if (!c) return;
-    var mode = c.mode === 'edit' ? 'edit' : planMode ? 'plan' : 'xp';
-    openModal('<h2>' + (mode === 'edit' ? 'Add a combination' : mode === 'plan' ? 'Plan a combination' : 'Learn a combination') + '</h2>' +
+    var mode = c.mode === 'edit' ? 'edit' : planMode ? 'plan' : storyMode ? 'story' : 'xp';
+    openModal('<h2>' + (mode === 'edit' ? 'Add a combination' : mode === 'plan' ? 'Plan a combination' : mode === 'story' ? 'Give a combination (Story Given)' : 'Learn a combination') + '</h2>' +
       '<p class="muted small">Combination Disciplines from Lore of the Clans. ' + (mode === 'edit' ? 'Free-form edit adds one without XP or checks.' : mode === 'plan' ? 'One can be planned once your Disciplines, with what\'s planned for them, reach what it needs.' : 'Learning one costs the XP the book lists, once your Disciplines reach what it needs.') + ' Your clan\'s come first.</p>' +
       '<input id="comboQ" type="search" placeholder="Search by name, clan or Discipline" aria-label="Search combinations" value="' + esc(comboQ) + '" autocomplete="off">' +
       '<div id="comboList" class="combo-list"></div>' +
@@ -12595,14 +12830,22 @@ V1.5
       else if (mode === 'plan' && planned) st = '<span class="cm-tag plan">planned</span>';
       else if (miss.length) st = '<small class="plan-bad">Needs ' + esc(miss.join(', ')) + (mode === 'plan' ? ' (plan it first)' : '') + '</small>';
       else if (mode === 'plan') btn = '<button type="button" class="btn small" data-cbplan="' + esc(cb[0]) + '">Plan</button>';
+      else if (mode === 'story') btn = '<button type="button" class="btn small primary" data-cbsg="' + esc(cb[0]) + '">Give</button>';
       else btn = '<button type="button" class="btn small primary" data-cbbuy="' + esc(cb[0]) + '"' + (cb[3] > av ? ' disabled title="Needs ' + (cb[3] - av) + ' more XP"' : '') + '>Learn</button>';
       return '<div class="combo-item"><span class="tn"><b>' + esc(cb[0]) + '</b> <span class="cm-tag">' + esc(cb[1]) + '</span>' +
         '<small class="muted">' + esc(comboPre(cb)) + ' · ' + cb[3] + ' XP · Lore of the Clans p. ' + (cb[4] - 1) + (rb ? ' · <button type="button" class="linkish" data-act="ruleGo" data-b="lotc" data-p="' + cb[4] + '">Read</button>' : '') + '</small>' + st + '</span>' + btn + '</div>';
     }).join('') : '<p class="muted">Nothing matches.</p>';
   }
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('#comboList button[data-cbadd], #comboList button[data-cbplan], #comboList button[data-cbbuy]'); if (!b) return;
+    var b = e.target.closest && e.target.closest('#comboList button[data-cbadd], #comboList button[data-cbplan], #comboList button[data-cbbuy], #comboList button[data-cbsg]'); if (!b) return;
     var c = cur(); if (!c) return;
+    if (b.dataset.cbsg) {   // Story Given: learned for free (its Disciplines still need to reach it)
+      var gn = b.dataset.cbsg, gp = 'combo.' + gn;
+      return storyAsk('Learn <b>' + esc(gn) + '</b> for free?', 'Give ' + gn, function (why) {
+        setVal(c, gp, 1); c.xp.log.push({ type: 'story', id: rid(), p: gp, label: gn, from: 0, to: 1, notes: why, t: Date.now(), by: whoAmI() });
+        planDrop(c, gp, 1); commit(); toast(gn + ' learned (Story Given).');
+      });
+    }
     if (b.dataset.cbadd) { setVal(c, 'combo.' + b.dataset.cbadd, 1); commit(); toast(b.dataset.cbadd + ' added.'); return comboModal(); }
     if (b.dataset.cbplan) { planOf(c).push({ id: rid(), p: 'combo.' + b.dataset.cbplan, t: Date.now() }); commit(); toast(b.dataset.cbplan + ' added to the XP plan.'); return comboModal(); }
     var n = b.dataset.cbbuy, cb = comboOf(n), p = 'combo.' + n, av = xpAvail(c); if (!cb) return;
@@ -12904,7 +13147,7 @@ V1.5
   }
   window.cmShowChar = function (id) {
     if (!store.chars[id]) return;
-    store.cur = id; xpMode = false; tabEdit = {}; pb.a = pb.b = null;
+    store.cur = id; xpMode = false; storyMode = false; tabEdit = {}; pb.a = pb.b = null;
     var r = R(); if (r && store.view !== 'chars') r.openModule('character');
     commit();
   };
@@ -13041,7 +13284,10 @@ V1.5
   /* The portrait on the Sheet tab: shown in Play (tap to see it bigger), added or changed in Free-form edit. */
   function portraitHTML(c, edit) {
     var s = imgSrc(c), nm = c.info.name || 'this character';
-    if (!edit) return s ? '<button type="button" class="portrait" data-act="imgView" aria-label="Portrait of ' + esc(nm) + ', show it bigger"><img src="' + s + '" alt=""></button>' : '';
+    var view = s ? '<button type="button" class="portrait" data-act="imgView" aria-label="Portrait of ' + esc(nm) + ', show it bigger"><img src="' + s + '" alt=""></button>' : '';
+    if (!edit && (isReadOnly(c) || isTemp(c))) return view;
+    if (!edit) return '<div class="portrait-ed portrait-play">' + (s ? view : c.img ? '<span class="portrait empty">Loading…</span>' : '<button type="button" class="portrait empty" data-act="imgPick"><span aria-hidden="true">＋</span>Add image</button>') +   // in Play too (V3.11.5)
+      (c.img ? '<span class="portrait-btns"><button type="button" class="btn small" data-act="imgPick">Change</button><button type="button" class="btn small ghost" data-act="imgRm">Remove</button></span>' : '') + '</div>';
     return '<div class="portrait-ed">' + (s ? '<span class="portrait"><img src="' + s + '" alt="Portrait of ' + esc(nm) + '"></span>' :
       (c.img ? '<span class="portrait empty">Loading…</span>' : '<button type="button" class="portrait empty" data-act="imgPick"><span aria-hidden="true">＋</span>Add image</button>')) +
       (c.img ? '<span class="portrait-btns"><button type="button" class="btn small" data-act="imgPick">Change</button><button type="button" class="btn small ghost" data-act="imgRm">Remove</button></span>' : '') + '</div>';
@@ -13737,7 +13983,7 @@ V1.5
       /* Close Account and Settings, show that character, and open its share menu. */
       if ($('acctBack')) $('acctBack').hidden = true;
       if ($('settingsClose')) $('settingsClose').click();
-      store.cur = sc.id; xpMode = false; tabEdit = {}; setView('chars'); commit();
+      store.cur = sc.id; xpMode = false; storyMode = false; tabEdit = {}; setView('chars'); commit();
       manageShare(sc);
       return;
     }
@@ -14280,7 +14526,7 @@ V1.5
           closeNotifs(true);
           if (it.act === 'admin') { if (typeof admOpen === 'function') admOpen('requests'); }
           else if (it.act === 'account') { if ($('settingsBtn')) $('settingsBtn').click(); setTimeout(function () { if ($('acctOpen')) $('acctOpen').click(); }, 0); }
-          else if (it.cid && store.chars[it.cid]) { store.cur = it.cid; xpMode = false; tabEdit = {}; setView('chars'); commit(); window.scrollTo({ top: 0 }); }
+          else if (it.cid && store.chars[it.cid]) { store.cur = it.cid; xpMode = false; storyMode = false; tabEdit = {}; setView('chars'); commit(); window.scrollTo({ top: 0 }); }
         }
       });
       p.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); closeNotifs(); } });
@@ -15277,6 +15523,8 @@ V1.5
     if (xShown.length) h += '<h3 class="sub">From Lore of the Clans</h3><div class="plist">' + xShown.map(function (x) { return xPowerHTML(x[3], x[1], x[4], x[2], rating, [x[5] || x[6]]); }).join('') + '</div>';
     return h + '</details>';
   }
+  /* The Rule Book covers the core rulebook's own rules for levels 1 to 5 of these (their System text) while this is on. */
+  window.vtmHB = { on: hbPhys, data: HB_PHYS };
   /* ================= THE BOOK: page links and Merits & Flaws ================= */
   /* Uses the Rule Book's headings index ([depth, title, PDF page, extra]): no book text is copied here. */
   function bookIdx() { return (window.vtmRules && window.vtmRules.index) || []; }
@@ -15386,7 +15634,7 @@ V1.5
     bookMenu.className = 'cm-ctx'; bookMenu.setAttribute('role', 'menu');
     var bk = t.getAttribute('data-bk'), sm = t.getAttribute('data-sum') || (/^der:/.test(bk) ? DER_SUMS[bk.slice(4)] : '') || (/^merit:/.test(bk) ? sumOf('merits', bk.slice(6)) : /^flaw:/.test(bk) ? sumOf('flaws', bk.slice(5)) : /^trait:bg\./.test(bk) ? sumOf('bg', bk.slice(9)) : '');
     bookMenu.innerHTML = (sm ? '<p class="cm-ctx-sum">' + esc(sm) + '</p>' : '') + (!on ? '<p class="cm-ctx-note">Turn on the Rule Book in Settings > UI Options to look this up.</p>' :
-      pages.length ? pages.map(function (pg) { return '<button type="button" role="menuitem" data-bkp="' + pg[1] + '"' + (pg[2] ? ' data-bkb="' + pg[2] + '"' : '') + '>Look up ' + esc(pg[0]) + ' <span class="muted">' + (pg[2] ? esc(BOOK_NAMES[pg[2]]) + ', ' : '') + 'p. ' + pg[1] + '</span></button>'; }).join('') :
+      pages.length ? pages.map(function (pg) { return '<button type="button" role="menuitem" data-bkp="' + pg[1] + '" data-bkt="' + esc(pg[0]) + '"' + (pg[2] ? ' data-bkb="' + pg[2] + '"' : '') + '>Look up ' + esc(pg[0]) + ' <span class="muted">' + (pg[2] ? esc(BOOK_NAMES[pg[2]]) + ', ' : '') + 'p. ' + pg[1] + '</span></button>'; }).join('') :
       '<p class="cm-ctx-note">Not found in the book’s index.</p>');
     document.body.appendChild(bookMenu); bookMenu._t = Date.now();
     var w = bookMenu.offsetWidth, h = bookMenu.offsetHeight;
@@ -15397,7 +15645,7 @@ V1.5
   document.addEventListener('click', function (e) {
     if (!bookMenu) return;
     var b = e.target.closest ? e.target.closest('[data-bkp]') : null;
-    if (b) { window.vtmRules.open(); window.vtmRules.go(+b.getAttribute('data-bkp'), b.getAttribute('data-bkb') || 'core'); }
+    if (b) { window.vtmRules.open(); window.vtmRules.go(+b.getAttribute('data-bkp'), b.getAttribute('data-bkb') || 'core', b.getAttribute('data-bkt') || ''); }
     closeBookMenu();
   }, true);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && bookMenu) { e.stopPropagation(); closeBookMenu(); } }, true);
@@ -15694,7 +15942,7 @@ V1.5
   function openChar(id) {
     if (!store.chars[id]) return;
     var fromPick = !!libPick || !!libChoose;
-    store.cur = id; store.libSeen[id] = Date.now(); xpMode = false; tabEdit = {}; inline = null;
+    store.cur = id; store.libSeen[id] = Date.now(); xpMode = false; storyMode = false; tabEdit = {}; inline = null;
     closeLib(); commit();
     if (fromPick) setView('chars'); else window.scrollTo({ top: 0 });
   }
@@ -16292,7 +16540,7 @@ V1.5
       var taken = {}; Object.keys(store.chars).forEach(function (id) { var f = String(store.chars[id].info.name || '').trim().split(/\s+/)[0]; if (f) taken[f.toLowerCase()] = 1; });
       var c = generateKindred({ name: $('gnName').value.trim(), clan: $('gnClan').value, cls: selCls, tmpl: base.tmpl.id, tgen: selGen ? +selGen : 0, xp: Math.min(xp, 2000), mf: mf && base.tmpl.id !== 'thin' ? o : null, gear: gear, weapons: bookW.state === 'ready' ? bookW.list : null, taken: taken });
       c.template = base.tmpl.id; c.tracker.type = base.tag || ''; if (base.goon) c.goon = true;
-      store.chars[c.id] = c; store.order.push(c.id); store.cur = c.id; xpMode = false; tabEdit = {}; stAdd('chRandom');
+      store.chars[c.id] = c; store.order.push(c.id); store.cur = c.id; xpMode = false; storyMode = false; tabEdit = {}; stAdd('chRandom');
       if (libDest) { placeIn(c.id, libDest); libDest = ''; }
       closeModal(); commit(); window.scrollTo({ top: 0 });
       var left = xpAvail(c);
@@ -20201,6 +20449,7 @@ V1.5
     smDraw();
     var t = smTokens().filter(function (x) { return x.k === k; })[0], vb = smUi.vb;
     if (!t || !vb) return;
+    if ((t.f || 0) !== smVF()) { smSetVF(t.f || 0); vb = smUi.vb; }   // the floor it's on (and the page stays there)
     smUi.vb = { x: t.x - vb.w / 2, y: t.y - vb.h / 2, w: vb.w, h: vb.h }; smUi.fitted = true;
     smDraw();
   };
@@ -20359,6 +20608,8 @@ V1.5
     if (!smUi.vb || !smUi.fitted) { smFit(fitPts, W, H); smUi.fitted = true; }
     var vb = smUi.vb;
     svg.setAttribute('viewBox', vb.x + ' ' + vb.y + ' ' + vb.w + ' ' + vb.h);
+    /* Measurements stay readable zoomed far out: their line and label grow to keep a usable size on screen (V3.11.5). */
+    var ppu = Math.min(W / vb.w, H / vb.h); smMk = { l: Math.max(1, 13 / (0.24 * ppu)), s: Math.max(1, 2.2 / (0.06 * ppu)) };
     svg.style.setProperty('--sm-go', String(smView.op / 100));
     var h = '';
     /* The grid: one square a yard/metre, a stronger line every 5. */
@@ -20445,12 +20696,14 @@ V1.5
     /* Measurements (everyone's), and the one being made here. */
     var ms = mode === 'join' ? (rm.ms || []).concat(smMine.h && Array.isArray(smMine.h.m) ? smMine.h.m : []).filter(function (m) { return (+m.fl || 0) === vf || (+m.fb || 0) === vf; }) : Object.keys(sm.meas).map(function (k) { var m = sm.meas[k], fa = smMeasFl(m, allT), fb = smMeasTfl(m, allT); if (fa !== vf && fb !== vf) return null; var e = smMeasEnds(m.f, m.t, allT); return e ? { n: m.n, f: e[0], t: e[1], fl: fa, fb: fb } : null; }).filter(Boolean);
     if (smUi.pend && (smUi.pend.to || smUi.pend.tk)) { var pe = smMeasEnds(smUi.pend.f, smUi.pend.tk ? { k: smUi.pend.tk } : { x: smUi.pend.to[0], y: smUi.pend.to[1] }, allT), pf0 = allK[smUi.pend.f.k], pt0 = smUi.pend.tk && allK[smUi.pend.tk]; if (pe) ms = ms.concat([{ n: '', f: pe[0], t: pe[1], live: true, fl: pf0 ? pf0.f || 0 : vf, fb: pt0 ? pt0.f || 0 : vf }]); }
+    var mSt = smMk.s > 1 ? ' style="stroke-width:' + 0.06 * smMk.s + ';stroke-dasharray:' + 0.12 * smMk.s + ' ' + 0.1 * smMk.s + '"' : '';
+    var hM = '';   // measurements: drawn over the fog when there is fog (see smFogPaint)
     ms.forEach(function (m) {
       var fa = +m.fl || 0, fb = m.fb == null ? fa : +m.fb || 0;
       if (fa !== fb) {   // between floors: the height counts, and there's a line of sight or there isn't
         var r3 = smMeas3(m.f, fa, m.t, fb), cl3 = r3.los ? '' : ' nolos';
-        h += '<line class="sm-meas' + cl3 + (m.live ? ' live' : '') + ' fl" x1="' + m.f[0] + '" y1="' + m.f[1] + '" x2="' + m.t[0] + '" y2="' + m.t[1] + '"/><circle class="sm-meas-end' + cl3 + '" cx="' + m.t[0] + '" cy="' + m.t[1] + '" r="0.1"/>' +
-          smLabel((m.f[0] + m.t[0]) / 2, (m.f[1] + m.t[1]) / 2 + 0.45, smFmt(r3.d) + ' · ' + smFlName(fa) + ' to ' + smFlName(fb) + (r3.los ? '' : ' · no line of sight') + (m.n ? ' · ' + m.n : ''), 'sm-lbl-meas');
+        hM += '<line class="sm-meas' + cl3 + (m.live ? ' live' : '') + ' fl" x1="' + m.f[0] + '" y1="' + m.f[1] + '" x2="' + m.t[0] + '" y2="' + m.t[1] + '"' + mSt + '/><circle class="sm-meas-end' + cl3 + '" cx="' + m.t[0] + '" cy="' + m.t[1] + '" r="' + 0.1 * smMk.s + '"/>' +
+          smLabel((m.f[0] + m.t[0]) / 2, (m.f[1] + m.t[1]) / 2 + 0.45 * smMk.l, smFmt(r3.d) + ' · ' + smFlName(fa) + ' to ' + smFlName(fb) + (r3.los ? '' : ' · no line of sight') + (m.n ? ' · ' + m.n : ''), 'sm-lbl-meas');
         return;
       }
       var d = smDist(m.f, m.t), wx = smWMeas(m.f, m.t), cuts = [[0, '']];
@@ -20459,11 +20712,12 @@ V1.5
       if (wx.s >= 0) cuts.push([wx.s, ' nolos']);
       cuts.forEach(function (c, i) {
         var t0 = c[0], t1 = i + 1 < cuts.length ? cuts[i + 1][0] : 1, a0 = [m.f[0] + (m.t[0] - m.f[0]) * t0, m.f[1] + (m.t[1] - m.f[1]) * t0], a1 = [m.f[0] + (m.t[0] - m.f[0]) * t1, m.f[1] + (m.t[1] - m.f[1]) * t1];
-        h += '<line class="sm-meas' + c[1] + (m.live ? ' live' : '') + '" x1="' + a0[0] + '" y1="' + a0[1] + '" x2="' + a1[0] + '" y2="' + a1[1] + '"/>';
+        hM += '<line class="sm-meas' + c[1] + (m.live ? ' live' : '') + '" x1="' + a0[0] + '" y1="' + a0[1] + '" x2="' + a1[0] + '" y2="' + a1[1] + '"' + mSt + '/>';
       });
-      h += '<circle class="sm-meas-end' + cuts[cuts.length - 1][1] + '" cx="' + m.t[0] + '" cy="' + m.t[1] + '" r="0.1"/>' +
-        smLabel((m.f[0] + m.t[0]) / 2, (m.f[1] + m.t[1]) / 2 + 0.45, smFmt(d) + (wx.s >= 0 ? ' · no line of sight' : wx.h >= 0 ? ' · cover' : '') + (m.n ? ' · ' + m.n : ''), 'sm-lbl-meas');
+      hM += '<circle class="sm-meas-end' + cuts[cuts.length - 1][1] + '" cx="' + m.t[0] + '" cy="' + m.t[1] + '" r="' + 0.1 * smMk.s + '"/>' +
+        smLabel((m.f[0] + m.t[0]) / 2, (m.f[1] + m.t[1]) / 2 + 0.45 * smMk.l, smFmt(d) + (wx.s >= 0 ? ' · no line of sight' : wx.h >= 0 ? ' · cover' : '') + (m.n ? ' · ' + m.n : ''), 'sm-lbl-meas');
     });
+    h += '<g class="sm-meas-ly">' + hM + '</g>';
     /* Tokens on top. */
     toks.slice().sort(function (a, b) { return (a.k === dragK) - (b.k === dragK); }).forEach(function (t) {
       if (t.inv) return;   // inside a vehicle
@@ -20478,6 +20732,7 @@ V1.5
     });
     h += '<g class="sm-clashes">' + clash + '</g>';
     h += '<g class="sm-lbls">' + smLabelsOut(dragK && byK[dragK] ? [[byK[dragK].x, byK[dragK].y]] : [], toks) + '</g>';   // on top, none overlapping
+    smUi.measSvg = hM + '<g class="sm-lbls">' + smMeasLbl + '</g>';
     if (!SM_FAST) svg.innerHTML = hb + h;
     else {
       /* Three layers: the grid, the drawing (made again only when it changes: with many shapes, that's most of the work),
@@ -20496,13 +20751,16 @@ V1.5
      each takes the nearest free spot above or below where it wants to be. Lower numbers are placed first; the
      distance of the move being made goes last, so it's the one that moves out of the way. */
   var smLbls = [];
+  var smMk = { l: 1, s: 1 };   // how much a measurement's label (l) and line (s) are enlarged at this zoom
   function smLabel(x, y, text, cls, pri) {
     var big = /sm-lbl-(leave|eng|over|by)/.test(cls || ''), w = Math.max(0.9, text.length * (big ? 0.19 : 0.16) + 0.3);
-    smLbls.push({ x: x, y: y, text: text, cls: cls || '', w: w, h: big ? 0.46 : 0.4, pri: pri == null ? 5 : pri, n: smLbls.length });
+    var k = /sm-lbl-meas/.test(cls || '') ? smMk.l : 1;
+    smLbls.push({ x: x, y: y, text: text, cls: cls || '', w: w * k, h: (big ? 0.46 : 0.4) * k, k: k, pri: pri == null ? 5 : pri, n: smLbls.length });
     return '';
   }
+  var smMeasLbl = '';   // the measurements' labels, also kept apart (drawn over the fog with their lines)
   function smLabelsOut(avoid, toks) {
-    var placed = [], out = '';
+    var placed = [], out = '', mo = '';
     var hit = function (a, b) { return Math.abs(a.x - b.x) * 2 < a.w + b.w + 0.04 && Math.abs(a.y - b.y) * 2 < a.h + b.h + 0.04; };
     var onAny = function (b, list) { return list.some(function (c) { var dx = Math.max(Math.abs(b.x - c[0]) - b.w / 2, 0), dy = Math.max(Math.abs(b.y - c[1]) - b.h / 2, 0); return dx * dx + dy * dy < (SM_R + 0.04) * (SM_R + 0.04); }); };
     var all = (toks || []).map(function (t) { return [t.x, t.y]; });
@@ -20517,9 +20775,10 @@ V1.5
       });
       if (!best) best = { x: L.x, y: L.y, w: L.w, h: L.h };
       placed.push(best);
-      out += '<g class="sm-lbl ' + L.cls + '"><rect x="' + (best.x - L.w / 2) + '" y="' + (best.y - L.h / 2) + '" width="' + L.w + '" height="' + L.h + '" rx="0.08"/><text x="' + best.x + '" y="' + (best.y + 0.01) + '">' + esc(L.text) + '</text></g>';
+      var gl = '<g class="sm-lbl ' + L.cls + '"><rect x="' + (best.x - L.w / 2) + '" y="' + (best.y - L.h / 2) + '" width="' + L.w + '" height="' + L.h + '" rx="' + 0.08 * L.k + '"' + (L.k > 1 ? ' style="stroke-width:' + 0.02 * L.k + '"' : '') + '/><text x="' + best.x + '" y="' + (best.y + 0.01 * L.k) + '"' + (L.k > 1 ? ' style="font-size:' + (0.24 * L.k) + 'px"' : '') + '>' + esc(L.text) + '</text></g>';
+      out += gl; if (/sm-lbl-meas/.test(L.cls)) mo += gl;
     });
-    smLbls = [];
+    smLbls = []; smMeasLbl = mo;
     return out;
   }
   function smLines() {
@@ -20811,7 +21070,7 @@ V1.5
     if (g) {
       var k = g.getAttribute('data-tok'), t = smTokens().filter(function (x) { return x.k === k; })[0]; if (!t) return;
       smUi.act = { fl: t.f || 0, k: k, sx: e.clientX, sy: e.clientY, from: [t.x, t.y], off: [p[0] - t.x, p[1] - t.y], can: smCanMove(t), moved: false, startPairs: {}, pid: e.pointerId };
-      if (smMode() === 'host' && smTV.on && !smUi.pend) smTVFocus(k);   // Token view: clicking a token sees through it (not the second click of a measurement)
+      if (smMode() === 'host' && smTV.on && !smUi.pend) { smUi.act.tvNew = smTV.k !== k; smTVFocus(k); }   // Token view: clicking a token sees through it (not the second click of a measurement)
       smPairs(smTokens()).forEach(function (q) { if (q[0] === k || q[1] === k) smUi.act.startPairs[q.join('|')] = 1; });
       /* What's left of this round's speed, worked out now and kept until the token is let go. Before an encounter: no limit. */
       if (smEnc()) { smUi.act.bud = smBudget(t); if (smUi.act.bud && smUi.act.bud.left <= 0.05) smUi.act.stuck = true; }
@@ -20954,6 +21213,7 @@ V1.5
     }
     /* A click on a token: measure from it, or finish a measurement on it. */
     if (smUi.pend) { smFinishMeasure({ k: a.k }); return; }
+    if (smMode() === 'host' && smTV.on && a.tvNew) { smDrawSoon(); return; }   // Token view: a click on another token looks through it (a second click measures)
     smUi.pend = { f: { k: a.k }, to: null }; smUi.hover = ''; smTip(); smDrawSoon();
   }
   function smEmptyClick(e) {
@@ -21693,7 +21953,7 @@ V1.5
       }
       if ((W.length || multi) && vt.indexOf('p:') !== 0 && !M.vp.some(function (q) { return q[2] === key && Math.hypot(q[0] - v.x, q[1] - v.y) < 1; })) {   // nothing is remembered while it's dragged
         M.vp.push([v.x, v.y, key, vt, vfl]); M.rem.push(smPolyS(smVisPoly([v.x, v.y], W)));
-        if (M.rem.length > 300) { M.rem.shift(); M.vp.shift(); }
+        if (M.rem.length > 300) { M.rem.shift(); M.vp.shift(); M.remShift = (M.remShift || 0) + 1; }
         M.remD = null; changed = true;
       }
       var vis = {};
@@ -21768,7 +22028,7 @@ V1.5
   }
   function smMemForget(M, tg) {
     smMemInit(M);
-    for (var i = M.vp.length - 1; i >= 0; i--) if ((M.vp[i][3] || '') === tg) { M.vp.splice(i, 1); M.rem.splice(i, 1); }
+    for (var i = M.vp.length - 1; i >= 0; i--) if ((M.vp[i][3] || '') === tg) { M.vp.splice(i, 1); M.rem.splice(i, 1); M.remCut = (M.remCut || 0) + 1; }   // forgotten: its image is drawn afresh
     Object.keys(M.lkp).forEach(function (k) { if (M.lkp[k].tg === tg) delete M.lkp[k]; });
     M.gone = M.gone.filter(function (g) { if (g.tg !== tg) return true; if (!M.lkp[g.k]) M.lkp[g.k] = g.l; return false; });
     var ss = M.ss[tg];   // who was in sight before the move
@@ -21808,7 +22068,7 @@ V1.5
     S.forEach(function (s) {
       if ((W.length || multi) && !M.vp.some(function (q) { return q[2] === key && Math.hypot(q[0] - s[0], q[1] - s[1]) < 1; })) {
         M.vp.push([smDrN(s[0]), smDrN(s[1]), key, tag, pf]); M.rem.push(smPolyS(smVisPoly(s, W)));
-        if (M.rem.length > 300) { M.rem.shift(); M.vp.shift(); }
+        if (M.rem.length > 300) { M.rem.shift(); M.vp.shift(); M.remShift = (M.remShift || 0) + 1; }
         M.remD = null;
       }
       var o = seesFrom(s, pf, W); Object.keys(o).forEach(function (q) { vis[q] = o[q]; });
@@ -21916,14 +22176,14 @@ V1.5
         var pt = smFogTagFor(t.k, M); if (pt.indexOf('p:') === 0) return;   // nothing is remembered while it's dragged (only where it's dropped)
         if (M.vp.some(function (v) { return v[2] === key && Math.hypot(v[0] - t.x, v[1] - t.y) < 1; })) return;
         M.vp.push([t.x, t.y, key, pt, tf]); M.rem.push(smPolyS(smVisPoly([t.x, t.y], Wt)));
-        if (M.rem.length > 300) { M.rem.shift(); M.vp.shift(); }
+        if (M.rem.length > 300) { M.rem.shift(); M.vp.shift(); M.remShift = (M.remShift || 0) + 1; }
         M.remD = null; if (M === smFog) smFogSave(); else smFogHSave();
       });
-      if (smFog.cur !== M || smFog.curF !== vf) { if (smFog.cur && smFog.cur !== M) smFog.cur.remImg = null; smFog.cur = M; smFog.curF = vf; M.remD = null; }   // another token's memory (let the last one's image go), or another floor
-      var imK = vf + '|' + smDw.wver + '|' + smShapes().length;
+      if (smFog.cur !== M || smFog.curF !== vf) { if (smFog.cur && smFog.cur !== M) { smFog.cur.remImg = null; smFog.cur.remImgs = null; } smFog.cur = M; smFog.curF = vf; M.remD = null; }   // another token's memory (let the last one's image go), or another floor
+      var imK = String(smShapes().length);   // (a door opening or a wall moving doesn't change what was seen before; each floor's image is kept a while: see smFogRemImg)
       if (M.remD === null || M.remImgK !== imK) {   // only when something new is remembered (or the drawing changed)
         var remD = smPolyD(M.rem.filter(function (r, i) { return (+(M.vp[i] || [])[4] || 0) === vf; })); M.remD = 1; [].forEach.call(ov.querySelectorAll('path.rem'), function (p) { p.setAttribute('d', remD); });
-        M.remImg = smFogRemImg(M, vf); M.remImgK = imK;
+        M.remImg = smFogRemImg(M, vf, M.remImgK !== imK); M.remImgK = imK;
       }
       var visD = smPolyD(polys);
       if (smFog.visD !== visD) { smFog.visD = visD; [].forEach.call(ov.querySelectorAll('path.vis'), function (p) { p.setAttribute('d', visD); }); }
@@ -21953,6 +22213,8 @@ V1.5
       h += '<g class="sm-seen' + (edge ? ' edge' + (t.pl ? ' pl' : ' np') : '') + '" transform="translate(' + t.x + ' ' + t.y + ')"><title>' + esc(nm) + (edge ? ': partly in sight' : ': seen from another floor') + '</title><circle r="' + SM_R + '"/><text dy="0.02"' + (String(ini || '').length > 2 ? ' class="long"' : '') + '>' + esc(ini || '?') + '</text></g>';
     });
     if (join && linesJ) smFogResolve(smFog, linesJ, function (k) { return posJ[k]; }, smEnc(), 'tie', mine.some(function (t) { return smFogTagFor(t.k, smFog).indexOf('p:') === 0; }));   // after what it sees where it landed is taken in
+    if (fogOn) h += '<g class="sm-meas-up">' + (smUi.measSvg || '') + '</g>';   // measurements over the fog, so they read the whole way
+    svg.classList.toggle('sm-meas-hi', !!fogOn);
     top.innerHTML = h + '<g class="sm-pings">' + smPingsSVG() + '</g>';
   }
   /* Dragging a token: it can't pass through a wall that blocks movement; it slides along it instead. */
@@ -22644,6 +22906,8 @@ V1.5
     smShapes().forEach(function (s) { if (s.cl && smFlOf(s) === f && (s.t === 'r' || s.t === 'e' || (s.t === 'p' && s.z))) { var o = smDrOutline(s); if (o.length >= 4) out.push(o); } });
     return (smCeilC.L[f] = out);
   }
+  /* The ceilings up to floor f, as text: the remembered views are drawn afresh only when these change (not when a door opens). */
+  function smCeilSig(f) { smCeils(0); var S = smCeilC.S || (smCeilC.S = {}); if (S[f] != null) return S[f]; var t = ''; for (var k = 0; k <= f; k++) t += JSON.stringify(smCeils(k)) + ';'; return (S[f] = t); }
   /* The highest floor there is: one above the highest ceiling, or the highest floor anything is on. */
   function smFlTop() {
     var top = 0;
@@ -22955,7 +23219,7 @@ V1.5
      What a token on floor fv sees of floor m: rays all round it; along each, which distances d on floor m it can see
      (where that floor is, not hidden under a floor it looks through, nor behind a wall at the height the line of sight
      passes it). Each stretch seen becomes a thin wedge. */
-  var SMX_N = 540, SMX_R = 60, smVisXC = {}, smVisXN = 0;
+  var SMX_N = 540, SMX_R = 60, smVisXC = {}, smVisXN = 0, SMX_CACHE = 30000;   // results are small (most are empty): many views' worth are kept
   function smRayIn(polys, E, far, R) {   // the stretches of a ray inside any of these outlines (by distance from E)
     var out = [];
     polys.forEach(function (P) {
@@ -22988,7 +23252,7 @@ V1.5
     var ze = fv * SMF_H + SMF_EYE, zt = m * SMF_H + SMF_BODY, z0 = Math.min(ze, zt), z1 = Math.max(ze, zt), sOf = function (z) { return (ze - z) / (ze - zt); };
     var ck = [smDrN(E[0]), smDrN(E[1]), fv, m, smCeilKey(), smWkey(fv), smWkey(m)].join('|');
     if (smVisXC[ck]) return smVisXC[ck];
-    if (++smVisXN > 400) { smVisXC = {}; smVisXN = 1; }
+    if (++smVisXN > SMX_CACHE) { smVisXC = {}; smVisXN = 1; }
     var slabs = [], bands = [];
     for (var k = Math.floor(z0 / SMF_H) + 1; k * SMF_H < z1 && k <= SMF_MAX; k++) if (k * SMF_H > z0 && smCeils(k - 1).length) slabs.push({ s: sOf(k * SMF_H), C: smCeils(k - 1) });
     for (var j = Math.max(0, Math.floor(z0 / SMF_H)); j <= Math.min(SMF_MAX, Math.floor(z1 / SMF_H)); j++) {
@@ -23003,6 +23267,7 @@ V1.5
       var tgt = tC ? smRayIn(tC, E, far, R) : [[0, R]]; if (!tgt.length) continue;
       var bl = [];
       slabs.forEach(function (sl) { smRayIn(sl.C, E, far, R).forEach(function (x) { bl.push([x[0] / sl.s, x[1] / sl.s]); }); });
+      if (bl.length && !smIvMinus(tgt, smIvUnion(bl)).length) continue;   // the floors in between already hide all of it: no need to look at the walls
       bands.forEach(function (bd) {
         var hit = function (w) { var t = smSegHit(E, far, w.a, w.b); if (t < 0) return; var r = t * R; bl.push([r / bd.v, bd.u > 1e-9 ? r / bd.u : Infinity]); };
         if (bd.g) smGLine(bd.g, E, far, function (w) { hit(w); }); else bd.W.forEach(hit);
@@ -23024,43 +23289,98 @@ V1.5
     if (!cv) { cv = smDoc().createElement('canvas'); cv.id = 'smFogCv'; cv.className = 'sm-fogcv'; cv.setAttribute('aria-hidden', 'true'); ov.parentNode.insertBefore(cv, ov); }
     return cv;
   }
-  /* The remembered views of floor f, as an image (world box x0, y0, w, h). */
-  /* The views remembered of floor m: those taken on it, and what views taken on other floors saw of it. */
-  function smRemOf(M, m, multi) {
-    var L = [];
-    M.rem.forEach(function (P, i) { var v = M.vp[i] || []; if ((+v[4] || 0) === m) L.push(P); else if (multi) smVisX([+v[0], +v[1]], +v[4] || 0, m).forEach(function (q) { L.push(q); }); });
-    return L;
-  }
   function smFillPolys(c, L) { c.beginPath(); L.forEach(function (P) { if (P.length < 3) return; c.moveTo(P[0][0], P[0][1]); for (var k = 1; k < P.length; k++) c.lineTo(P[k][0], P[k][1]); c.closePath(); }); c.fill('nonzero'); }
   /* Paints L onto the (cleared) canvas tc, only inside region R (see smRegion); tf: the world-to-canvas transform. */
-  function smRegFill(tc, L, R, tf) {
-    var c = tc.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.clearRect(0, 0, tc.width, tc.height);
+  function smRegFill(tc, L, R, tf, kept) {   // kept: already cleared (where it's drawn), and clipped to that
+    var c = tc.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; if (!kept) c.clearRect(0, 0, tc.width, tc.height);
     c.setTransform(tf[0], 0, 0, tf[0], tf[1], tf[2]); c.fillStyle = '#fff'; smFillPolys(c, L);
     if (R && R.incl) { c.globalCompositeOperation = 'destination-in'; smFillPolys(c, R.incl); }
     if (R && R.excl.length) { c.globalCompositeOperation = 'destination-out'; smFillPolys(c, R.excl); }
     c.globalCompositeOperation = 'source-over'; c.setTransform(1, 0, 0, 1, 0, 0);
   }
-  function smFogRemImg(M, f) {
-    var multi = smFlTop() > 0, Ls = [], any = false;
-    for (var m = 0; m <= f; m++) { Ls[m] = smRemOf(M, m, multi); if (Ls[m].length) any = true; }   // this floor, and the ones below where they show
-    if (!any) return null;
-    /* Only the part of the world that matters (the drawing, the tokens and where they looked from, and some room
-       around): views reach far past it, and the image would be too coarse. */
+  /* The views remembered of floor f (and the floors below, past its edge) as an image. It's kept and only the new views are
+     painted onto it as they come (V3.11.4: it used to be drawn afresh from every view each time, which got slower with
+     each one); it's drawn afresh when views are forgotten, another floor is shown, the drawing changes, or a view falls
+     outside it. */
+  function smRemBox(M) {
     var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, add = function (q) { if (q[0] < x0) x0 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[0] > x1) x1 = q[0]; if (q[1] > y1) y1 = q[1]; };
     smShapes().forEach(function (s) { (s.p || []).forEach(add); });
     smTokens0().forEach(function (t) { add([t.x, t.y]); });
     M.vp.forEach(function (v) { add([+v[0], +v[1]]); });
     if (!isFinite(x0)) return null;
-    x0 = Math.max(x0 - 40, -800); y0 = Math.max(y0 - 40, -800); x1 = Math.min(x1 + 40, 800); y1 = Math.min(y1 + 40, 800);
-    var w = x1 - x0, h = y1 - y0, res = Math.max(1, Math.min(16, 2400 / Math.max(w, h)));
-    var cv = smDoc().createElement('canvas'); cv.width = Math.ceil(w * res); cv.height = Math.ceil(h * res);
-    var c = cv.getContext('2d'), tf = [res, -x0 * res, -y0 * res];
-    if (f === 0) { c.setTransform(res, 0, 0, res, tf[1], tf[2]); c.fillStyle = '#fff'; smFillPolys(c, Ls[0]); }
-    else {
-      var tc = smDoc().createElement('canvas'); tc.width = cv.width; tc.height = cv.height;
-      for (var m2 = 0; m2 <= f; m2++) { if (!Ls[m2].length) continue; smRegFill(tc, Ls[m2], smRegion(m2, f), tf); c.drawImage(tc, 0, 0); }
+    return [Math.max(x0 - 40, -800), Math.max(y0 - 40, -800), Math.min(x1 + 40, 800), Math.min(y1 + 40, 800)];
+  }
+  /* What view i adds to floor m: its own outline (taken on m), or what it saw of m from its floor. */
+  /* What a view saw of another floor is worked out once and kept with the view (like its own outline), so later changes
+     to the drawing (a door opening) don't make every view look again. */
+  function smRemAdd(M, i, m, multi, L) {
+    var v = M.vp[i] || [], vf = +v[4] || 0; if (vf === m) { L.push(M.rem[i]); return; } if (!multi) return;
+    var C = M.vx || (M.vx = new WeakMap()), e = C.get(v); if (!e) C.set(v, e = {});
+    (e[m] || (e[m] = smVisX([+v[0], +v[1]], vf, m))).forEach(function (q) { L.push(q); });
+  }
+  function smRemPaint(R, f, idx, M, multi) {
+    var c = R.cv.getContext('2d'), tf = R.tf;
+    for (var m = 0; m <= f; m++) {
+      var L = []; idx.forEach(function (i) { smRemAdd(M, i, m, multi, L); }); if (!L.length) continue;
+      if (f === 0) { c.setTransform(tf[0], 0, 0, tf[0], tf[1], tf[2]); c.globalCompositeOperation = 'source-over'; c.fillStyle = '#fff'; smFillPolys(c, L); c.setTransform(1, 0, 0, 1, 0, 0); continue; }
+      var tc = smRemTC || (smRemTC = smDoc().createElement('canvas')); /* one scratch canvas for all of them */ if (tc.width !== R.cv.width || tc.height !== R.cv.height) { tc.width = R.cv.width; tc.height = R.cv.height; }
+      /* Only the part these views cover: most add a little, and a whole-image pass per floor below is slow. */
+      var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      L.forEach(function (P) { P.forEach(function (q) { if (q[0] < x0) x0 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[0] > x1) x1 = q[0]; if (q[1] > y1) y1 = q[1]; }); });
+      var bx = Math.max(0, Math.floor(x0 * tf[0] + tf[1]) - 2), by = Math.max(0, Math.floor(y0 * tf[0] + tf[2]) - 2), bw = Math.min(tc.width, Math.ceil(x1 * tf[0] + tf[1]) + 2) - bx, bh = Math.min(tc.height, Math.ceil(y1 * tf[0] + tf[2]) + 2) - by;
+      if (bw <= 0 || bh <= 0) continue;
+      var tx = tc.getContext('2d'); tx.save(); tx.setTransform(1, 0, 0, 1, 0, 0); tx.clearRect(bx, by, bw, bh); tx.beginPath(); tx.rect(bx, by, bw, bh); tx.clip();
+      smRegFill(tc, L, smRegion(m, f), tf, true); tx.restore();
+      c.drawImage(tc, bx, by, bw, bh, bx, by, bw, bh);
     }
-    return { cv: cv, x: x0, y: y0, w: w, h: h };
+  }
+  /* In quiet moments, what each view saw of the other floors is worked out ahead, so showing another floor is quick. */
+  var smRemWarmQ = [];
+  function smRemWarm(M) {
+    if (!(smFlTop() > 0) || smRemWarmQ.indexOf(M) >= 0) return;
+    smRemWarmQ.push(M); if (smRemWarmQ.length > 1) return;
+    var idle = window.requestIdleCallback || function (fn) { return setTimeout(function () { fn({ timeRemaining: function () { return 8; } }); }, 60); };
+    var step = function (dl) {
+      var M0 = smRemWarmQ[0]; if (!M0) return;
+      var top = smFlTop(), C = M0.vx || (M0.vx = new WeakMap()), done = true, L = [];
+      for (var i = M0.vp.length - 1; i >= 0; i--) {
+        var v = M0.vp[i], e = C.get(v); if (!e) C.set(v, e = {});
+        for (var m = 0; m <= top; m++) if (m !== (+v[4] || 0) && !e[m]) { if (dl.timeRemaining() < 2) { done = false; break; } smRemAdd(M0, i, m, true, L); }
+        if (!done) break;
+      }
+      if (done) smRemWarmQ.shift();
+      if (smRemWarmQ.length) idle(step);
+    };
+    idle(step);
+  }
+  /* The images of the last few floors looked at are kept (V3.11.5), so going up and down a floor and back only paints
+     what's new since. */
+  var SMR_KEEP = 3, smRemTC = null;
+  function smFogRemImg(M, f, fresh) {
+    if (fresh) M.remImgs = null;
+    var C = M.remImgs || (M.remImgs = { o: [] }), R0 = smFogRemImg0(M, f, fresh, C[f] || null);
+    C.o = C.o.filter(function (k) { return k !== f; }); if (R0) { C[f] = R0; C.o.push(f); } else delete C[f];
+    while (C.o.length > SMR_KEEP) { var old = C.o.shift(); if (C[old] && C[old].cv) { C[old].cv.width = C[old].cv.height = 0; } delete C[old]; }   // let the oldest go (its memory too)
+    return R0;
+  }
+  function smFogRemImg0(M, f, fresh, R) {
+    var multi = smFlTop() > 0, ck = smCeilSig(f);
+    if (!fresh && R && R.cv && R.f === f && R.vp === M.vp && R.cut === (M.remCut || 0) && R.ck === ck && (M.remShift || 0) - R.sh <= 40) {
+      var i0 = R.last ? M.vp.indexOf(R.last) + 1 : 0, ok = !(R.last && i0 === 0), idx = [];
+      for (var i = i0; ok && i < M.vp.length; i++) { var v = M.vp[i]; if (+v[0] < R.b[0] || +v[0] > R.b[2] || +v[1] < R.b[1] || +v[1] > R.b[3]) ok = false; idx.push(i); }
+      if (ok) {
+        if (idx.length) { smRemPaint(R, f, idx, M, multi); R.last = M.vp[M.vp.length - 1]; smRemWarm(M); }
+        return R;
+      }
+    }
+    if (!M.vp.length) return null;
+    var b = smRemBox(M); if (!b) return null;
+    var w = b[2] - b[0], h = b[3] - b[1], res = Math.max(1, Math.min(16, 2400 / Math.max(w, h)));
+    var cv = (R && R.cv && R.cv.width) ? R.cv : smDoc().createElement('canvas'); cv.width = Math.ceil(w * res); cv.height = Math.ceil(h * res);   // (setting the size clears it)
+    R = { cv: cv, x: b[0], y: b[1], w: w, h: h, b: b, tf: [res, -b[0] * res, -b[1] * res], f: f, vp: M.vp, cut: M.remCut || 0, sh: M.remShift || 0, ck: ck, last: M.vp[M.vp.length - 1] };
+    var all = []; for (var k = 0; k < M.vp.length; k++) all.push(k);
+    smRemPaint(R, f, all, M, multi);
+    return R;
   }
   function smFogCvDraw(ov, on, rem, regs, f) {
     var cv = smFogCanvas(ov), st = cv.parentNode, Wd = st.clientWidth, Hd = st.clientHeight;
