@@ -1623,6 +1623,9 @@ line.nb-ln.tmp { stroke: #e0333b; stroke-width: 2.4; stroke-dasharray: 5 5; }
 .nb-node.k-violet:not(.nb-text):not(.nb-box) { --paper: #3d3150; --paper2: #1f1829; --card-bd: rgba(185,166,208,0.35); --title: #d9c8ee; }
 .nb-node.k-grey:not(.nb-text):not(.nb-box) { --paper: #403b43; --paper2: #201d23; --card-bd: rgba(220,214,224,0.3); --title: #e6ddd0; }
 .nb-node.k-blue:not(.nb-text):not(.nb-box) { --paper: #26202d; --paper2: #0f0c13; --card-bd: rgba(217,180,90,0.35); --title: #e2c27a; }
+.nb-node.k-moss:not(.nb-text):not(.nb-box) { --paper: #34401f; --paper2: #171d0d; --card-bd: rgba(170,200,120,0.35); --title: #d4e3a8; }
+.nb-node.k-tide:not(.nb-text):not(.nb-box) { --paper: #1f3746; --paper2: #0c1820; --card-bd: rgba(130,180,210,0.35); --title: #bcd9ea; }
+.nb-node.k-copper:not(.nb-text):not(.nb-box) { --paper: #5c2f16; --paper2: #2b1408; --card-bd: rgba(230,150,100,0.4); --title: #f2c29c; }
 .nb-node.nb-dark:not(.nb-text):not(.nb-box) .nb-t { color: var(--title); text-shadow: 0 1px 1px rgba(0,0,0,0.5); }
 .nb-node.nb-dark:not(.nb-text):not(.nb-box) .nb-d { color: #ddd4c6; }
 .nb-node.nb-dark:not(.nb-text):not(.nb-box) .nb-d.nb-ph, .nb-node.nb-dark:not(.nb-text):not(.nb-box) .nb-cnt, .nb-node.nb-dark:not(.nb-text):not(.nb-box) .nb-fb { color: rgba(235,228,214,0.6); }
@@ -1696,6 +1699,9 @@ line.nb-ln.tmp { stroke: #e0333b; stroke-width: 2.4; stroke-dasharray: 5 5; }
 .nb-node.nb-box.k-violet { --nb-tint: rgba(91,78,104,0.32); --nb-bd: rgba(185,166,208,0.55); }
 .nb-node.nb-box.k-grey { --nb-tint: rgba(169,159,180,0.14); --nb-bd: rgba(220,214,224,0.5); }
 .nb-node.nb-box.k-blue { --nb-tint: rgba(10,8,14,0.45); --nb-bd: rgba(217,180,90,0.4); }
+.nb-node.nb-box.k-moss { --nb-tint: rgba(110,140,60,0.2); --nb-bd: rgba(170,200,120,0.55); }
+.nb-node.nb-box.k-tide { --nb-tint: rgba(60,110,140,0.22); --nb-bd: rgba(130,180,210,0.55); }
+.nb-node.nb-box.k-copper { --nb-tint: rgba(190,100,50,0.2); --nb-bd: rgba(230,150,100,0.6); }
 .nb-node.nb-box:hover { box-shadow: inset 0 0 30px rgba(0,0,0,0.35); }
 .nb-box > .nb-in > .nb-head { display: inline-flex; max-width: calc(100% - 24px); margin: -12px 0 0 12px; padding: 4px 12px 3px 10px; transform: rotate(-1.2deg);
   background: rgba(233,220,190,0.92); color: #1e140d; box-shadow: 0 1px 3px rgba(0,0,0,0.4); clip-path: polygon(0 6%, 3% 0, 97% 4%, 100% 0, 99% 50%, 100% 96%, 96% 100%, 3% 95%, 0 100%, 1% 50%); }
@@ -1720,6 +1726,9 @@ line.nb-ln.tmp { stroke: #e0333b; stroke-width: 2.4; stroke-dasharray: 5 5; }
 .nb-node.nb-text.k-violet { --ink: #c2b0d8; }
 .nb-node.nb-text.k-grey { --ink: #cfc7d5; }
 .nb-node.nb-text.k-blue { --ink: #15111a; text-shadow: 0 0 2px rgba(239,228,204,0.55), 0 1px 1px rgba(239,228,204,0.3); }
+.nb-node.nb-text.k-moss { --ink: #a9c77a; }
+.nb-node.nb-text.k-tide { --ink: #8cc0dc; }
+.nb-node.nb-text.k-copper { --ink: #e3925a; }
 .nb-node.nb-text:hover { box-shadow: none; border-color: rgba(239,228,204,0.25); }
 .nb-node.nb-text.sel, .nb-node.nb-text:focus-visible { box-shadow: none !important; border-color: #d9a441; }
 .nb-node.nb-text.dragging { transform: rotate(var(--r)); box-shadow: none; opacity: 0.85; }
@@ -2791,6 +2800,21 @@ body.nb-det-body { margin: 0; overflow: hidden; background: var(--bg, #f3f0ee); 
 .nb-oprow { display: flex; align-items: center; gap: 10px; }
 .nb-oprow input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accent); }
 .nb-opv { min-width: 3.2em; text-align: right; font: 600 0.85rem/1 var(--font-data, monospace); color: var(--muted); }
+/* Colour presets (the Dossier's settings) */
+.nb-cps { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.nb-cp { display: inline-flex; align-items: center; gap: 6px; padding: 3px 4px 3px 6px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface-2, transparent); max-width: 100%; }
+.nb-cpsw { width: 16px; height: 16px; border-radius: 4px; flex: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.3); }
+.nb-cpn { font-size: 0.85rem; color: var(--fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nb-cpx { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 1.05rem; line-height: 1; padding: 0 4px; border-radius: 4px; }
+.nb-cpx:hover { color: var(--fg); background: var(--line); }
+.nb-cphint { margin: 2px 0 0; width: 100%; }
+.nb-cpnew { display: flex; gap: 14px; align-items: flex-end; margin: 8px 0 4px; }
+.nb-cpnew .fld { flex: 1; }
+.nb-cpwheel { position: relative; width: 56px; height: 56px; border-radius: 50%; flex: none; cursor: pointer; overflow: hidden; box-shadow: 0 0 0 2px var(--line-strong);
+  background: conic-gradient(red, yellow, lime, cyan, blue, magenta, red); }
+.nb-cpwheel input { position: absolute; inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px); cursor: pointer; border: 0; padding: 0; opacity: 0.001; }
+.nb-cpacts { flex-wrap: wrap; }
+.nb-cpdot { position: absolute; inset: 9px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(0,0,0,0.25); pointer-events: none; }
 </style>
 <!-- CHARACTERS-MODULE:END css -->
 
@@ -8582,7 +8606,8 @@ V1.5
   var NB_SHAPES = [['rect', 'Rectangle'], ['round', 'Rounded'], ['pill', 'Pill'], ['ellipse', 'Ellipse'], ['diamond', 'Diamond'], ['hex', 'Hexagon'], ['note', 'Sticky note']];
   var NB_BOX_SHAPES = { rect: 1, round: 1 };
   /* Colours from the app's own palette (crimson, gold, dusk, parchment). The keys stay as they were saved. */
-  var NB_COLS = [['', 'Parchment'], ['red', 'Crimson'], ['green', 'Wine'], ['gold', 'Gold'], ['violet', 'Dusk'], ['grey', 'Ash'], ['blue', 'Night']];
+  var NB_COLS = [['', 'Parchment'], ['red', 'Crimson'], ['green', 'Wine'], ['gold', 'Gold'], ['violet', 'Dusk'], ['grey', 'Ash'], ['blue', 'Night'], ['moss', 'Moss'], ['tide', 'Tide'], ['copper', 'Copper']];
+  function nbHex(v) { return typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : ''; }   // a colour picked for a preset
   var NB_XMAX = 500;   // a text piece on the board
   /* String colours that read on the cork. '' is the classic red. */
   /* Rubber stamps for a note's status: [key, words, ink]. */
@@ -8590,7 +8615,7 @@ V1.5
     ['bound', 'Blood Bound', '#d2283c'], ['ally', 'Ally', '#d9a441'], ['enemy', 'Enemy', '#d2283c'], ['suspect', 'Suspect', '#d9a441']];
   var NB_LBLMAX = 60;   // a label on a string
   var NB_BOARDS = [['', 'Cork', '#3a2a1e'], ['walnut', 'Walnut', '#22160f'], ['oxblood', 'Oxblood', '#3e1519'], ['plum', 'Plum', '#2e1c33'], ['slate', 'Slate', '#1f2836'], ['forest', 'Forest', '#1e2d1f'], ['felt', 'Felt', '#1d4030'], ['charcoal', 'Charcoal', '#1c1c1e'], ['parchment', 'Parchment', '#a8916a']];   // the Dossier board's colours
-  var NB_STRINGS = [['', 'Red', '#b3121b'], ['scarlet', 'Scarlet', '#f2622a'], ['gold', 'Gold', '#d9a441'], ['bone', 'Bone', '#e6dcc4'], ['black', 'Black', '#141015'], ['violet', 'Violet', '#8c6bb5']];
+  var NB_STRINGS = [['', 'Red', '#b3121b'], ['scarlet', 'Scarlet', '#f2622a'], ['gold', 'Gold', '#d9a441'], ['bone', 'Bone', '#e6dcc4'], ['black', 'Black', '#141015'], ['violet', 'Violet', '#8c6bb5'], ['teal', 'Teal', '#2fb3a6'], ['blue', 'Blue', '#4a8be0'], ['rose', 'Rose', '#e3609f']];
   var NB_MAX = 2000, NB_LMAX = 4000, NB_TMAX = 120, NB_DMAX = 2000, NB_BYTES = 1800000;   // NB_BYTES: under the server's 1.9 MB for a board
   var EDIT_TABS = { details: 1, story: 1 };   // Story Progression edits one entry at a time instead
   var TEMPLATES = [
@@ -8737,14 +8762,14 @@ V1.5
       cnt++;
       if (x.tx) {
         out[id] = { tx: true, t: String(x.t == null ? '' : x.t).slice(0, NB_XMAX), x: num(x.x, 0, -20000, 20000), y: num(x.y, 0, -20000, 20000), w: num(x.w, 160, 40, 1200),
-          fs: num(x.fs, 20, 10, 96), fo: x.fo === 'd' ? 'd' : 't', r: num(x.r, 0, -180, 180), k: cols[x.k] ? x.k : '', z: num(x.z, 0, 0, 1e9), p: typeof x.p === 'string' ? x.p : '' };   // p: the note or container it's attached to
+          fs: num(x.fs, 20, 10, 96), fo: x.fo === 'd' ? 'd' : 't', r: num(x.r, 0, -180, 180), k: cols[x.k] ? x.k : nbHex(x.k), z: num(x.z, 0, 0, 1e9), p: typeof x.p === 'string' ? x.p : '' };   // p: the note or container it's attached to
         var th0 = num(x.h, 0, 0, 40000); if (th0) out[id].h = th0;   // the text box's height, when stretched
         return;
       }
       var b = !!x.b, o = {
         t: String(x.t == null ? '' : x.t).slice(0, NB_TMAX), d: String(x.d == null ? '' : x.d).slice(0, NB_DMAX),
         x: num(x.x, 0, -20000, 20000), y: num(x.y, 0, -20000, 20000), w: num(x.w, b ? 360 : 200, b ? 180 : 120, 40000),   // notes as wide as you like (V3.9.3), like containers
-        s: shapes[x.s] && (!b || NB_BOX_SHAPES[x.s]) ? x.s : (b ? 'round' : 'rect'), k: cols[x.k] ? x.k : '', f: !!x.f, p: typeof x.p === 'string' ? x.p : '', z: num(x.z, 0, 0, 1e9)
+        s: shapes[x.s] && (!b || NB_BOX_SHAPES[x.s]) ? x.s : (b ? 'round' : 'rect'), k: cols[x.k] ? x.k : nbHex(x.k), f: !!x.f, p: typeof x.p === 'string' ? x.p : '', z: num(x.z, 0, 0, 1e9)
       };
       if (b) { o.b = true; o.h = num(x.h, 240, 100, 40000); if (x.ns) o.ns = 1; }
       if (b && x.sb) { o.sb = 1; o.f = true; o.w = Math.min(o.w, 1200); /* V3.11.2 could stretch one hugely: back to a usable width */ var ow = num(x.ow, 0, 0, 8000), oh = num(x.oh, 0, 0, 8000); if (ow && oh) { o.ow = ow; o.oh = oh; } }   // a subcontainer: always shown by its title; ow/oh: its window's size   // ns: auto-shrink off (it only grows)
@@ -8763,7 +8788,7 @@ V1.5
     });
     /* Pins (V3.11): points on the board that strings can end at or run through. */
     var pin = {}, pc = 0, pn0 = nb.pn && typeof nb.pn === 'object' && !Array.isArray(nb.pn) ? nb.pn : {};
-    Object.keys(pn0).forEach(function (id) { var x = pn0[id]; if (!okId.test(id) || !x || typeof x !== 'object' || out[id] || pc >= 200) return; pc++; pin[id] = { x: num(x.x, 0, -20000, 20000), y: num(x.y, 0, -20000, 20000) }; if (typeof x.p === 'string' && out[x.p] && out[x.p].b) pin[id].p = x.p; if (x.k && NB_STRINGS.some(function (k) { return k[0] === x.k; })) pin[id].k = x.k; });
+    Object.keys(pn0).forEach(function (id) { var x = pn0[id]; if (!okId.test(id) || !x || typeof x !== 'object' || out[id] || pc >= 200) return; pc++; pin[id] = { x: num(x.x, 0, -20000, 20000), y: num(x.y, 0, -20000, 20000) }; if (typeof x.p === 'string' && out[x.p] && out[x.p].b) pin[id].p = x.p; if (x.k && NB_STRINGS.some(function (k) { return k[0] === x.k; })) pin[id].k = x.k; else if (nbHex(x.k)) pin[id].k = nbHex(x.k); });
     function end(id) { return pin[id] || (out[id] && !out[id].tx); }
     var lo = {}, pairs = {}, lc = 0;
     Object.keys(l).forEach(function (id) {
@@ -8772,7 +8797,8 @@ V1.5
       if (a === b2 || !end(a) || !end(b2) || pairs[key]) return;
       pairs[key] = 1; lc++; lo[id] = { a: a, b: b2 };
       if (Array.isArray(x.v)) { var vv = []; x.v.forEach(function (k) { k = String(k); if (pin[k] && k !== a && k !== b2 && vv.indexOf(k) < 0 && vv.length < 50) vv.push(k); }); if (vv.length) lo[id].v = vv; }
-      if (x.c && NB_STRINGS.some(function (k) { return k[0] === x.c; })) lo[id].c = x.c;
+      if (x.c && NB_STRINGS.some(function (k) { return k[0] === x.c; })) lo[id].c = x.c; else if (nbHex(x.c)) lo[id].c = nbHex(x.c);
+      if (x.fr === 1 || x.fr === true) lo[id].fr = 1;   // a free string: straight to where it goes, over whatever's in the way
       if (x.t) { var lt = String(x.t).replace(/\s+/g, ' ').trim().slice(0, NB_LBLMAX); if (lt) lo[id].t = lt; }
     });
     c.notes = { v: 1, n: out, l: lo };
@@ -16485,12 +16511,12 @@ V1.5
     return out + esc(s.slice(i));
   }
   /* What new notes look like: the shape and colour last picked for a note, on this device only (not synced). */
-  function nbLastNote() { try { var d = JSON.parse(localStorage.getItem('vtm-nb-note') || 'null') || {}; return { s: NB_SHAPES.some(function (x) { return x[0] === d.s; }) ? d.s : 'rect', k: NB_COLS.some(function (x) { return x[0] === d.k; }) ? d.k : '' }; } catch (e) { return { s: 'rect', k: '' }; } }
+  function nbLastNote() { try { var d = JSON.parse(localStorage.getItem('vtm-nb-note') || 'null') || {}; return { s: NB_SHAPES.some(function (x) { return x[0] === d.s; }) ? d.s : 'rect', k: NB_COLS.some(function (x) { return x[0] === d.k; }) || nbHex(d.k) ? d.k : '' }; } catch (e) { return { s: 'rect', k: '' }; } }
   function nbSetLastNote(part, v) { try { var d = nbLastNote(); d[part] = v; localStorage.setItem('vtm-nb-note', JSON.stringify(d)); } catch (e) {} }
   function nbTextHTML(nb, id, ro) {
     var o = nb.n[id], ed = nbEdit === id && !ro, sel = nbIsSel(id);
-    var cls = 'nb-node nb-text f-' + o.fo + (o.k ? ' k-' + o.k : '') + (sel ? ' sel' : '') + (ed ? ' editing' : '');
-    var st = 'left:' + o.x + 'px;top:' + o.y + 'px;width:' + o.w + 'px;--fs:' + o.fs + 'px;--r:' + o.r + 'deg;' + (o.h ? 'min-height:' + o.h + 'px;' : '') + 'z-index:' + (ed ? 100000 : 1000 + (o.z || 0)) + ';';   // being edited: above everything
+    var hx = nbHex(o.k), cls = 'nb-node nb-text f-' + o.fo + (o.k && !hx ? ' k-' + o.k : '') + (sel ? ' sel' : '') + (ed ? ' editing' : '');
+    var st = (hx ? nbCuVars(hx, 't') : '') + 'left:' + o.x + 'px;top:' + o.y + 'px;width:' + o.w + 'px;--fs:' + o.fs + 'px;--r:' + o.r + 'deg;' + (o.h ? 'min-height:' + o.h + 'px;' : '') + 'z-index:' + (ed ? 100000 : 1000 + (o.z || 0)) + ';';   // being edited: above everything
     return '<div class="' + cls + '" data-nid="' + id + '" style="' + st + '" tabindex="0" role="group" aria-roledescription="text" aria-label="' + esc(nbTitle(o)) + '">' +
       (ed ? '<textarea class="nb-xi" maxlength="' + NB_XMAX + '" aria-label="Text">' + esc(o.t) + '</textarea>' : '<div class="nb-xt">' + (o.t.trim() ? nbHl(o.t) : '<span class="nb-ph">Empty text</span>') + '</div>') +
       (ro ? '' : '<span class="nb-rot" title="Drag to turn it (Shift: steps of 15°)" aria-hidden="true"></span><span class="nb-size" title="Drag to resize" aria-hidden="true"></span>') + '</div>';
@@ -16498,9 +16524,10 @@ V1.5
   function nbNodeHTML(nb, id, ro) {
     var o = nb.n[id], ed = nbEdit === id && !ro, sel = nbIsSel(id);
     if (o.tx) return nbTextHTML(nb, id, ro);
-    var cls = 'nb-node s-' + o.s + (o.k ? ' k-' + o.k + (o.b ? '' : ' nb-dark') : '') + (o.b ? ' nb-box' : '') + (o.f ? ' nb-fold' : '') + (sel ? ' sel' : '') + (ed ? ' editing' : '');
+    var hx = nbHex(o.k), cu = hx && nbCu(hx);
+    var cls = 'nb-node s-' + o.s + (hx ? ' k-cu' + (o.b || !cu.dark ? '' : ' nb-dark') : o.k ? ' k-' + o.k + (o.b ? '' : ' nb-dark') : '') + (o.b ? ' nb-box' : '') + (o.f ? ' nb-fold' : '') + (sel ? ' sel' : '') + (ed ? ' editing' : '');
     var sc = (o.sc || 100) / 100, ww = o.b ? o.w : Math.round(o.w * sc);
-    var st = 'left:' + o.x + 'px;top:' + o.y + 'px;width:' + ww + 'px;--w:' + ww + 'px;' + (sc !== 1 ? '--sc:' + sc + ';' : '') + (o.b ? '' : '--r:' + nbTilt(id) + 'deg;') + (o.b && !o.f ? 'height:' + o.h + 'px;' : '') + 'z-index:' + (ed ? 100000 : o.b ? 1 + nbDepth(nb, id) : 1000 + (o.z || 0)) + ';' + (o.st && o.f && !o.b ? '--stl:' + nbStampLen(o) + ';' : '');
+    var st = (hx ? nbCuVars(hx, o.b ? 'b' : 'n') : '') + 'left:' + o.x + 'px;top:' + o.y + 'px;width:' + ww + 'px;--w:' + ww + 'px;' + (sc !== 1 ? '--sc:' + sc + ';' : '') + (o.b ? '' : '--r:' + nbTilt(id) + 'deg;') + (o.b && !o.f ? 'height:' + o.h + 'px;' : '') + 'z-index:' + (ed ? 100000 : o.b ? 1 + nbDepth(nb, id) : 1000 + (o.z || 0)) + ';' + (o.st && o.f && !o.b ? '--stl:' + nbStampLen(o) + ';' : '');
     var inside = o.b ? nbDesc(nb, id).filter(function (k) { return !nb.n[k].tx; }).length : 0;
     var fold = o.sb ? '<button type="button" class="nb-fb nb-sbopen" data-nb="sbOpen" data-id="' + id + '" aria-label="Open ' + esc(nbTitle(o)) + '" title="Open">' +
       '<svg viewBox="0 0 14 14" width="12" height="12" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h4v4M12 2L7.5 6.5M6 12H2V8M2 12l4.5-4.5"></path></svg></button>' :
@@ -17034,7 +17061,7 @@ V1.5
     var solidIds = fast ? [] : Object.keys(nb.n).filter(function (k) { return !nb.n[k].tx && !nbHider(nb, k); });
     /* Nothing moved since the last time the ways were worked out: keep them. */
     if (!fast) {
-      var sig = solidIds.map(function (k) { var r = bx(k); return r ? k + r.x + ',' + r.y + ',' + r.w + ',' + r.h : k; }).join(';') + '|' + Object.keys(nb.l).map(function (k) { return k + nb.l[k].a + nb.l[k].b + (nb.l[k].v || []).join(','); }).join(';') + '|' + JSON.stringify(nb.pn || {});
+      var sig = solidIds.map(function (k) { var r = bx(k); return r ? k + r.x + ',' + r.y + ',' + r.w + ',' + r.h : k; }).join(';') + '|' + Object.keys(nb.l).map(function (k) { return k + nb.l[k].a + nb.l[k].b + (nb.l[k].v || []).join(',') + (nb.l[k].fr ? 'f' : ''); }).join(';') + '|' + JSON.stringify(nb.pn || {});
       if (sig === nbLinkSig) fast = true; else nbLinkSig = sig;
     }
     Object.keys(nb.l).forEach(function (lid) {
@@ -17048,7 +17075,8 @@ V1.5
       for (var si = 0; si < stops.length - 1; si++) {
         var S0 = stops[si], S1 = stops[si + 1], c0 = [S0.x + S0.w / 2, S0.y + S0.h / 2], c1 = [S1.x + S1.w / 2, S1.y + S1.h / 2];
         var p0 = nbEnd(S0, c1[0], c1[1]), q0 = nbEnd(S1, c0[0], c0[1]), K = kept && kept[si], G;
-        if (!fast) {
+        if (l.fr) G = nbQPath(p0, q0, 0);   // free: straight on, over whatever's in the way
+        else if (!fast) {
           var skip = (sid[si] ? ups(sid[si]) : []).concat(sid[si + 1] ? ups(sid[si + 1]) : []), obs = [];
           solidIds.forEach(function (k) { if (skip.indexOf(k) >= 0) return; var r = bx(k); if (r) obs.push({ x: r.x - 6, y: r.y - 6, w: r.w + 12, h: r.h + 12 }); });
           G = nbPlan(S0, S1, p0, q0, obs, placed.concat(parts));
@@ -17142,15 +17170,16 @@ V1.5
     if (val) l.t = val; else delete l.t;
     nbChanged(); nbDraw();
   }
-  function nbStrCol(k) { for (var i = 0; i < NB_STRINGS.length; i++) if (NB_STRINGS[i][0] === (k || '')) return NB_STRINGS[i][2]; return NB_STRINGS[0][2]; }
+  function nbStrCol(k) { if (nbHex(k)) return nbHex(k); for (var i = 0; i < NB_STRINGS.length; i++) if (NB_STRINGS[i][0] === (k || '')) return NB_STRINGS[i][2]; return NB_STRINGS[0][2]; }
   /* New strings take the colour last picked for a string (remembered on this device). */
-  function nbLastStr() { try { var k = localStorage.getItem('vtm-nb-string') || ''; return NB_STRINGS.some(function (x) { return x[0] === k; }) ? k : ''; } catch (e) { return ''; } }
+  function nbLastStr() { try { var k = localStorage.getItem('vtm-nb-string') || ''; return NB_STRINGS.some(function (x) { return x[0] === k; }) || nbHex(k) ? k : ''; } catch (e) { return ''; } }
   function nbSetLastStr(k) { try { localStorage.setItem('vtm-nb-string', k); } catch (e) {} }
   /* Strings over the note or container under the pointer fade, so it reads clearly (only while it's hovered). */
   var nbHov = '';
+  function nbFadeOn() { try { return localStorage.getItem('vtm-nb-fade') !== '0'; } catch (e) { return true; } }   // the board's settings (this device)
   function nbFade() {
     var r = $('nbFadeR'); if (!r) return;
-    var b = nbHov && !nbDrag && nbBox(nbHov);
+    var b = nbHov && !nbDrag && nbFadeOn() && nbBox(nbHov);
     if (!b) { r.setAttribute('width', 0); r.setAttribute('height', 0); return; }
     r.setAttribute('x', b.x - 3); r.setAttribute('y', b.y - 3); r.setAttribute('width', b.w + 6); r.setAttribute('height', b.h + 6);
   }
@@ -17518,8 +17547,8 @@ V1.5
   /* ---- right-click menus: add things to the board, or change the thing clicked ---- */
   var nbMenuAt = null, nbMenuItems = [];
   /* Swatches for the colour submenus (cards, and the ink of text). */
-  var NB_SW = { '': '#e9dcc0', red: '#5a1a24', green: '#4a1d2c', gold: '#4d3b16', violet: '#3d3150', grey: '#403b43', blue: '#26202d' };
-  var NB_INK = { '': '#efe4cc', red: '#e2465a', green: '#c97488', gold: '#e0bd62', violet: '#c2b0d8', grey: '#cfc7d5', blue: '#15111a' };
+  var NB_SW = { '': '#e9dcc0', red: '#5a1a24', green: '#4a1d2c', gold: '#4d3b16', violet: '#3d3150', grey: '#403b43', blue: '#26202d', moss: '#34401f', tide: '#1f3746', copper: '#5c2f16' };
+  var NB_INK = { '': '#efe4cc', red: '#e2465a', green: '#c97488', gold: '#e0bd62', violet: '#c2b0d8', grey: '#cfc7d5', blue: '#15111a', moss: '#a9c77a', tide: '#8cc0dc', copper: '#e3925a' };
   function nbMenuClose(silent) {
     var m = $('nbMenu'); if (m) m.remove();
     var was = !!nbMenuAt; nbMenuAt = null; nbMenuItems = [];
@@ -17621,7 +17650,8 @@ V1.5
   }
   function nbSet(id, fn) { return function () { var c = nbC(), o = c && nbOf(c).n[id]; if (!o) return; fn(o); nbSettleNow([id]); }; }
   function nbColours(id, o, ink) {
-    return NB_COLS.map(function (k) { return { label: k[1], on: o.k === k[0], sw: (ink ? NB_INK : NB_SW)[k[0]], run: nbSet(id, function (x) { x.k = k[0]; if (!x.b && !x.tx) nbSetLastNote('k', k[0]); }) }; });
+    return NB_COLS.map(function (k) { return { label: k[1], on: o.k === k[0], sw: (ink ? NB_INK : NB_SW)[k[0]], run: nbSet(id, function (x) { x.k = k[0]; if (!x.b && !x.tx) nbSetLastNote('k', k[0]); }) }; })
+      .concat(nbCpItems(function (h) { return o.k === h; }, function (h) { nbSet(id, function (x) { x.k = h; if (!x.b && !x.tx) nbSetLastNote('k', h); })(); }));
   }
   /* What viewers see on the board: once the sheet has view-only people, notes they can see carry an eye. */
   function nbPrivMark(c, only) {
@@ -17677,7 +17707,8 @@ V1.5
     var c = nbC(), nb = nbOf(c);
     function each(fn) { return function () { ids.forEach(function (k) { if (nb.n[k]) fn(nb.n[k]); }); nbSettleNow(ids); }; }
     var notes = ids.filter(function (k) { return nb.n[k] && !nb.n[k].tx; }), plain = notes.filter(function (k) { return !nb.n[k].b; });
-    var items = [{ label: 'Colour', sub: NB_COLS.map(function (k) { return { label: k[1], sw: NB_SW[k[0]], run: each(function (x) { x.k = k[0]; if (!x.b && !x.tx) nbSetLastNote('k', k[0]); }) }; }) }];
+    var items = [{ label: 'Colour', sub: NB_COLS.map(function (k) { return { label: k[1], sw: NB_SW[k[0]], run: each(function (x) { x.k = k[0]; if (!x.b && !x.tx) nbSetLastNote('k', k[0]); }) }; })
+      .concat(nbCpItems(null, function (h) { each(function (x) { x.k = h; if (!x.b && !x.tx) nbSetLastNote('k', h); })(); })) }];
     if (notes.length) items.push({ label: 'Shape', sub: NB_SHAPES.map(function (s0) { return { label: s0[1], run: each(function (x) { if (x.tx || (x.b && !NB_BOX_SHAPES[s0[0]])) return; x.s = s0[0]; if (!x.b) nbSetLastNote('s', s0[0]); }) }; }) });
     items.push(nbSizeItem(ids));
     if (plain.length) items.push({ label: 'Stamp', sub: [{ label: 'None', run: each(function (x) { delete x.st; }) }].concat(NB_STAMPS.map(function (k) { return { label: k[1], sw: k[2], run: each(function (x) { if (!x.tx && !x.b) x.st = k[0]; }) }; })) });
@@ -17697,7 +17728,8 @@ V1.5
       var pid = pinEl.getAttribute('data-pin'), ps = nbPinStrings(nbOf(c), pid);
       /* Colour: this pin, or every picked pin and string when it's one of them. */
       var pp = nbPPicked(), grp = pp.indexOf(pid) >= 0 && pp.length + nbLPicked().length > 1, gl = grp ? nbLPicked() : [], gp = grp ? pp : [pid];
-      var pcol = NB_STRINGS.map(function (k) { return { label: k[1], on: !grp && (nbPinsOf(nbOf(c))[pid].k || '') === k[0], sw: k[2], run: function () { nbRecolour(gl, gp, k[0]); } }; });
+      var pcol = NB_STRINGS.map(function (k) { return { label: k[1], on: !grp && (nbPinsOf(nbOf(c))[pid].k || '') === k[0], sw: k[2], run: function () { nbRecolour(gl, gp, k[0]); } }; })
+        .concat(nbCpItems(grp ? null : function (h) { return (nbPinsOf(nbOf(c))[pid].k || '') === h; }, function (h) { nbRecolour(gl, gp, h); }));
       if (grp) return nbMenuOpen(cx, cy, [{ label: 'Colour', sub: pcol }], gp.length + ' pin' + (gp.length > 1 ? 's' : '') + (gl.length ? ', ' + gl.length + ' string' + (gl.length > 1 ? 's' : '') : ''));
       return nbMenuOpen(cx, cy, [{ label: 'Tie a string from this pin', run: function () { nbTieStart(pid); } }, { label: 'Colour', sub: pcol }].concat(ps.length ? [{ label: 'Take the string' + (ps.length > 1 ? 's' : '') + ' off', run: function () { ps.forEach(function (k) { var lk = nbOf(c).l[k]; if (lk && lk.v) { lk.v = lk.v.filter(function (x) { return x !== pid; }); if (!lk.v.length) delete lk.v; } }); nbChanged(); nbDraw(); } }] : [], [null, { label: 'Remove pin' + (function () { var n = Object.keys(nbOf(c).l).filter(function (k) { return nbOf(c).l[k].a === pid || nbOf(c).l[k].b === pid; }).length; return n ? ' and the string' + (n > 1 ? 's' : '') + ' tied to it' : ''; })(), danger: true, run: function () { nbPinDel(pid); } }]), 'Pin');
     }
@@ -17706,16 +17738,18 @@ V1.5
       /* One of several picked strings (and pins): colour or remove them together. */
       var gL = nbLPicked(), gP = nbPPicked();
       if (gL.indexOf(lid) >= 0 && gL.length + gP.length > 1) {
-        var gcol = NB_STRINGS.map(function (k) { return { label: k[1], sw: k[2], run: function () { nbRecolour(gL, gP, k[0]); } }; });
-        return nbMenuOpen(cx, cy, [{ label: 'Colour', sub: gcol }, null, { label: 'Remove ' + gL.length + ' string' + (gL.length > 1 ? 's' : ''), danger: true, run: function () { var nb2 = nbOf(c); gL.forEach(function (k) { delete nb2.l[k]; }); nbSelect(null); nbChanged(); nbDraw(); } }],
+        var gcol = NB_STRINGS.map(function (k) { return { label: k[1], sw: k[2], run: function () { nbRecolour(gL, gP, k[0]); } }; }).concat(nbCpItems(null, function (h) { nbRecolour(gL, gP, h); }));
+        var gfree = function (on) { return function () { var nb2 = nbOf(c); gL.forEach(function (k) { if (!nb2.l[k]) return; if (on) nb2.l[k].fr = 1; else delete nb2.l[k].fr; }); nbChanged(); nbDraw(); }; };
+        return nbMenuOpen(cx, cy, [{ label: 'Colour', sub: gcol }, { label: 'Free', sub: [{ label: 'Free (straight over things)', run: gfree(true) }, { label: 'Not free (around things)', run: gfree(false) }] }, null, { label: 'Remove ' + gL.length + ' string' + (gL.length > 1 ? 's' : ''), danger: true, run: function () { var nb2 = nbOf(c); gL.forEach(function (k) { delete nb2.l[k]; }); nbSelect(null); nbChanged(); nbDraw(); } }],
           gL.length + ' string' + (gL.length > 1 ? 's' : '') + (gP.length ? ', ' + gP.length + ' pin' + (gP.length > 1 ? 's' : '') : ''));
       }
       nbSelect({ k: 'l', id: lid });
-      var cols = NB_STRINGS.map(function (k) { return { label: k[1], on: (l.c || '') === k[0], sw: k[2], run: function () { var lk = nbOf(c).l[lid]; if (!lk) return; if (k[0]) lk.c = k[0]; else delete lk.c; nbSetLastStr(k[0]); nbChanged(); nbDraw(); } }; });
+      var cols = NB_STRINGS.map(function (k) { return { label: k[1], on: (l.c || '') === k[0], sw: k[2], run: function () { var lk = nbOf(c).l[lid]; if (!lk) return; if (k[0]) lk.c = k[0]; else delete lk.c; nbSetLastStr(k[0]); nbChanged(); nbDraw(); } }; })
+        .concat(nbCpItems(function (h) { return (l.c || '') === h; }, function (h) { nbRecolour([lid], [], h); }));
       var li = [{ label: l.t ? 'Edit label' : 'Add label', run: function () { nbLabelEdit(lid); } }].concat(l.t ? [{ label: 'Remove label', run: function () { var lk = nbOf(c).l[lid]; if (lk) { delete lk.t; nbChanged(); nbDraw(); } } }] : []);
       var pv0 = (Array.isArray(l.v) ? l.v : []).filter(function (k) { return nbPinsOf(nbOf(c))[k]; });
       var pinIt = pv0.length ? [{ label: 'Take off pin', sub: pv0.map(function (k, i) { return { label: 'Pin ' + (i + 1) + ' of ' + pv0.length, run: function () { nbPinUnhook(lid, k); } }; }).concat(pv0.length > 1 ? [{ label: 'All pins', run: function () { nbPinUnhook(lid, ''); } }] : []) }] : [];
-      return nbMenuOpen(cx, cy, li.concat([{ label: 'Colour', sub: cols }], pinIt, [null, { label: 'Remove string', danger: true, run: function () { nbUnlink(lid); } }]), 'String');
+      return nbMenuOpen(cx, cy, li.concat([{ label: 'Colour', sub: cols }, { label: 'Free string', toggle: true, on: !!l.fr, run: function () { var lk = nbOf(c).l[lid]; if (!lk) return; if (lk.fr) delete lk.fr; else lk.fr = 1; nbChanged(); nbDraw(); } }], pinIt, [null, { label: 'Remove string', danger: true, run: function () { nbUnlink(lid); } }]), 'String');
     }
     var ne = t.closest && t.closest('.nb-node');
     if (!ne) {
@@ -18336,9 +18370,10 @@ V1.5
     return '<span class="nb-setw"><button type="button" class="btn small nb-cogb" data-nb="set" aria-expanded="false" aria-controls="nbSet" aria-label="Board settings" title="Board settings: the grid, and whether things can overlap">' +
       '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>' +
       '<div class="nb-set" id="nbSet" role="group" aria-label="Board settings" hidden>' +
-      nbBgRowHTML(c) +
+      nbBgRowHTML(c) + '<div class="nb-set-row" role="group" aria-label="Colour presets"><span class="cm-lbl">Colour presets</span><div class="nb-cps" id="nbCpList">' + nbCpListHTML() + '</div></div>' +
       '<label class="switch" for="nbGridSw"><input type="checkbox" role="switch" id="nbGridSw"' + (g.on ? ' checked' : '') + '><span class="track" aria-hidden="true"></span><span class="txt"><strong>Grid</strong><small>What you move snaps to it and lines up with what\'s around it. Shows only while Edit is on (on this device, for every board).</small></span></label>' +
       '<div class="nb-set-row"><label class="cm-lbl" for="nbGridOp">Grid lines</label><span class="nb-oprow"><input type="range" id="nbGridOp" min="0" max="100" step="1" value="' + Math.round(g.op * 100) + '" aria-valuetext="' + Math.round(g.op * 100) + '%"><output class="nb-opv" id="nbGridOpV">' + Math.round(g.op * 100) + '%</output></span></div>' +
+      '<label class="switch" for="nbFadeSw"><input type="checkbox" role="switch" id="nbFadeSw"' + (nbFadeOn() ? ' checked' : '') + '><span class="track" aria-hidden="true"></span><span class="txt"><strong>Fade strings on hover</strong><small>Strings over the note or container under the pointer fade, so it reads clearly (on this device, for every board).</small></span></label>' +
       '<label class="switch" for="nbOvSw"><input type="checkbox" role="switch" id="nbOvSw"' + (ov ? ' checked' : '') + '><span class="track" aria-hidden="true"></span><span class="txt"><strong>Overlapping</strong><small>Notes, containers and text can sit on top of each other, instead of moving out of the way. Turned off, things make way again the next time something is moved (saved with this board).</small></span></label>' +
       '</div></span>';
   }
@@ -18358,8 +18393,11 @@ V1.5
     if (nbSetKeep) nbSetOpen(true);
     $('nbGridSw').addEventListener('change', function () { nbGridSet(this.checked); });
     p.addEventListener('click', function (e) {
-      var k = e.target.closest('[data-nbbg]'); if (k) { nbBgSet(k.getAttribute('data-nbbg')); nbBgMarks(); }
+      var k = e.target.closest('[data-nbbg]'); if (k) { nbBgSet(k.getAttribute('data-nbbg')); nbBgMarks(); return; }
+      var x = e.target.closest('[data-nbcpx]'); if (x) return nbCpRemove(+x.getAttribute('data-nbcpx'));
+      if (e.target.closest('[data-nbcpnew]')) nbCpNew(null);
     });
+    $('nbFadeSw').addEventListener('change', function () { try { localStorage.setItem('vtm-nb-fade', this.checked ? '1' : '0'); } catch (e) {} nbFade(); });
     var gr = $('nbGridOp');   // how strong the lines show (all the way down: none, though things still snap)
     gr.addEventListener('input', function () { gr.setAttribute('aria-valuetext', gr.value + '%'); nbGridSet(nbGridSt().on, +gr.value / 100); });
     var ci = $('nbBgPick');
@@ -18384,6 +18422,90 @@ V1.5
     var c = nbC(), p = $('nbSet'); if (!c || !p) return; var cur0 = nbOf(c).bg || '', custom = /^#/.test(cur0);
     p.querySelectorAll('[data-nbbg]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-nbbg') === cur0)); });
     var o = p.querySelector('.nb-bgc'); if (o) { o.setAttribute('aria-pressed', String(custom)); if (custom) o.style.setProperty('--sw', cur0); }
+  }
+  /* ---- Colour presets (your account, shared by everything on the board): a colour picked from the wheel and named.
+     Things coloured with one keep the colour itself (#rrggbb), so they stay that colour if the preset goes. ---- */
+  var NB_CP_MAX = 40;
+  function nbCps() { var a = store.settings && store.settings.nbCp; return Array.isArray(a) ? a.filter(function (p) { return p && nbHex(p.c) && typeof p.n === 'string'; }) : []; }
+  /* A note in its own colour: the paper, its darker edge, border and title worked out from the one colour (light ink on
+     a dark colour, dark ink on a light one). */
+  function nbRGB(h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
+  function nbMix(h, to, t) { var a = nbRGB(h); return 'rgb(' + a.map(function (v) { return Math.round(v + (to - v) * t); }).join(',') + ')'; }
+  function nbCu(h) {
+    var a = nbRGB(h).map(function (v) { return v / 255; }), lum = 0.2126 * a[0] + 0.7152 * a[1] + 0.0722 * a[2];
+    return { dark: lum < 0.42, lum: lum };
+  }
+  function nbCuVars(h, kind) {
+    var cu = nbCu(h), rgb = nbRGB(h).join(',');
+    if (kind === 't') return '--ink:' + (cu.lum < 0.28 ? nbMix(h, 255, 0.4) : h) + ';';   // text on the board: very dark colours lighten so they read on the cork
+    if (kind === 'b') return '--nb-tint:rgba(' + rgb + ',0.24);--nb-bd:' + nbMix(h, 255, 0.35) + ';';
+    return cu.dark ? '--paper:' + h + ';--paper2:' + nbMix(h, 0, 0.5) + ';--card-bd:' + nbMix(h, 255, 0.45) + ';--title:' + nbMix(h, 255, 0.72) + ';'
+      : '--paper:' + h + ';--paper2:' + nbMix(h, 0, 0.14) + ';--nb-bd:' + nbMix(h, 0, 0.45) + ';';
+  }
+  /* The presets at the end of a Colour menu, then "New colour…" (pick one, name it, and it's used right away). */
+  function nbCpItems(isOn, apply) {
+    return nbCps().map(function (p) { return { label: esc(p.n), on: isOn ? isOn(p.c) : null, sw: p.c, run: function () { apply(p.c); } }; })
+      .concat([{ label: 'New colour…', run: function () { nbCpNew(apply); } }]);
+  }
+  function nbCpListHTML() {
+    var ps = nbCps();
+    return ps.map(function (p, i) { return '<span class="nb-cp"><i class="nb-cpsw" style="background:' + p.c + '" aria-hidden="true"></i><span class="nb-cpn">' + esc(p.n) + '</span><button type="button" class="nb-cpx" data-nbcpx="' + i + '" aria-label="Remove ' + esc(p.n) + '" title="Remove this preset">&times;</button></span>'; }).join('') +
+      (ps.length < NB_CP_MAX ? '<button type="button" class="btn small nb-cpadd" data-nbcpnew="1">+ New preset</button>' : '') +
+      (ps.length ? '' : '<p class="hint nb-cphint">Colours you name show in every Colour menu, for notes, containers, text, strings and pins (on all your boards).</p>');
+  }
+  function nbCpRefresh() { var l = $('nbCpList'); if (l) l.innerHTML = nbCpListHTML(); }
+  function nbCpNew(apply) {
+    var ps = nbCps(); if (ps.length >= NB_CP_MAX) return toast('You can keep up to ' + NB_CP_MAX + ' colour presets.');
+    var keep = nbSetIsOpen(); if (keep) nbSetOpen(false);   // the settings come back after
+    nbModal('<h2>New colour</h2><div class="nb-cpnew"><label class="nb-cpwheel" title="Pick a colour"><span class="nb-cpdot" style="background:#3a6f8f"></span><input type="color" id="nbCpCol" value="#3a6f8f" aria-label="Colour"></label>' +
+      '<label class="fld">Name<input id="nbCpName" maxlength="24" placeholder="e.g. Camarilla blue"></label></div>' +
+      '<div class="acts"><button type="button" class="btn" id="mNo">Cancel</button><button type="button" class="btn primary" id="mOk">' + (apply ? 'Save and use' : 'Save') + '</button></div>');
+    var nm = $('nbCpName'); if (nm) nm.focus();
+    var cin = $('nbCpCol'); cin.addEventListener('input', function () { cin.parentNode.querySelector('.nb-cpdot').style.background = cin.value; });   // the wheel shows the colour picked
+    function done() { closeModal(); if (keep) { nbSetKeep = true; nbSetOpen(true); } }
+    $('mNo').onclick = done;
+    var ok = function () {
+      var h = nbHex($('nbCpCol').value), n = ($('nbCpName').value || '').replace(/\s+/g, ' ').trim().slice(0, 24); if (!h) return;
+      if (!n) { $('nbCpName').focus(); toast('Give the colour a name.'); return; }
+      var list = nbCps(), same = list.filter(function (p) { return p.c === h; })[0];
+      if (same) same.n = n; else list.push({ n: n, c: h });
+      store.settings.nbCp = list; save();
+      done(); nbCpRefresh();
+      if (apply) apply(h);
+    };
+    $('mOk').onclick = ok;
+    nm.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ok(); } });
+  }
+  /* Removing one: everything coloured with it keeps that colour, or goes back to the default (on all your boards). */
+  function nbCpRemove(i) {
+    var ps = nbCps(), p = ps[i]; if (!p) return;
+    nbSetOpen(false);
+    nbModal('<h2>Remove ' + esc(p.n) + '</h2><p>Remove the <b>' + esc(p.n) + '</b> colour preset? Things already in this colour can keep it, or go back to the default colour (Parchment for notes, containers and text; Red for strings and pins) on all your boards.</p>' +
+      '<div class="acts nb-cpacts"><button type="button" class="btn" id="mNo">Cancel</button><button type="button" class="btn" id="mKeep">Remove, keep the colour</button><button type="button" class="btn danger solid" id="mDef">Remove, use the default</button></div>');
+    function go(reset) {
+      closeModal();
+      var list = nbCps().filter(function (q) { return q.c !== p.c; }); store.settings.nbCp = list;
+      var n = reset ? nbCpReset(p.c) : 0;
+      save(); nbCpRefresh(); nbSetKeep = true; nbSetOpen(true);
+      toast('Removed ' + p.n + (reset ? (n ? ': ' + n + ' thing' + (n === 1 ? '' : 's') + ' back to the default colour.' : '.') : '.'));
+    }
+    $('mNo').onclick = function () { closeModal(); nbSetOpen(true); };
+    $('mKeep').onclick = function () { go(false); };
+    $('mDef').onclick = function () { go(true); };
+  }
+  function nbCpReset(h) {
+    var total = 0, cur0 = nbC();
+    function fix(nb) {
+      var n = 0;
+      Object.keys(nb.n || {}).forEach(function (k) { if (nb.n[k].k === h) { nb.n[k].k = ''; n++; } });
+      Object.keys(nb.l || {}).forEach(function (k) { if (nb.l[k].c === h) { delete nb.l[k].c; n++; } });
+      var pn = nb.pn || {}; Object.keys(pn).forEach(function (k) { if (pn[k].k === h) { delete pn[k].k; n++; } });
+      return n;
+    }
+    Object.keys(store.chars).forEach(function (id) { var c = store.chars[id]; if (!c || c === cur0 || isReadOnly(c) || !(c.notes && c.notes.n)) return; total += fix(c.notes); });
+    if (cur0 && !isReadOnly(cur0) && cur0.notes && cur0.notes.n) { var m = fix(cur0.notes); total += m; if (m) { nbChanged(); nbDraw(); } }   // the board open now: one undo step
+    try { var ln = JSON.parse(localStorage.getItem('vtm-nb-note') || 'null'); if (ln && ln.k === h) nbSetLastNote('k', ''); if (localStorage.getItem('vtm-nb-string') === h) nbSetLastStr(''); } catch (e) {}
+    return total;
   }
   /* ---- Dossier images (V3.8): pictures on a Character Dossier or a chronicle's Grand Dossier ----
      A note can carry a image (o.im: its id on the server, o.ia: its height / width). The image is shrunk here

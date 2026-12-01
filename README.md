@@ -779,3 +779,11 @@ V3.11.3a
 --Changes:
 ---The board zooms out as far as it needs to for everything on it to fit in view (it used to stop at 25%). Zooming out all the way shows the whole board.
 ---Subcontainers can be resized on the board by their corner, like notes (their width; the title sets the height).
+
+V3.11.4
+-Dossier:
+--Additions:
+---New "Fade strings on hover" setting in the board's settings (on this device): turned off, strings stay as they are when you hover a note or container under them.
+---Three more colours for notes, containers and text (Moss, Tide, Copper), and three more for strings and pins (Teal, Blue, Rose).
+---A string can be marked as free (right-click it, Free string; or several selected strings at once): it goes straight to where it's tied, over whatever's in the way, instead of around things. It can still run through pins.
+---Colour presets: pick any colour from a colour wheel and name it ("New colour…" at the end of any Colour menu, or New preset in the board's settings). Presets are saved to your account and show in every Colour menu (notes, containers, text, strings and pins) on all your boards. Remove one from the board's settings: things in that colour can keep it, or go back to the default colour on all your boards.
