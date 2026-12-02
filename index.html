@@ -2854,9 +2854,14 @@ input[type="range"]:disabled { opacity: 0.5; cursor: default; }
 .rl-hblv { margin: 0 0 8px; } .rl-hblv b { color: var(--accent-text, #e46); } .rl-hblv p { margin: 2px 0 0; font-size: 0.9rem; }
 .rl-hbbook { margin-top: 4px; border: 0; background: none; color: var(--muted, #aaa); text-decoration: underline; cursor: pointer; padding: 0; font: inherit; font-size: 0.82rem; }
 /* With fog on, measurements are drawn over it (in the fog's top layer) instead of under it */
-.sm-svg.sm-meas-hi .sm-meas-ly, .sm-svg.sm-meas-hi .sm-lbls .sm-lbl-meas { display: none; }
+.sm-svg.sm-meas-hi .sm-meas-ly, .sm-svg.sm-meas-hi .sm-lbls .sm-lbl-meas, .sm-svg.sm-meas-hi .sm-lbls .sm-lbl-up { display: none; }
 /* The field's note, at the top of its right-click menu */
 .cm-ctx .cm-ctx-note-btn { border-bottom: 1px solid var(--line); border-radius: 0; margin-bottom: 2px; }
+.hb-swift { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+/* The Ability window: how each one is used at the table */
+.abil-use { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 999px; font: 600 0.7rem/1.5 var(--font-data, monospace); letter-spacing: 0.04em; text-transform: uppercase; vertical-align: 2px; border: 1px solid currentColor; }
+.abil-use.r { color: var(--sgc, #1f8a55); }
+.abil-use.a { color: var(--accent-text, var(--accent)); }
 </style>
 <!-- CHARACTERS-MODULE:END css -->
 
@@ -9278,11 +9283,11 @@ V1.5
   }
   /* Levels that count for the wound penalty: all of them, or only aggravated with Aggravated Penalties on. */
   function penLevels(c) { return store.settings.aggPen ? c.health.a : hTotal(c); }
-  /* Homebrew Endurance (Fortitude 2+): the wound penalty shrinks by the Fortitude rating. A level whose penalty drops to 0
+  /* Homebrew Endurance (Fortitude 2+, while it's on): the wound penalty shrinks by the Fortitude rating. A level whose penalty drops to 0
      doesn't slow the character either (Fortitude 5 clears even Crippled). Aegis (5): Incapacitated acts at a flat −3 and,
      with every other penalty gone, moves at full speed. */
   function endures(c, name) {
-    var fo = hbDisc(c, 'Fortitude'); if (fo < 2) return false;
+    var fo = hbDisc(c, 'Fortitude'); if (fo < 2 || !endureOn(c)) return false;   // only while Endurance is on (1 blood, a round)
     if (name === 'Incapacitated') return fo >= 5;
     var L = hLevels(c).filter(function (x) { return x[0] === name; })[0];
     return !!(L && L[1] < 0 && L[1] + fo >= 0);
@@ -9292,7 +9297,7 @@ V1.5
     /* Homebrew Fortitude: Endurance (2) lowers the penalty by the Fortitude rating; Aegis (5) acts while Incapacitated at −3. */
     var fo = hbDisc(c, 'Fortitude');
     if (p === null && fo >= 5) p = -3;
-    else if (p && fo >= 2) p = Math.min(0, p + fo);
+    else if (p && fo >= 2 && endureOn(c)) p = Math.min(0, p + fo);
     return p && rageNow(c) ? 0 : p;   // Rage: no wound penalty this round (Incapacitated stays)
   }   // Rage: no wound penalty this round (Incapacitated stays)
   /* Initiative rating (V20 p. 271): Dexterity + Wits, plus Celerity dots not used for extra actions, minus wound penalties. */
@@ -9372,6 +9377,29 @@ V1.5
     ((c.xp && c.xp.log) || []).forEach(function (e) { var d = e.p === p ? Math.max(0, (+e.to || 0) - (+e.from || 0)) : 0; if (e.type === 'spend') xp += d; else if (e.type === 'story') sg += d; });
     var base = Math.max(0, v - fb - xp - sg), f = Math.min(fb, v - base), x = Math.min(xp, v - base - f);
     return { base: base, fb: f, xp: x, sg: Math.min(sg, v - base - f - x) };   // Story Given dots on top (they go first if it's lowered)
+  }
+  /* The blood pool's button: Boost alone, or "Ability" when the character has more blood powers to pick from (V3.11.6). */
+  function abilityOpts(c) {
+    /* [action, name, what it does, what it needs, how it's used at the table: 'r' reflexive, 'a' an action] */
+    var o = [['boost', 'Boost', 'Spend blood to raise Physical Attributes.', '', 'r']];
+    var P = hbDisc(c, 'Potence'), F = hbDisc(c, 'Fortitude');
+    if (P >= 2) o.push(mightOn(c) ? ['mightEnd', 'End Might', 'Jumps of up to ' + 3 * P + ' yards up and ' + 5 * P + ' across for the scene: stop it now.', 'Potence 2', ''] : ['mightGo', 'Might', 'For the scene, jump up to ' + 3 * P + ' yards up and ' + 5 * P + ' yards across as part of another action. Generally a Masquerade breach if witnessed.', 'Potence 2 · 1 blood', 'a']);
+    if (P >= 4) o.push(intensOn(c) ? ['intEnd', 'End Intensity', 'Unarmed and bashing Strength-based attacks deal lethal damage: stop it now.', 'Potence 4', ''] : ['intGo', 'Intensity', 'For one round, unarmed attacks and Strength-based weapons that deal bashing deal lethal damage.', 'Potence 4 · 1 blood', 'r']);
+    if (hbDisc(c, 'Celerity') >= 2) o.push(swiftOn(c) ? ['swiftEnd', 'End Swiftness', 'Running speed is × ' + hbDisc(c, 'Celerity') + ' for the scene: stop it now.', 'Celerity 2', ''] : ['swiftGo', 'Swiftness', 'Running speed × Celerity (' + hbDisc(c, 'Celerity') + ') for the scene. Generally a Masquerade breach if witnessed.', 'Celerity 2 · 1 blood', 'a']);
+    if (F >= 2) o.push(endureOn(c) ? ['endEnd', 'End Endurance', 'Wound penalties are lowered by ' + F + ': stop it now.', 'Fortitude 2', ''] : ['endGo', 'Endurance', 'For one round, ignore ' + F + (F === 1 ? ' die' : ' dice') + ' of pain penalties, wound penalties included. Wounds it cancels don\'t slow movement either.', 'Fortitude 2 · 1 blood', 'r']);
+    return o;
+  }
+  function abilityBtnLbl(c) { return abilityOpts(c).length > 1 ? 'Ability' : 'Boost'; }
+  function abilityBtnAttrs(c) { return abilityOpts(c).length > 1 ? 'data-act="ability" title="Use a blood ability: Boost and the powers this character has"' : 'data-act="boost" title="Spend blood to raise Physical Attributes"'; }
+  /* Swiftness (homebrew Celerity 2) by the blood pool: 1 blood, running speed × Celerity for the scene. */
+  function swiftLine(c) {
+    if (!hbPhys() || isReadOnly(c)) return '';
+    var n = hbDisc(c, 'Celerity'), P = hbDisc(c, 'Potence'), F = hbDisc(c, 'Fortitude'), rnd = turnNow() ? 'this round' : 'until ended', t = [];
+    if (mightOn(c)) t.push(['Jumps up to ' + 3 * P + ' yards up and ' + 5 * P + ' across for the scene. End it from Ability.', 'Might on: jump ' + 3 * P + '/' + 5 * P + ' yd']);
+    if (intensOn(c)) t.push(['Unarmed and bashing Strength-based attacks deal lethal damage ' + rnd + '. End it from Ability.', 'Intensity on: lethal blows']);
+    if (swiftOn(c)) t.push(['Running speed × ' + n + ' for the scene. End it from Ability.', 'Swiftness on: running × ' + n]);
+    if (endureOn(c)) t.push(['Wound penalties lowered by ' + F + ' ' + rnd + '. End it from Ability.', 'Endurance on: pain −' + F]);
+    return t.length ? '<div class="hb-swift">' + t.map(function (x) { return '<span class="cm-tag" title="' + esc(x[0]) + '">' + esc(x[1]) + '</span>'; }).join('') + '</div>' : '';
   }
   function dotsHTML(c, p, live) {
     var v = val(c, p), max = maxFor(c, p), f = creating(c) ? fbOf(c, p) : 0, h = '';
@@ -9690,7 +9718,7 @@ V1.5
   var CONCEAL = { P: 'Pocket', J: 'Jacket', T: 'Trenchcoat', N: 'Not concealable' };
   function weaponLine(c, w) {
     var pool = dmgPool(c, w.dmg), dm = w.kind === 'ranged' ? (pool != null ? pool + ' dice' : esc(w.dmg)) : esc(w.dmg) + (pool != null ? ' (' + pool + ' dice' + (usesStr(w.dmg) && c.disc.Potence ? ', with Potence ' + c.disc.Potence : '') + ')' : '');
-    var parts = [w.kind === 'ranged' ? 'Ranged' : w.natural ? 'Brawl' : 'Melee', 'Diff ' + esc(w.diff), dm + ' ' + (DMG_T[w.type] || '')];
+    var parts = [w.kind === 'ranged' ? 'Ranged' : w.natural ? 'Brawl' : 'Melee', 'Diff ' + esc(w.diff), dm + ' ' + (intensHits(c, w) ? 'Lethal (Intensity)' : DMG_T[w.type] || '')];
     if (w.kind === 'ranged') { if (w.range) parts.push('Range ' + esc(w.range)); if (w.rate) parts.push('Rate ' + esc(w.rate)); if (w.capacity) parts.push('Capacity ' + esc(w.capacity)); }
     if (w.conceal) parts.push('Conceal ' + esc(w.conceal));
     return parts.join(' · ');
@@ -9839,8 +9867,8 @@ V1.5
         (bloodX(c) > 1 ? ' · <span title="Disciplines, healing and boosts cost double (' + esc(thinGen(c) === 15 ? 'Fifteenth Generation' : 'Thin Blood') + ')">thin blood: 2 per point</span>' : '') +
         (bloodReserve(c) && !pastReserve(c) ? ' · <span title="' + esc(reserveNote(c).replace(/^Past the /, 'The ')) + '">last ' + bloodReserve(c) + ' limited</span>' : '') +
         (pastReserve(c) ? '<span class="reserve-note" role="note">' + esc(reserveNote(c)) + '</span>' : '') +
-        '</div><div class="def-row cols-3" role="group" aria-label="Blood pool"><button class="btn small" data-act="poolAdj" data-k="blood" data-d="-1"' + (bloodX(c) > 1 ? ' title="Costs ' + bloodX(c) + ' blood (thin blood)"' : '') + '>Spend 1' + (bloodX(c) > 1 ? ' (' + bloodX(c) + ')' : '') + '</button><button class="btn small" data-act="poolAdj" data-k="blood" data-d="1">Feed +1</button><button class="btn small" data-act="boost" title="Spend blood to raise Physical Attributes">Boost</button>' +
-'</div>' + boostLine(c) +
+        '</div><div class="def-row cols-3" role="group" aria-label="Blood pool"><button class="btn small" data-act="poolAdj" data-k="blood" data-d="-1"' + (bloodX(c) > 1 ? ' title="Costs ' + bloodX(c) + ' blood (thin blood)"' : '') + '>Spend 1' + (bloodX(c) > 1 ? ' (' + bloodX(c) + ')' : '') + '</button><button class="btn small" data-act="poolAdj" data-k="blood" data-d="1">Feed +1</button><button class="btn small" ' + abilityBtnAttrs(c) + '>' + abilityBtnLbl(c) + '</button>' +
+'</div>' + boostLine(c) + swiftLine(c) +
       '</div><div data-pv="sub:play:willpower"><div class="pool-head" style="margin-top:8px"><h3 class="sub" data-bk="wp">Willpower</h3><strong>' + c.willpower.cur + ' / ' + c.willpower.perm + '</strong></div><div class="boxes wp">' + wpBoxes + '</div>' +
       '<div class="def-row cols-3" role="group" aria-label="Willpower"><button class="btn small" data-act="poolAdj" data-k="wp" data-d="-1">Spend 1</button><button class="btn small" data-act="poolAdj" data-k="wp" data-d="1">Regain 1</button>' +
         (function () { var on = rageNow(c), enc = !!turnNow(); return '<button class="btn small rage-btn' + (on ? ' on' : '') + '" data-act="rage" aria-pressed="' + on + '"' + (on || !enc ? ' aria-disabled="true"' : '') +
@@ -9852,10 +9880,11 @@ V1.5
       '<dl class="stats"' + (qrefOpen() ? '' : ' hidden') + '>' +
       '<dt>Initiative <span class="muted small">(' + esc(iniInfo(c).full) + (c.disc.Celerity && !hbPhys() ? '; Celerity dots used for extra actions don\'t count' : '') + ')</span></dt><dd>' + iniText(c) + '</dd>' +
       '<dt>Soak bashing / lethal</dt><dd>' + (sta + fort + ar) + '</dd>' +
-      '<dt>Soak aggravated: fangs &amp; claws</dt><dd>' + ((hbDisc(c, 'Fortitude') >= 5 ? sta : 0) + fort + ar) + '</dd>' +
-      '<dt>Soak aggravated: fire &amp; sunlight</dt><dd>' + ((hbDisc(c, 'Fortitude') >= 5 ? sta : 0) + fort) + '</dd>' +
+      '<dt>Soak aggravated: fangs &amp; claws</dt><dd>' + (fort + ar) + '</dd>' +
+      '<dt>Soak aggravated: fire &amp; sunlight</dt><dd>' + fort + '</dd>' +
       (arm ? '<dt>Armor: ' + esc(arm.name || 'worn') + (ap ? ' <span class="muted small">(penalty ' + (store.settings.armorAtk ? 'includes' : 'not on') + ' attacks &amp; damage)</span>' : '') + '</dt><dd>+' + ar + (ap ? ', −' + ap + ' Dex' : '') + '</dd>' : '') +
-      (function () { var sp = smSpeeds(c); return sp ? '<dt>Movement per turn' + (sp.capped ? ' <span class="muted small">(slowed: ' + esc(sp.wound) + ')</span>' : '') + '</dt><dd>Walk ' + smNum(sp.walk) + ' · Jog ' + smNum(sp.jog) + ' · Run ' + smNum(sp.run) + ' Meters/Yards</dd>' : ''; })() +
+      (function () { var sp = smSpeeds(c); return sp ? '<dt>Movement per turn' + (sp.capped ? ' <span class="muted small">(slowed: ' + esc(sp.wound) + ')</span>' : '') + '</dt><dd>Walk ' + smNum(sp.walk) + ' · Jog ' + smNum(sp.jog) + ' · Run ' + smNum(sp.run) + ' Meters/Yards' +
+        (swiftOn(c) ? ' <span class="cm-tag" title="Running speed × ' + hbDisc(c, 'Celerity') + ' for the scene">Swiftness</span>' : '') + '</dd>' : ''; })() +
       '<dt>Wound penalty</dt><dd>' + (wp === null ? '—' : wp === 0 ? '0' : '−' + (-wp)) + '</dd>' +
       '<dt>' + esc(c.morality.name || 'Humanity') + '</dt><dd>' + c.morality.dots + '</dd>' +
       '<dt data-sum="' + esc(genTip(c)) + '">Generation</dt><dd data-sum="' + esc(genTip(c)) + '">' + ord(c.info.generation) + '</dd>' +
@@ -11747,6 +11776,14 @@ V1.5
       }
       c.xp.log.splice(idx, 1); syncDerived(c); commit(); toast('Story Given undone: ' + e.label + '.');
     },
+    swiftGo: function () { swiftStart(cur()); },
+    swiftEnd: function () { hbEnd(cur(), 'hbSwift', 'Swiftness'); },
+    mightGo: function () { var c = cur(); hbStart(c, 'hbMight', 'Might', mightOn, false, 'jumps of up to ' + 3 * hbDisc(c, 'Potence') + ' yards up and ' + 5 * hbDisc(c, 'Potence') + ' across for the scene'); },
+    mightEnd: function () { hbEnd(cur(), 'hbMight', 'Might'); },
+    intGo: function () { hbStart(cur(), 'hbInt', 'Intensity', intensOn, true, 'unarmed and bashing Strength-based attacks deal lethal damage'); },
+    intEnd: function () { hbEnd(cur(), 'hbInt', 'Intensity'); },
+    endGo: function () { var c = cur(); hbStart(c, 'hbEnd', 'Endurance', endureOn, true, 'wound penalties lowered by ' + hbDisc(c, 'Fortitude')); },
+    endEnd: function () { hbEnd(cur(), 'hbEnd', 'Endurance'); },
     storyMF: function (el) { storyMF(cur(), el.dataset.k); },
     xpPlan: function () { planModal(); },
     imgPick: function () { imgPick(); },
@@ -12365,7 +12402,7 @@ V1.5
     var who = c.info.name || 'Unnamed', note = 'Attack with ' + (w.name || 'a weapon') + (m.target ? ', targeting ' + m.label : '');
     r.setMain({ pool: Math.max(1, pool), diff: m.diff, tdiff: m.diffMod || 0, spec: false, mod: mod, dmod: 0, ctx: { kind: 'generic', char: who, traits: 'Dexterity ' + phys(c, 'dexterity') + ' + ' + LABELS[split(skill)[1]] + ' ' + val(c, skill), auto: auto, note: note } });
     var dp = dmgPool(c, w.dmg);
-    if (dp != null) r.setDamage({ pool: Math.max(0, dp + m.dmgMod), diff: 6, conv: usesStr(w.dmg) ? convOffer(c, 'vigor', c.disc.Potence || 0) : null, ctx: { char: who, traits: (w.name || 'Weapon') + ' ' + w.dmg + (usesStr(w.dmg) && c.disc.Potence ? ' (Potence ' + c.disc.Potence + ')' : ''), auto: m.dmgMod ? ['Targeting/armor ' + (m.dmgMod > 0 ? '+' : '') + m.dmgMod] : [], note: note } });
+    if (dp != null) r.setDamage({ pool: Math.max(0, dp + m.dmgMod), diff: 6, conv: usesStr(w.dmg) ? convOffer(c, 'vigor', c.disc.Potence || 0) : null, ctx: { char: who, traits: (w.name || 'Weapon') + ' ' + w.dmg + (usesStr(w.dmg) && c.disc.Potence ? ' (Potence ' + c.disc.Potence + ')' : ''), auto: (m.dmgMod ? ['Targeting/armor ' + (m.dmgMod > 0 ? '+' : '') + m.dmgMod] : []).concat(intensHits(c, w) ? ['Intensity: lethal'] : []), note: note } });
     var opened = dp != null && r.openModule('damage');
     setView('roller');
     toast((w.name || 'Weapon') + ': Dexterity + ' + LABELS[split(skill)[1]] + (c.disc.Celerity && c.disc.Celerity > celUsedNow(c) ? ' + Celerity ' + (c.disc.Celerity - celUsedNow(c)) : '') + ' at difficulty ' + m.diff + (dp != null ? (opened ? '; damage is ready in the Damage module.' : '; damage is set (the Damage module is off).') : '.'));
@@ -12452,7 +12489,7 @@ V1.5
     html += '<div class="mod-rich">' + vitalsSection(c, true) + '</div>';
     html += '<div class="mod-compact"><div class="mod-sec"><div class="mod-row"><span class="mod-lbl">Health</span><span class="hboxes">' + boxes + '</span></div><span class="muted small">' + esc(status) + '</span>' +
       healthButtons(c) + '</div>' +
-      '<div class="mod-sec"><div class="mod-row flexwrap"><span class="mod-lbl">Blood</span><button class="btn small" data-act="poolAdj" data-k="blood" data-d="-1" aria-label="Spend blood">−</button><b class="mono">' + c.blood.cur + ' / ' + g.blood + '</b><button class="btn small" data-act="poolAdj" data-k="blood" data-d="1" aria-label="Add blood">+</button><button class="btn small" data-act="boost">Boost</button>' + (hungry(c) ? '<span class="hungry">Hungry</span>' : '') + '</div>' + boostLine(c) +
+      '<div class="mod-sec"><div class="mod-row flexwrap"><span class="mod-lbl">Blood</span><button class="btn small" data-act="poolAdj" data-k="blood" data-d="-1" aria-label="Spend blood">−</button><b class="mono">' + c.blood.cur + ' / ' + g.blood + '</b><button class="btn small" data-act="poolAdj" data-k="blood" data-d="1" aria-label="Add blood">+</button><button class="btn small" ' + abilityBtnAttrs(c) + '>' + abilityBtnLbl(c) + '</button>' + (hungry(c) ? '<span class="hungry">Hungry</span>' : '') + '</div>' + boostLine(c) +
       '<div class="mod-row"><span class="mod-lbl">Willpower</span><button class="btn small" data-act="poolAdj" data-k="wp" data-d="-1" aria-label="Spend Willpower">−</button><b class="mono">' + c.willpower.cur + ' / ' + c.willpower.perm + '</b><button class="btn small" data-act="poolAdj" data-k="wp" data-d="1" aria-label="Regain Willpower">+</button></div>' +
       '<div class="small muted">Soak ' + (phys(c, 'stamina') + fort + ar) + ' bashing/lethal · ' + (fort + ar) + ' fangs/claws · ' + fort + ' fire/sun · Initiative ' + iniText(c) + '</div></div></div>';
     html += '<div class="mod-sec">' + quickRollHTML(c) + '</div>';
@@ -12499,14 +12536,13 @@ V1.5
     var fort = c.disc.Fortitude || 0, cvR = convOffer(c, 'resil', fort, soakRes), resOn = !!(cvR && (soakRes || cvR.free)), worn = wornArmor(c), arm = noArmor ? null : worn, ar = arm ? (+arm.rating || 0) : 0, sta = phys(c, 'stamina');
     var opts = [['normal', 'Normal', 'Bashing or lethal damage', sta + fort + ar, 'Stamina ' + sta + (boostOf(c, 'stamina') ? ' (+' + boostOf(c, 'stamina') + ' blood)' : '') + (fort ? ' + Fortitude ' + fort : '') + (ar ? ' + armor ' + ar : '')]];
     if (fort > 0 || ar > 0) {
-      var ag = hbDisc(c, 'Fortitude') >= 5 ? sta : 0;   // homebrew Aegis: Stamina soaks aggravated damage too
+      var ag = 0;
       opts.push(['claws', 'Aggravated: fangs & claws', 'Bites and claws (armor counts)', ag + fort + ar, (ag ? 'Stamina ' + ag + ' + ' : '') + (fort ? 'Fortitude ' + fort : '') + (fort && ar ? ' + ' : '') + (ar ? 'armor ' + ar : '')]);
       opts.push(['fire', 'Aggravated: fire & sunlight', 'Armor doesn\'t help here', ag + fort, (ag ? 'Stamina ' + ag + ' + ' : '') + (fort ? 'Fortitude ' + fort : 'Needs Fortitude')]);
     }
     openModal('<h2>Soak</h2><p class="muted small">What kind of damage? The roll goes to the main roller at difficulty 6.</p>' +
       (worn ? '<label class="switch soak-arm" for="soakArm"><input type="checkbox" role="switch" id="soakArm"' + (noArmor ? '' : ' checked') + '><span class="track" aria-hidden="true"></span><span class="txt"><strong>Wear armor for this soak</strong><small>' + esc(worn.name || 'Armor') + ', rating ' + (+worn.rating || 0) + '</small></span></label>' : '') +
       convSwitch('soak', cvR, soakRes) +
-      (hbDisc(c, 'Fortitude') >= 5 && !aegisOn(c) ? '<button type="button" class="btn small soak-aegis" id="soakAegis" title="Resilience on every soak this round, except against sunlight. The cost ignores the Generation limit.">Aegis: Resilience all round (2 blood, 1 Willpower)</button>' : '') +
       '<div class="soak-opts">' + opts.map(function (o) {
       var au = resOn ? Math.min(fort, o[3]) : 0, dn = o[3] - au;
       return '<button type="button" class="soak-opt" data-soak="' + o[0] + '" data-n="' + o[3] + '"' + (o[3] < 1 ? ' disabled' : '') + '><span><b>' + esc(o[1]) + '</b><small>' + esc(o[2]) + ' · ' + esc(o[4]) + '</small></span><span class="soak-n">' + dn + '<small>' + (au ? 'dice +' + au + ' auto' : 'dice') + '</small></span></button>';
@@ -12515,7 +12551,6 @@ V1.5
     $('mNo').onclick = closeModal;
     var sa = $('soakArm'); if (sa) sa.onchange = function () { soakModal(c, !sa.checked, true); var s2 = $('soakArm'); if (s2) s2.focus(); };
     var sr = $('cmModal').querySelector('[data-conv="soak"]'); if (sr) sr.onchange = function () { soakRes = this.checked; soakModal(c, noArmor, true); var f = $('cmModal').querySelector('[data-conv="soak"]'); if (f) f.focus(); };
-    if ($('soakAegis')) $('soakAegis').onclick = function () { aegisStart(c); if (aegisOn(c)) { soakModal(c, noArmor, true); var f = $('cmModal').querySelector('.soak-opt:not([disabled])'); if (f) f.focus(); } };
     Array.prototype.forEach.call($('cmModal').querySelectorAll('[data-soak]'), function (bt) {
       bt.onclick = function () {
         var n = +bt.dataset.n, r = R(); closeModal();
@@ -12674,6 +12709,7 @@ V1.5
     if (!o[6]) return null;
     var w = o[6] === 'weapon' ? cqmWeapon(c) : null, s = o[6] === 'weapon' ? (w ? w.dmg : 'Str') : o[6];
     var kind = o[7] === 'claw' ? ((c.disc.Protean || 0) >= 2 ? 'aggravated' : 'lethal') : o[7] === 'special' ? (w ? ({ B: 'bashing', L: 'lethal', A: 'aggravated' }[w.type] || 'lethal') : 'bashing') : o[7];
+    if (kind === 'bashing' && usesStr(s) && intensOn(c)) kind = 'lethal (Intensity)';   // homebrew Intensity: bashing Strength blows are lethal this round
     var ap = store.settings.armorAtk ? ((wornArmor(c) || {}).penalty || 0) : 0;   // and on their damage, like other attacks
     return { pool: dmgPool(c, s) - ap, text: (w ? w.name + ' ' : '') + s.replace('Str', 'Strength ').replace('+', '+ ').trim() + ', ' + kind };
   }
@@ -12734,6 +12770,19 @@ V1.5
      (per-turn limit from Generation); dots above the generational maximum + 1 only last 3 rounds from when they're bought (in an encounter); cap 10.
      A negative step ends boosted dots early (no blood back). */
   var bst = null;
+  /* Ability: Boost and the other blood powers the character has, picked from one window (like Soak). */
+  actions.ability = function () {
+    var c = cur(); if (!c) return;
+    openModal('<h2>Ability</h2><p class="muted small">Which blood ability? ' + c.blood.cur + ' blood in the pool' + (turnNow() ? ', ' + spentNow(c) + ' of ' + genInfo(c).turn + ' spent this turn' : '') + '.</p><div class="soak-opts">' +
+      abilityOpts(c).map(function (o) {
+        var use = o[4] === 'r' ? '<span class="abil-use r" title="Reflexive: doesn\'t take an action">Reflexive</span>' : o[4] === 'a' ? '<span class="abil-use a" title="Takes an action">Action</span>' : '';
+        return '<button type="button" class="soak-opt" data-abil="' + o[0] + '"><span><b>' + esc(o[1]) + use + '</b><small>' + esc(o[2]) + '</small></span>' + (o[3] ? '<span class="soak-n abil-tag"><small>' + esc(o[3]) + '</small></span>' : '') + '</button>';
+      }).join('') +
+      '</div><div class="acts"><button type="button" class="btn" id="mNo">Cancel</button></div>');
+    $('mNo').onclick = closeModal;
+    [].forEach.call($('cmModal').querySelectorAll('[data-abil]'), function (b) { b.onclick = function () { var a = b.dataset.abil; closeModal(); actions[a](); }; });
+    var f = $('cmModal').querySelector('[data-abil]'); if (f) f.focus();
+  };
   actions.boost = function () { var c = cur(); if (!c) return; bst = { strength: 0, dexterity: 0, stamina: 0 }; boostModal(c); };
   function boostModal(c, focus) {
     var g = genInfo(c), free = boostFree(c);
@@ -13005,20 +13054,15 @@ V1.5
   function rageNow(c) { var t = turnNow(), g = c && c.rage; return !!(t && g && g.eid === t.eid && g.round === t.round); }
   function noteSpend(c, n) { stAdd('blood', n, c); var t = turnNow(); if (!t) return; c.spent = { eid: t.eid, round: t.round, n: spentNow(c) + n }; }
   /* Homebrew Vigor (Potence 3) and Resilience (Fortitude 3): a roll's Potence or Fortitude dice become automatic successes
-     for 1 blood, paid when the roll is made. Puissance (Potence 5): one Vigor a round is free (outside an encounter there are
-     no rounds, so it's always free). Aegis (Fortitude 5): 2 blood and 1 Willpower make Resilience free for the whole round. */
-  function sameRound(g) { var t = turnNow(); return !!(t && g && g.eid === t.eid && g.round === t.round); }
-  function vigorFree(c) { return hbDisc(c, 'Potence') >= 5 && !sameRound(c.vigorFree); }
-  function aegisOn(c) { return hbDisc(c, 'Fortitude') >= 5 && sameRound(c.aegis); }
+     for 1 blood, paid when the roll is made. */
   function bloodTxt(c) { return bloodX(c) > 1 ? '1 blood (2 points, thin blood)' : '1 blood'; }
   function convOffer(c, id, dice, on) {
     if (!c || !(dice > 0)) return null;
     if (id === 'vigor' && hbDisc(c, 'Potence') < 3) return null;   // Vigor is Potence 3
     if (id === 'resil' && hbDisc(c, 'Fortitude') < 3) return null;   // Resilience is Fortitude 3
-    var free = id === 'vigor' ? vigorFree(c) : aegisOn(c), what = id === 'vigor' ? 'Potence' : 'Fortitude';
-    return { id: id, ch: c.id, name: id === 'vigor' ? 'Vigor' : 'Resilience', dice: dice, on: !!on || (id === 'resil' && free), free: free,
-      note: what + ' ' + dice + (dice === 1 ? ' die becomes an automatic success' : ' dice become automatic successes') + ' · ' +
-        (free ? (id === 'vigor' ? 'free (Puissance, once a round)' : 'free (Aegis, this round)') : bloodTxt(c)) + (id === 'resil' ? '. Not against sunlight.' : '.') };
+    var what = id === 'vigor' ? 'Potence' : 'Fortitude';
+    return { id: id, ch: c.id, name: id === 'vigor' ? 'Vigor' : 'Resilience', dice: dice, on: !!on, free: false,
+      note: what + ' ' + dice + (dice === 1 ? ' die becomes an automatic success' : ' dice become automatic successes') + ' · ' + bloodTxt(c) + (id === 'resil' ? '. Not against sunlight.' : '.') };
   }
   function convSwitch(key, cv, on) {
     if (!cv) return '';
@@ -13030,14 +13074,9 @@ V1.5
     var c = cv && store.chars[cv.ch]; if (!c) return true;
     var nm = c.info.name || 'This character';
     if (isReadOnly(c)) { toast('This sheet is view only, so ' + cv.name + ' can\'t be paid for.'); return false; }
-    if (cv.id === 'resil' && aegisOn(c)) return true;
-    if (cv.id === 'vigor' && vigorFree(c)) {
-      var t = turnNow(); if (t) { c.vigorFree = { eid: t.eid, round: t.round }; commit(); toast(nm + ': Vigor is free this round (Puissance).'); }
-      return true;
-    }
     var X = bloodX(c), lim = genInfo(c).turn;
     if (c.blood.cur < X) { toast('Not enough blood for ' + cv.name + (X > 1 ? ': thin blood costs ' + X + ' per point' : '') + '.'); return false; }
-    /* Vigor and Resilience count toward the Generation's blood-per-turn limit (only Aegis and Celerity ignore it). */
+    /* Vigor and Resilience count toward the Generation's blood-per-turn limit (only Celerity's ignore it). */
     if (spentNow(c) + 1 > lim) { toast(nm + ' has already spent ' + spentNow(c) + ' blood this turn, the limit for ' + ord(c.info.generation) + ' Generation: no ' + cv.name + ' until next turn.'); return false; }
     var wasPast = pastReserve(c);
     c.blood.cur -= X; noteSpend(c, 1);
@@ -13046,20 +13085,24 @@ V1.5
     commit();
     return true;
   };
-  /* Aegis: Resilience on every soak (not sunlight) for the rest of this round. It ignores the Generation limit. */
-  function aegisStart(c) {
-    var t = turnNow(), nm = c.info.name || 'This character';
-    if (isReadOnly(c)) return toast('This sheet is view only.');
-    if (!t) return toast('Aegis lasts one round of an encounter: start one in the Initiative tracker first.');
-    if (aegisOn(c)) return toast(nm + '\'s Aegis is already on this round.');
-    var X = 2 * bloodX(c);
-    if (c.blood.cur < X) return toast('Not enough blood: Aegis costs 2' + (X > 2 ? ' (' + X + ' points, thin blood)' : '') + '.');
-    if (c.willpower.cur < 1) return toast('Not enough Willpower: Aegis costs 1.');
-    c.blood.cur -= X; c.willpower.cur -= 1; stAdd('blood', 2, c); stAdd('wp', 1, c);
-    c.aegis = { eid: t.eid, round: t.round };
-    toast(nm + ': Aegis, Resilience on every soak this round.');
+  /* Swiftness (homebrew Celerity 2): 1 blood (it counts toward the Generation's limit per turn), running speed × Celerity for the scene. */
+  function swiftStart(c) { hbStart(c, 'hbSwift', 'Swiftness', swiftOn, false, 'running speed × ' + hbDisc(c, 'Celerity') + ' for the scene'); }
+  /* Homebrew blood powers from the Ability button (Might, Intensity, Swiftness, Endurance): 1 blood, counted toward the
+     Generation's limit per turn. A round's power lasts that round of the encounter (outside one, until it's ended). */
+  function hbStart(c, key, name, isOn, round, what) {
+    if (!c || isReadOnly(c)) return toast('This sheet is view only.');
+    var nm = c.info.name || 'This character', X = bloodX(c), lim = genInfo(c).turn, t = turnNow();
+    if (isOn(c)) return toast(nm + '\'s ' + name + ' is already on.');
+    if (c.blood.cur < X) return toast('Not enough blood for ' + name + (X > 1 ? ': thin blood costs ' + X + ' per point' : '') + '.');
+    if (t && spentNow(c) + 1 > lim) return toast(nm + ' has already spent ' + spentNow(c) + ' blood this turn, the limit for ' + ord(c.info.generation) + ' Generation: no ' + name + ' until next turn.');
+    var wasPast = pastReserve(c);
+    c.blood.cur -= X; noteSpend(c, 1);
+    c[key] = { eid: t ? t.eid : '', round: t ? t.round : 0, at: Date.now() };
+    if (!wasPast && pastReserve(c)) toast(reserveNote(c));
+    else toast(nm + ': ' + name + ', ' + what + (round ? (t ? ' this round' : ' until you end it (no encounter running)') : '') + ' (1 blood).');
     commit();
   }
+  function hbEnd(c, key, name) { if (!c || isReadOnly(c)) return; delete c[key]; toast((c.info.name || 'This character') + ': ' + name + ' ended.'); commit(); }
   function dupNumber(orig) {
     var used = {};
     Object.keys(store.chars).forEach(function (id) { var x = store.chars[id]; if (x.temp && x.temp.of === orig.id) used[x.temp.n] = true; });
@@ -15460,41 +15503,52 @@ V1.5
   function hbPhys() { return !!(store.settings && store.settings.hbPhys); }
   function hbDisc(c, d) { return hbPhys() && c && c.disc ? (c.disc[d] || 0) : 0; }
   /* Rapidity (3): one extra action for a blood point; Fleetness (6): a second one. Fewer than 3 dots: none. */
+  /* Swiftness (2): 1 blood, running speed × Celerity for the scene (it ends with the encounter it began in, or by hand). */
+  function swiftOn(c) { return hbDisc(c, 'Celerity') >= 2 && hbScene(c, 'hbSwift'); }
+  /* Blood powers turned on from the Ability button. A scene's lasts until the encounter it began in ends (or it's ended by
+     hand); a round's lasts that round of the encounter, or, started outside one, until it's ended or an encounter starts. */
+  function hbScene(c, k) { var s = c && c[k]; if (!s) return false; var t = turnNow(); return !(s.eid && t && t.eid !== s.eid); }
+  function hbRound(c, k) { var g = c && c[k]; if (!g) return false; var t = turnNow(); return g.eid ? !!(t && t.eid === g.eid && t.round === g.round) : !t; }
+  function mightOn(c) { return hbDisc(c, 'Potence') >= 2 && hbScene(c, 'hbMight'); }    // Might (Potence 2): jumping, for the scene
+  function intensOn(c) { return hbDisc(c, 'Potence') >= 4 && hbRound(c, 'hbInt'); }    // Intensity (Potence 4): lethal blows, for a round
+  function endureOn(c) { return hbDisc(c, 'Fortitude') >= 2 && hbRound(c, 'hbEnd'); }  // Endurance (Fortitude 2): pain ignored, for a round
+  /* A bashing Strength-based attack (unarmed or a weapon) that Intensity makes lethal. */
+  function intensHits(c, w) { return intensOn(c) && w && w.kind !== 'ranged' && w.type === 'B' && usesStr(w.dmg); }
   function hbCelMax(c) { var n = hbDisc(c, 'Celerity'); return n >= 6 ? 2 : n >= 3 ? 1 : 0; }
   var HB_PHYS = {
     Potence: {
       intro: 'This power\'s mechanics for levels 1 to 5 are replaced entirely by the following. Specific level 6+ powers are unchanged, though there is no generic option.',
       lv: [
         ['Prowess', 'The Kindred may add their Potence to all their Strength rolls, including Strength-based damage, and to their Strength for Lifting/Breaking.'],
-        ['Might', 'The Kindred can jump Potence level × 3 yards vertically, and Potence level × 5 yards horizontally as part of another action, though you cannot jump farther, and it\'s generally a Masquerade breach if witnessed. They may also freely deal lethal damage unarmed or with any Strength-based weapon that normally deals bashing.'],
+        ['Might', 'The Kindred may spend 1 Blood Point for the scene to jump Potence level × 3 yards vertically, and Potence level × 5 yards horizontally as part of another action, though you cannot jump farther, and it\'s generally a Masquerade breach if witnessed. They may also spend 1 Blood Point to double their Potence for purposes of a single use of Lifting/Breaking.'],
         ['Vigor', 'The Kindred may reflexively spend 1 Blood Point when making a Strength roll to turn the bonus dice from Potence into automatic successes.'],
-        ['Intensity', 'The Kindred\'s Strength-based attacks ignore any and all mundane armor, and they may spend 1 Blood Point to double their Potence for purposes of a single use of Lifting/Breaking.'],
-        ['Puissance', 'The vampire\'s Vigor ability and their Intensity bonus on Lifting/Breaking may each be used for free once per round. Additionally, they may do aggravated damage with any and all Strength-based damage rolls if they so choose. At ST discretion, doing this with a weapon may damage or destroy flimsier weapons.']
+        ['Intensity', 'The Kindred may reflexively spend 1 Blood Point to freely deal lethal damage unarmed or with any Strength-based weapon that normally deals bashing for one round.'],
+        ['Puissance', 'The vampire\'s Might bonus on Lifting/Breaking is constantly active for free.']
       ],
-      app: ['Prowess: Potence dice are added to Strength rolls and Strength-based damage.', 'Vigor: a Vigor switch comes with every Strength roll and Strength-based damage roll (quick rolls, Close Combat, attacks). With it on, the Potence dice become automatic successes and 1 blood is spent when you roll.', 'Puissance: the first Vigor each round of an encounter is free (outside an encounter it\'s always free).']
+      app: ['Prowess: Potence dice are added to Strength rolls and Strength-based damage.', 'Vigor: a Vigor switch comes with every Strength roll and Strength-based damage roll (quick rolls, Close Combat, attacks). With it on, the Potence dice become automatic successes and 1 blood is spent when you roll.', 'Might: pick it from the blood pool\'s Ability button (1 blood): the sheet shows how far the character can jump for the rest of the scene (until the encounter ends, or you end it). Doubling Potence for Lifting/Breaking is left to the table.', 'Intensity: pick it from the Ability button (1 blood, reflexive): for the round, attacks unarmed or with a bashing Strength-based weapon are marked lethal (outside an encounter it lasts until you end it, or an encounter starts).']
     },
     Celerity: {
       intro: 'This power\'s mechanics for levels 1 to 5 are replaced entirely by the following. Specific level 6+ powers are unchanged, but there is no generic “just get more actions” option, though there is an additional level 6 power, Fleetness.',
       lv: [
         ['Cat\'s Grace', 'The Kindred may add their Celerity to all Dexterity-based dice pools at all times, and to Dexterity for determining movement speed.'],
-        ['Swiftness', 'The Kindred may multiply their running speed by their level of Celerity (so a vampire with Celerity 3 moves at triple normal speed). If the Kindred takes multiple actions, this applies to each of them individually.'],
+        ['Swiftness', 'The Kindred may spend 1 Blood Point to multiply their running speed by their level of Celerity (so a vampire with Celerity 3 moves at triple normal speed) for a scene. It\'s generally a Masquerade breach if witnessed.'],
         ['Rapidity', 'The Kindred may spend 1 Blood Point and take one (and only one) additional action at the end of the turn (as discussed in the official Celerity rules). The cost of this power ignores Generation limits.'],
-        ['Flow Like Blood', 'When the Kindred declares a full defense action they can ignore the penalties for sequential dodges, dodging all attacks in a round with their full dice pool. They may do this and take any Celerity actions. Additionally, when avoiding or escaping a grapple, they may treat their Celerity dice as automatic successes.'],
-        ['Split Second', 'The Kindred may spend 1 Blood Point to preempt another action. In combat this means they can take their action immediately after someone declares what they are doing but before they do it; outside of combat this allows them to do one quick thing, such as darting through a door, avoiding an ambush, or moving out of the way of an explosion. The Kindred must have the action in order to do this, but can use their Celerity actions, and may move as normal for an action, potentially preempting melee attacks entirely. Other people with Split Second can spend 1 Blood Point to counter this effect if it is applied in response to them. The cost of this power ignores Generation limits.']
+        ['Flow Like Blood', 'When the Kindred declares a full defense action they can ignore the penalties for sequential dodges, dodging all attacks in a round with their full dice pool. They may do this and still take their Rapidity action. Additionally, when avoiding or escaping a grapple, they may treat their Celerity dice as automatic successes.'],
+        ['Split Second', 'The Kindred may spend 1 Blood Point to immediately use their Rapidity action at any point during the turn, rather than waiting until the end of the turn. This allows the Kindred to hasten their additional action, taking it whenever they choose, even when it isn\'t their normal turn in combat. The Kindred must still spend the Blood Point required by Rapidity. The Kindred may move as normal for this action, as long as they have movement left that round. Other Kindred with Split Second may spend 1 Blood Point to counter this effect if it is used in response to them. The cost of this power ignores Generation limits.']
       ],
       extra: [6, 'Fleetness', 'When Rapidity is used, the Kindred takes a second extra action at the cost of an additional Blood Point (a total of 2 additional actions).'],
-      app: ['Cat\'s Grace: Celerity dice go on every Dexterity roll and on initiative, even when Celerity actions are taken, and Celerity counts toward movement.', 'Swiftness: running speed on the Skirmish Map is multiplied by Celerity.', 'Rapidity: the Initiative tracker allows one Celerity action (two with Fleetness at 6), for a blood point each.', 'Flow Like Blood: in Defend, dodges ignore the full-defense penalty; "Avoiding a grapple" turns the Celerity dice into automatic successes. Escaping a grapple is left to the table.']
+      app: ['Cat\'s Grace: Celerity dice go on every Dexterity roll and on initiative, even when Celerity actions are taken, and Celerity counts toward movement.', 'Swiftness: pick it from the blood pool\'s Ability button (1 blood): for the rest of the scene (until the encounter ends, or you end it) running speed, on the sheet and on the Skirmish Map, is multiplied by Celerity.', 'Rapidity: the Initiative tracker allows one Celerity action (two with Fleetness at 6), for a blood point each.', 'Flow Like Blood: in Defend, dodges ignore the full-defense penalty; "Avoiding a grapple" turns the Celerity dice into automatic successes. Escaping a grapple is left to the table.']
     },
     Fortitude: {
       intro: 'This power\'s mechanics for levels 1 to 5 are replaced entirely by the following. Specific level 6+ powers are unchanged, though there is no generic option.',
       lv: [
-        ['Mettle', 'The Kindred may add their Fortitude to their rolls to soak all damage, including allowing soaking aggravated damage, albeit only with Fortitude, and may add half their Fortitude (rounded up) to the difficulty of all mind-affecting Disciplines, such as Dominate, Dementation or Presence, that target them (to a maximum of 10).'],
-        ['Endurance', 'The Kindred lowers their pain penalties, including Wound Penalties, by their Fortitude. A Wound Penalty lowered to 0 no longer slows their movement either, so at Fortitude 5 even Crippled doesn\'t slow them. This applies to other pain-based penalties separately.'],
+        ['Mettle', 'The Kindred may add their Fortitude to their rolls to soak all damage, including allowing soaking aggravated damage, albeit only with Fortitude.'],
+        ['Endurance', 'The Kindred may reflexively spend 1 Blood Point to ignore a number of pain penalties, including Wound Penalties, equal to their Fortitude for a round. In practice, this means all Wound Penalties short of Crippled immediately, and applies to other pain-based penalties separately. A Wound Penalty ignored this way no longer slows their movement either, so at Fortitude 5 even Crippled doesn\'t slow them.'],
         ['Resilience', 'The Kindred may reflexively spend 1 Blood Point when making a soak roll to turn the bonus dice from Fortitude into automatic successes. This may not be used against damage from sunlight.'],
         ['Resistance', 'The Kindred may now add their Fortitude to other Stamina rolls as well as soak, and to all rolls to prevent them from being forcibly moved (though Resilience may still only be applied to soak rolls).'],
-        ['Aegis', 'The vampire may act while at the Incapacitated health level at a −3 penalty, and may soak aggravated damage with their Stamina as well as Fortitude. Additionally, by spending 2 Blood Points and 1 Willpower, the Kindred may apply the effects of Resilience to all soak rolls not involving sunlight for an entire turn. The cost of this power ignores Generation limits.']
+        ['Aegis', 'The vampire may act while at the Incapacitated health level at a −3 penalty.']
       ],
-      app: ['Mettle: Fortitude soaks bashing, lethal and aggravated damage.', 'Endurance: wound penalties are lowered by the Fortitude rating (Crippled −5 becomes −3 with Fortitude 2, 0 with Fortitude 5). A penalty lowered to 0 doesn\'t slow movement either.', 'Resistance: Fortitude dice go on other Stamina rolls too.', 'Resilience: the Soak window has a Resilience switch: the Fortitude dice become automatic successes, and 1 blood is spent when you roll.', 'Aegis: an Incapacitated character can still act at −3 (wound-penalty rolls only) and moves at full speed (Rage clears the −3). Stamina soaks aggravated damage too. The Soak window\'s Aegis button (2 blood, 1 Willpower) makes Resilience free on every soak for the rest of the round.']
+      app: ['Mettle: Fortitude soaks bashing, lethal and aggravated damage.', 'Endurance: pick it from the blood pool\'s Ability button (1 blood, reflexive). For the round (outside an encounter, until you end it or an encounter starts) Fortitude ignores that many dice of wound penalties (all short of Crippled at Fortitude 2; Crippled −5 becomes −3 with Fortitude 2, 0 with Fortitude 5), and a penalty lowered to 0 doesn\'t slow movement either.', 'Resistance: Fortitude dice go on other Stamina rolls too.', 'Resilience: the Soak window has a Resilience switch: the Fortitude dice become automatic successes, and 1 blood is spent when you roll.', 'Aegis: an Incapacitated character can still act at −3 (wound-penalty rolls only) (Rage clears the −3), and moves at full speed while Endurance is on.']
     }
   };
   /* The Disciplines tab: the homebrew levels in place of the book's generic text; the book's level 6+ powers stay. */
@@ -19848,7 +19902,7 @@ V1.5
     var dex = phys(c, 'dexterity') + ((c.disc && c.disc.Celerity) || 0), run = 20 + 3 * dex, w = smWound(c);
     var rg = rageNow(c) && (w !== 'Incapacitated' || endures(c, w));
     if (rg) w = '';   // Rage: wounds don't slow them this round
-    if (hbDisc(c, 'Celerity') >= 2) run *= hbDisc(c, 'Celerity');   // homebrew Swiftness: running speed × Celerity
+    if (swiftOn(c)) run *= hbDisc(c, 'Celerity');   // homebrew Swiftness (1 blood, for the scene): running speed × Celerity
     if (endures(c, w)) w = '';   // homebrew Endurance: a penalty Fortitude lowers to 0 doesn't slow them (Aegis: nor Incapacitated)
     var cap = { Injured: run / 2, Wounded: 7, Mauled: 3, Crippled: 1, Incapacitated: 0 }[w];
     var lim = function (v) { return cap == null ? v : Math.min(v, cap); };
@@ -20676,7 +20730,7 @@ V1.5
     if (smUi.act && smUi.act.air && smUi.act.moved && byK[smUi.act.k]) { var sa = byK[smUi.act.k]; h += smLabel(sa.x, sa.y - SM_R - 0.3, 'No floor here: climb, or jump off', 'sm-lbl-drag sm-lbl-stairs', 9); }
     else if (smUi.act && smUi.act.stuck && smUi.act.moved && byK[smUi.act.k]) { var st0 = byK[smUi.act.k]; smLabel(st0.x, st0.y - SM_R - 0.3, smUi.act.bud.run <= 0 ? 'Can\'t move (' + smUi.act.bud.wound + ')' : 'No movement left this round', 'sm-lbl-leave', 1); }
     /* This round's moves: faded lines (click one to undo it and what came after). */
-    var lines = smLines();
+    var lines = smLines(), ks = smMk.s, mvSt = ks > 1 ? ' style="stroke-width:' + 0.06 * ks + ';stroke-dasharray:' + 0.2 * ks + ' ' + 0.12 * ks + '"' : '', dgSt = ks > 1 ? ' style="stroke-width:' + 0.07 * ks + '"' : '', hitSt = ks > 1 ? ' style="stroke-width:' + 0.5 * ks + '"' : '';
     var allK = {}; allT.forEach(function (t) { allK[t.k] = t; });
     lines.forEach(function (l) {
       if (!allK[String(l.a)]) return;   // a token out of sight (a player's, or the host's in Token view)
@@ -20686,13 +20740,13 @@ V1.5
         return;
       }
       var LP = smLnPts(l), mid = smPMid(LP), pts = LP.map(function (q) { return q[0] + ',' + q[1]; }).join(' '), hot = smUi.hl === l.id || (!!smUi.hover && String(l.a) === smUi.hover);
-      h += '<g class="sm-move' + (hot ? ' hot' : '') + '" data-line="' + l.id + '" data-tok="' + esc(String(l.a)) + '"><polyline class="sm-move-hit" points="' + pts + '"/><polyline class="sm-move-ln" points="' + pts + '"/><circle class="sm-move-dot" cx="' + l.f[0] + '" cy="' + l.f[1] + '" r="0.12"/>' + (hot ? smLabel(mid[0], mid[1] - 0.25, smFmt(smPLen(LP)), 'sm-lbl-move') : '') + '</g>';
+      h += '<g class="sm-move' + (hot ? ' hot' : '') + '" data-line="' + l.id + '" data-tok="' + esc(String(l.a)) + '"><polyline class="sm-move-hit" points="' + pts + '"' + hitSt + '/><polyline class="sm-move-ln" points="' + pts + '"' + mvSt + '/><circle class="sm-move-dot" cx="' + l.f[0] + '" cy="' + l.f[1] + '" r="' + 0.12 * ks + '"/>' + (hot ? smLabel(mid[0], mid[1] - 0.25 * smMk.l, smFmt(smPLen(LP)), 'sm-lbl-move sm-lbl-up') : '') + '</g>';
     });
     /* The move being made now. */
     if (dragK && byK[dragK]) {
       var dt = byK[dragK], from = act ? act.from : (mode === 'host' && sm.drag ? sm.drag.from : null);
       var DP = from ? [from].concat((act ? act.via : sm.drag && sm.drag.v) || [], [[dt.x, dt.y]]) : null, dm = DP && smPMid(DP);
-      if (from) h += '<polyline class="sm-drag-ln" points="' + DP.map(function (q) { return q[0] + ',' + q[1]; }).join(' ') + '"/>' + smLabel(dm[0], dm[1] - 0.25, smFmt(smPLen(DP)), 'sm-lbl-drag', 9);
+      if (from) h += '<polyline class="sm-drag-ln" points="' + DP.map(function (q) { return q[0] + ',' + q[1]; }).join(' ') + '"' + dgSt + '/>' + smLabel(dm[0], dm[1] - 0.25 * smMk.l, smFmt(smPLen(DP)), 'sm-lbl-drag sm-lbl-up', 9);
       /* Over the end of some stairs: where dropping it would take it, and what that costs. */
       var ldH = !(act && act.stuck) && smLadderAt(dt.f || 0, [dt.x, dt.y]);
       if (ldH) h += '<circle class="sm-st-hot" cx="' + ldH.at[0] + '" cy="' + ldH.at[1] + '" r="' + SMS_R + '"/>' + smLabel(dt.x, dt.y - SM_R - 0.45, 'Ladder: drop here to climb ' + (ldH.up && ldH.dn ? 'up or down' : ldH.up ? 'up' : 'down') + ' (' + smFmt(SMF_H) + ' a floor)', 'sm-lbl-stairs');
@@ -20764,11 +20818,11 @@ V1.5
   var smMk = { l: 1, s: 1 };   // how much a measurement's label (l) and line (s) are enlarged at this zoom
   function smLabel(x, y, text, cls, pri) {
     var big = /sm-lbl-(leave|eng|over|by)/.test(cls || ''), w = Math.max(0.9, text.length * (big ? 0.19 : 0.16) + 0.3);
-    var k = /sm-lbl-meas/.test(cls || '') ? smMk.l : 1;
+    var k = /sm-lbl-(meas|drag|move)/.test(cls || '') ? smMk.l : 1;   // measurements and movement: readable at any zoom
     smLbls.push({ x: x, y: y, text: text, cls: cls || '', w: w * k, h: (big ? 0.46 : 0.4) * k, k: k, pri: pri == null ? 5 : pri, n: smLbls.length });
     return '';
   }
-  var smMeasLbl = '';   // the measurements' labels, also kept apart (drawn over the fog with their lines)
+  var smMeasLbl = '';   // the measurements' and moves' distance labels, also kept apart (drawn over the fog with their lines)
   function smLabelsOut(avoid, toks) {
     var placed = [], out = '', mo = '';
     var hit = function (a, b) { return Math.abs(a.x - b.x) * 2 < a.w + b.w + 0.04 && Math.abs(a.y - b.y) * 2 < a.h + b.h + 0.04; };
@@ -20786,7 +20840,7 @@ V1.5
       if (!best) best = { x: L.x, y: L.y, w: L.w, h: L.h };
       placed.push(best);
       var gl = '<g class="sm-lbl ' + L.cls + '"><rect x="' + (best.x - L.w / 2) + '" y="' + (best.y - L.h / 2) + '" width="' + L.w + '" height="' + L.h + '" rx="' + 0.08 * L.k + '"' + (L.k > 1 ? ' style="stroke-width:' + 0.02 * L.k + '"' : '') + '/><text x="' + best.x + '" y="' + (best.y + 0.01 * L.k) + '"' + (L.k > 1 ? ' style="font-size:' + (0.24 * L.k) + 'px"' : '') + '>' + esc(L.text) + '</text></g>';
-      out += gl; if (/sm-lbl-meas/.test(L.cls)) mo += gl;
+      out += gl; if (/sm-lbl-(meas|up)\b/.test(L.cls)) mo += gl;   // measurement and move distances: also drawn over the fog
     });
     smLbls = []; smMeasLbl = mo;
     return out;
