@@ -2862,6 +2862,11 @@ input[type="range"]:disabled { opacity: 0.5; cursor: default; }
 .abil-use { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 999px; font: 600 0.7rem/1.5 var(--font-data, monospace); letter-spacing: 0.04em; text-transform: uppercase; vertical-align: 2px; border: 1px solid currentColor; }
 .abil-use.r { color: var(--sgc, #1f8a55); }
 .abil-use.a { color: var(--accent-text, var(--accent)); }
+/* Active Play's Quick reference: labels get most of the width (their notes on a line of their own), values wrap. */
+[data-pv="sub:play:quick"] .stats { grid-template-columns: minmax(0, 1fr) auto; column-gap: 14px; }
+[data-pv="sub:play:quick"] .stats dd.qr-move { grid-column: 1 / -1; margin-top: -4px; }   /* the long one: under its label, full width */
+[data-pv="sub:play:quick"] .stats dd.qr-move > span { white-space: nowrap; }
+[data-pv="sub:play:quick"] .stats dt .muted { display: block; line-height: 1.35; }
 </style>
 <!-- CHARACTERS-MODULE:END css -->
 
@@ -5889,7 +5894,7 @@ input[type="range"]:disabled { opacity: 0.5; cursor: default; }
   /* Host: what a joiner asks for, checked here. They can only touch their own actors. */
   function onJoinerAct(pid, a) {
     if (!a || typeof a !== 'object' || !/^[a-f0-9]{16,64}$/.test(String(pid))) return;
-    if (a.k === 'add' && window.cmMapZone && !window.cmMapZone()) return;   // no Starting Zone: a joiner can't add a character yet
+    if (a.k === 'add' && window.cmMapZone && !window.cmMapZone()) { pushState(); return; }   // no Starting Zone: a joiner can't add a character yet (and the room hears so again)
     if (a.k === 'add' || a.k === 'sheet') { if (window.cmRemoteSheet) window.cmRemoteSheet(pid, a.sheet, a.k === 'add', a.sid); return; }
     if (a.k === 'roll') { joinerRolled(pid, a.rec); return; }
     if (a.k === 'map') { if (window.cmMapAct) window.cmMapAct(pid, a); return; }   // CHARACTERS-MODULE: Skirmish Map moves
@@ -9883,7 +9888,7 @@ V1.5
       '<dt>Soak aggravated: fangs &amp; claws</dt><dd>' + (fort + ar) + '</dd>' +
       '<dt>Soak aggravated: fire &amp; sunlight</dt><dd>' + fort + '</dd>' +
       (arm ? '<dt>Armor: ' + esc(arm.name || 'worn') + (ap ? ' <span class="muted small">(penalty ' + (store.settings.armorAtk ? 'includes' : 'not on') + ' attacks &amp; damage)</span>' : '') + '</dt><dd>+' + ar + (ap ? ', −' + ap + ' Dex' : '') + '</dd>' : '') +
-      (function () { var sp = smSpeeds(c); return sp ? '<dt>Movement per turn' + (sp.capped ? ' <span class="muted small">(slowed: ' + esc(sp.wound) + ')</span>' : '') + '</dt><dd>Walk ' + smNum(sp.walk) + ' · Jog ' + smNum(sp.jog) + ' · Run ' + smNum(sp.run) + ' Meters/Yards' +
+      (function () { var sp = smSpeeds(c); return sp ? '<dt>Movement per turn' + (sp.capped ? ' <span class="muted small">(slowed: ' + esc(sp.wound) + ')</span>' : '') + '</dt><dd class="qr-move"><span>Walk ' + smNum(sp.walk) + ' ·</span> <span>Jog ' + smNum(sp.jog) + ' ·</span> <span>Run ' + smNum(sp.run) + ' Meters/Yards</span>' +
         (swiftOn(c) ? ' <span class="cm-tag" title="Running speed × ' + hbDisc(c, 'Celerity') + ' for the scene">Swiftness</span>' : '') + '</dd>' : ''; })() +
       '<dt>Wound penalty</dt><dd>' + (wp === null ? '—' : wp === 0 ? '0' : '−' + (-wp)) + '</dd>' +
       '<dt>' + esc(c.morality.name || 'Humanity') + '</dt><dd>' + c.morality.dots + '</dd>' +
@@ -12984,7 +12989,7 @@ V1.5
     var mine = isAdd && typeof sid === 'string' ? charOfSid(sid) : null;
     if (mine && mine.share.role !== 'view') {
       if (r.linked().indexOf(mine.id) >= 0) return;
-      var pm = iniPayload(mine, (mine.info.name || 'Unnamed').slice(0, 24)); pm.ow = pid; pm.rc = cid;
+      var pm = iniPayload(mine, (mine.info.name || 'Unnamed').slice(0, 24)); pm.ow = pid; pm.rc = cid; pm.type = 'player'; pm.rev = false;   // a joiner's character: a player (Starting Zone, name shown)
       if (r.addActor(pm)) toast((mine.info.name || 'A joiner\'s character') + ' joined the encounter. You can edit it too.');
       return;
     }
@@ -13046,7 +13051,8 @@ V1.5
   function turnNow() { var r = R(); if (!r || !r.turnInfo) return null; var t = r.turnInfo(); return t.encounter && t.eid ? t : null; }
   function actingTag(c) { var t = turnNow(); return t && t.live && t.cur === c.id ? '<span class="cm-tag on acting" title="It\'s this character\'s turn in the Initiative tracker">Acting now</span>' : ''; }
   function celPaidNow(c, t) { t = t || turnNow(); var p = c.celPaid; return t && t.live && p && p.eid === t.eid && p.round === t.round ? p.n : 0; }
-  function celUsedNow(c) { if (hbPhys()) return 0; var r = R(); return r && r.celUsed ? r.celUsed(c.id) : 0; }   // homebrew Cat's Grace: Celerity dice always count
+  function celActsNow(c) { var r = R(); return r && r.celUsed ? r.celUsed(c.id) : 0; }   // Celerity actions taken this round (each costs a blood point)
+  function celUsedNow(c) { return hbPhys() ? 0 : celActsNow(c); }   // Celerity dots taken off dice pools: none with homebrew Cat's Grace (they always count)
   /* Blood spent this turn (one tracker round), for the per-turn limit set by Generation. */
   function spentNow(c) { var t = turnNow(), s = c.spent; return t && s && s.eid === t.eid && s.round === t.round ? s.n : 0; }
   /* Rage: one Willpower point and wound penalties, dice and
@@ -13178,10 +13184,11 @@ V1.5
        per-turn limit. Joiners pay for their own characters on their own device. */
     if (t && t.live) Object.keys(store.chars).forEach(function (id) {
       var c = store.chars[id]; if (isRemote(c) || isReadOnly(c)) return;
-      var used = celUsedNow(c), paid = celPaidNow(c, t);
+      var used = celActsNow(c), paid = celPaidNow(c, t);   // the actions, even with homebrew on (its dice still count, the actions still cost)
       if (used <= paid) return;
       var d = Math.min(used - paid, bloodPts(c)), X = bloodX(c);   // actions paid for; thin blood pays double
       c.blood.cur -= d * X; c.celPaid = { eid: t.eid, round: t.round, n: used }; changed = true;
+      if (d) stAdd('blood', d, c);   // counted as blood spent, but not toward the Generation's limit per turn
       if (d) toast((c.info.name || 'Unnamed') + ' spent ' + d * X + ' blood on Celerity (' + used + ' extra action' + (used > 1 ? 's' : '') + ').');
     });
     if (changed) save();
@@ -20151,7 +20158,7 @@ V1.5
        ending starts the next scene with fresh fog. */
     var encNow = !!s.ini.encounter; if (sm.fenc && !encNow) { sm.fsc = (sm.fsc || 0) + 1; } if (!!sm.fenc !== encNow) { sm.fenc = encNow; smSave(); }
     var fk = sm.fid + ':' + (sm.fsc || 0);
-    return { sz: sm.sz ? 1 : 0, v: smVehPub(okK), fk: fk, pg: pg, fe: fe, u: sm.units, uf: sm.uf === false ? 0 : 1, uy: sm.uy === false ? 0 : 1, any: sm.any, dj: sm.dj ? 1 : 0, t: t, pp: smPeople(), a: sm.aoe.filter(function (a) { return !a.h && !hk(a.k); }).map(smAoePub), l: sm.lines.filter(function (l) { return !hk(l.a); }).map(smLnPub), ms: meas, d: sm.drag && !hk(sm.drag.k) ? { k: sm.drag.k, by: sm.drag.by, f: sm.drag.from ? sm.drag.from.map(smNum2) : null } : null };
+    return { sz: smSzNow() ? 1 : 0, v: smVehPub(okK), fk: fk, pg: pg, fe: fe, u: sm.units, uf: sm.uf === false ? 0 : 1, uy: sm.uy === false ? 0 : 1, any: sm.any, dj: sm.dj ? 1 : 0, t: t, pp: smPeople(), a: sm.aoe.filter(function (a) { return !a.h && !hk(a.k); }).map(smAoePub), l: sm.lines.filter(function (l) { return !hk(l.a); }).map(smLnPub), ms: meas, d: sm.drag && !hk(sm.drag.k) ? { k: sm.drag.k, by: sm.drag.by, f: sm.drag.from ? sm.drag.from.map(smNum2) : null } : null };
   };
   /* One token as watchers get it. */
   function smPubTok(x, pics) {
@@ -20664,7 +20671,7 @@ V1.5
       fitPts = [];
       smShapes().forEach(function (q) { if (smFlOf(q) !== vf) return; var bx = smDrBox(q); if (isFinite(bx.x0)) fitPts.push({ x: bx.x0, y: bx.y0, hu: 0 }, { x: bx.x1, y: bx.y1, hu: 0 }); });
       smVehShow().forEach(function (v) { if (v.f === vf) fitPts.push({ x: v.x, y: v.y, hu: 0 }); });
-      if (sm.sz && smMode() === 'host' && sm.sz.f === vf) fitPts.push({ x: sm.sz.x0, y: sm.sz.y0, hu: 0 }, { x: sm.sz.x1, y: sm.sz.y1, hu: 0 });
+      var szv = smSzNow(); if (szv && smMode() === 'host' && szv.f === vf) fitPts.push({ x: szv.x0, y: szv.y0, hu: 0 }, { x: szv.x1, y: szv.y1, hu: 0 });
       if (!fitPts.length && !(smMayDraw() && smDw.on)) { svg.innerHTML = ''; svg._ly = null; return; }
       if (!fitPts.length) fitPts = [{ x: 0, y: 0, hu: 0 }];
     }
@@ -24314,6 +24321,8 @@ V1.5
      Clear map: everything off the map and the tracker, for a fresh start (after its own confirmation). */
   function smSzOk(z) { return z && typeof z === 'object' && [z.x0, z.y0, z.x1, z.y1].every(function (v) { return isFinite(+v); }) && +z.x1 - +z.x0 >= 0.5 && +z.y1 - +z.y0 >= 0.5; }
   sm.sz = (function () { var d = null; try { d = JSON.parse(localStorage.getItem(SM_KEY) || 'null'); } catch (e) {} return d && smSzOk(d.sz) ? d.sz : null; })();
+  /* The zone as it counts now: none while its floor is gone from the drawing (it comes back if the floor does, e.g. undo). */
+  function smSzNow() { var z = sm.sz; return z && (!z.f || z.f <= smFlTopShapes()) ? z : null; }
   function smSzClean(z) { return smSzOk(z) ? { f: Math.max(0, Math.min(SMF_MAX, Math.round(+z.f || 0))), x0: smDrN(+z.x0), y0: smDrN(+z.y0), x1: smDrN(+z.x1), y1: smDrN(+z.y1) } : null; }
   /* Over a floor everywhere (the ground floor always is; higher up, every part of it stands on a ceiling below). */
   function smSzOnFloor(z) {
@@ -24330,33 +24339,44 @@ V1.5
     var z = smSzFrom(s);
     if (z.x1 - z.x0 < 0.9 || z.y1 - z.y0 < 0.9) { toast('Make the Starting Zone at least a square wide and tall.'); smDrawSoon(); return; }
     if (!smSzOnFloor(z)) { toast('The Starting Zone can\'t be in mid-air: put it all over a floor (on ' + smFlName(z.f) + ', over rooms with ceilings).'); smDrawSoon(); return; }
-    sm.sz = z; smSave(); smDrUI(); smDrawSoon();
+    sm.sz = z; smSave(); smPushSoon(); smDrUI(); smDrawSoon();   // the room learns of it at once: joiners can add characters now
     toast('Starting Zone set on ' + smFlName(z.f) + ': player characters added from now on start there.');
   }
   function smSzSVG(vf, live) {
-    var z = live || sm.sz; if (smMode() !== 'host' || !z || (live ? false : z.f !== vf)) return '';
+    var z = live || smSzNow(); if (smMode() !== 'host' || !z || (live ? false : z.f !== vf)) return '';
     var w = z.x1 - z.x0, h = z.y1 - z.y0;
     return '<g class="sm-sz' + (live ? ' live' : '') + '"><rect x="' + z.x0 + '" y="' + z.y0 + '" width="' + w + '" height="' + h + '" rx="0.15"/>' +
       (w >= 1 ? '<text x="' + (z.x0 + w / 2) + '" y="' + (z.y0 - 0.3) + '">Starting Zone</text>' : '') + '<title>Starting Zone (only you see it): player characters added start here</title></g>';
   }
   /* A free square in the zone for a newly added player character (or anywhere in it when it's full). */
   function smSzSpawn(k) {
-    var z = sm.sz; if (!z) return null;
+    var z = smSzNow(); if (!z) return null;
     var taken = Object.keys(sm.pos).filter(function (q) { return q !== k && (+sm.fl[q] || 0) === z.f; }).map(function (q) { return sm.pos[q]; });
     for (var y = z.y0 + 0.5; y <= z.y1 - 0.45; y += 1) for (var x = z.x0 + 0.5; x <= z.x1 - 0.45; x += 1) {
       var p = [smDrN(x), smDrN(y)];
       if (!taken.some(function (q) { return smDist(q, p) < 0.9; }) && (!z.f || smOnFloor(z.f, p))) return p;
     }
-    return [smDrN(z.x0 + Math.random() * (z.x1 - z.x0)), smDrN(z.y0 + Math.random() * (z.y1 - z.y0))];
+    for (var i = 0; i < 40; i++) {   // full: anywhere in it that's over a floor
+      var q = [smDrN(z.x0 + 0.3 + Math.random() * Math.max(0, z.x1 - z.x0 - 0.6)), smDrN(z.y0 + 0.3 + Math.random() * Math.max(0, z.y1 - z.y0 - 0.6))];
+      if (!z.f || smOnFloor(z.f, q)) return q;
+    }
+    return [smDrN((z.x0 + z.x1) / 2), smDrN((z.y0 + z.y1) / 2)];
   }
   (function () {
     var hostToks0 = smHostTokens;
+    var idSig = null, szWas = !!sm.sz;
     smHostTokens = function () {
       var s = smState(); if (!s) return hostToks0();
-      if (sm.sz) s.ini.actors.forEach(function (a) {   // new player characters: into the Starting Zone
-        var k = String(a.id); if (a.type !== 'player' || sm.pos[k]) return;
+      /* Actors came or went: forget places left by ones that are gone first. The tracker can give a new actor the number of
+         one removed earlier (after a reload), and it would otherwise take that old spot instead of the Starting Zone. */
+      var sig = s.watching ? '' : s.ini.actors.map(function (a) { return a.id; }).join(',');
+      if (sig !== idSig) { idSig = sig; if (!s.watching) smPrune(); }
+      var z = smSzNow();
+      if (!s.watching && !!z !== szWas) { szWas = !!z; smPushSoon(); }   // its floor came or went: joiners are told whether they can add characters
+      if (z && !s.watching) s.ini.actors.forEach(function (a) {   // new player characters (a joiner's always are): into the Starting Zone
+        var k = String(a.id); if ((a.type !== 'player' && !a.ow) || sm.pos[k]) return;
         var p = smSzSpawn(k); if (!p) return;
-        sm.pos[k] = p; if (sm.sz.f) sm.fl[k] = sm.sz.f; else delete sm.fl[k]; smSave();
+        sm.pos[k] = p; if (z.f) sm.fl[k] = z.f; else delete sm.fl[k]; smSave();
       });
       return hostToks0();
     };
@@ -24409,20 +24429,20 @@ V1.5
     if (a === 'mapClear') { smUi.set = false; smSetDraw(); smClearAsk(); return true; }
     if (a === 'mapClearNo') { smClearClose(); return true; }
     if (a === 'mapClearYes') { smClearClose(); smClearMap(); return true; }
-    if (a === 'szDel') { sm.sz = null; smSave(); smDrUI(); smDrawSoon(); toast('Starting Zone removed.'); return true; }
+    if (a === 'szDel') { sm.sz = null; smSave(); smPushSoon(); smDrUI(); smDrawSoon(); toast('Starting Zone removed.'); return true; }
     return false;
   }
   /* Joiners add characters only once the host has a Starting Zone (the host's own check, and what joiners are told). */
-  window.cmMapZone = function () { return !!sm.sz; };
+  window.cmMapZone = function () { return !!smSzNow(); };
   window.cmMapZoneRemote = function () { var s = smState(), rm = s && s.remote && s.remote.m; return !!(rm && rm.sz); };
   /* A player's Actors list follows the host setting (or removing) the Starting Zone. */
   (function () {
-    var last = null;
+    /* Lists are drawn as if there were no zone until the host's map says otherwise, so the first answer counts as a change
+       too (a list opened before the room's state came in would otherwise stay locked until a reload). */
+    var last = false;
     setInterval(function () {
-      if (smMode() !== 'join') { last = null; return; }
-      var z = window.cmMapZoneRemote();
-      if (last !== null && z !== last && window.cmLibRefresh) window.cmLibRefresh();
-      if (last !== null && z !== last) smDrawSoon();
+      var z = smMode() === 'join' && window.cmMapZoneRemote();
+      if (z !== last) { if (window.cmLibRefresh) window.cmLibRefresh(); smDrawSoon(); }
       last = z;
     }, 1000);
   })();

@@ -818,12 +818,23 @@ V3.11.5a
 
 V3.11.6
 -Character Manager:
+--Fixes:
+---Active Play's Quick reference no longer squeezes its labels into many short lines: labels use most of the width, their notes sit on a line of their own, and Movement's speeds go under its label.
 --Changes:
 ---The blood pool's Boost button becomes "Ability" when the character has other blood powers to use (homebrew Might, Intensity, Swiftness and Endurance): it opens a window to pick Boost or one of them, like Soak or Close Combat. Each one is marked Reflexive or Action, so the table knows what it takes (Might and Swiftness take an action, the rest are reflexive). A power that's on shows as a tag under the blood pool and can be ended from the same window. With only Boost, it stays as it was.
 ---Discipline Homebrew updated to the table's new rules for Potence, Celerity and Fortitude (Disciplines tab, dot hover notes and the Rule Book's homebrew pop-up):
 ----Potence: Might now costs 1 Blood Point to jump for the scene (pick it from the Ability button; the sheet shows how far), and 1 Blood Point doubles Potence for one Lifting/Breaking; Intensity now costs 1 Blood Point, reflexively, for one round (pick it from the Ability button: while it's on, unarmed attacks and bashing Strength-based weapons are marked lethal on the sheet, Close Combat Maneuvers and the Damage module), and no longer ignores armor; Puissance now keeps the Might bonus on Lifting/Breaking always on for free (no more free Vigor, and no more aggravated damage).
 ----Celerity: Swiftness now costs 1 Blood Point and lasts a scene: pick Swiftness from the blood pool's Ability button to turn it on (it ends with the encounter it began in, or from the same window), and only then is running speed multiplied by Celerity on the sheet and the Skirmish Map. Flow Like Blood still allows the Rapidity action. Split Second now lets the Rapidity action be taken at any point in the turn.
 ----Fortitude: Mettle no longer raises the difficulty of mind-affecting Disciplines; Endurance now costs 1 Blood Point, reflexively, for one round (pick it from the Ability button): only while it's on are wound penalties lowered by Fortitude, and a penalty it cancels doesn't slow movement; Aegis keeps acting while Incapacitated at -3 (moving at full speed only with Endurance on), but no longer lets Stamina soak aggravated damage, and its 2 Blood Point and 1 Willpower all-round Resilience is gone (so is the Soak window's Aegis button).
+-Initiative Tracker:
+--Fixes:
+---With Discipline Homebrew on, Celerity actions now take their blood when the round starts (1 per extra action, still outside the Generation's limit per turn); before, they were free.
 -Skirmish Map:
+--Fixes:
+---Starting Zone:
+----Setting or removing the Starting Zone now reaches joiners at once: they no longer have to reload before they can add a character (their Actors list unlocks or locks by itself, even if it was opened before the room's map came in).
+----A joiner's character always starts in the Starting Zone: one whose sheet is shared with the host (so the host uses their own copy) used to come in as a non-player and land in the row of new tokens instead, and so could a new character given the number of one removed earlier (after a reload).
+----A Starting Zone whose floor is taken out of the drawing stops counting until the floor is back, so characters can't start on a floor that isn't there; and a full zone now places extra characters over its floor rather than anywhere in it.
+----If a joiner adds a character just as the host removes the zone, their list now updates to say there's no zone instead of nothing happening.
 --Changes:
 ---Movement lines and their distance labels (moves made this round and the one being dragged) now stay readable however far the map is zoomed out, like measurements, and the distance labels are drawn over the fog.
