@@ -816,7 +816,7 @@ V3.11.5a
 ---Measurements stay readable however far the map is zoomed out: their line and label grow so they keep a usable size on screen.
 ---With Token view on, the host's click on another token only switches the view to it; a second click starts a measurement.
 
-V3.11.6
+V3.11.6a
 -Character Manager:
 --Fixes:
 ---Active Play's Quick reference no longer squeezes its labels into many short lines: labels use most of the width, their notes sit on a line of their own, and Movement's speeds go under its label.
@@ -838,3 +838,39 @@ V3.11.6
 ----If a joiner adds a character just as the host removes the zone, their list now updates to say there's no zone instead of nothing happening.
 --Changes:
 ---Movement lines and their distance labels (moves made this round and the one being dragged) now stay readable however far the map is zoomed out, like measurements, and the distance labels are drawn over the fog.
+
+V3.11.7
+-Character Manager:
+--Fixes:
+---The Defend window (Active Play) has a Specialty switch, like Close Combat: tens count as two successes when a Dexterity, Brawl, Athletics or Melee specialty applies (the ones the character has are listed on it).
+--Additions:
+---Mortal template: a new character can be a Mortal (6/4/3 Attributes, 11/7/4 Abilities, 5 Backgrounds, 7 Virtue dots, 15 freebie points, with Flaws giving up to 7 more). Guided creation follows the same steps without a clan, Disciplines or blood pool; Humanity is Conscience + Self-Control and Willpower is Courage, as usual.
+----Kindred Backgrounds (Generation, Herd, Status, Domain, Rituals, Black Hand Membership) and Kindred-only Merits and Flaws (feeding, the Sire, sects, clan ones and the like) aren't offered to mortals, and are flagged if added.
+----A mortal's sheet has no Disciplines tab, blood pool, Generation or clan. Their soak is Stamina (+ armor) against bashing only; lethal and aggravated damage are soaked with armor alone.
+----A mortal never falls below Humanity 1: losing the last point keeps them at 1 and adds a Derangement (picked in the Deterioration window).
+----Hover summaries explain how mortals use Self-Control (shock), Courage (terror) and Conscience, how rare high Willpower is among them, and what some Backgrounds look like for a mortal.
+----The Random Character Generator still makes Kindred only.
+---Hunter template: a mortal who hunts the Kindred, made like a Mortal but with 13/9/5 Abilities, who can learn Numina (The Hunters Hunted II).
+---Becoming a Hunter: a mortal's Active Play has a Become a Hunter button, a short guided step giving +2 Primary, +2 Secondary and +1 Tertiary Ability dots; from then on they're a hunter. A hunter who is later Embraced gets no Ability dots at the Embrace (they already had them). It can be cancelled until it's finished.
+---Numina: three kinds (Hedge Magic, including Theurgy and Alchemy; Psychic Phenomena; True Faith), each working like its own Discipline. In a Numina column on the Sheet, and a Numina tab (instead of Disciplines) with each path's text and system from your copy of the book.
+----On the Numina tab, each path is split into its five levels like a Discipline's powers (not-yet-learned ones greyed), after its description and system; clicking a learned Numina dot on the sheet opens that level there.
+----Hedge Magic and Psychic Phenomena work like Thaumaturgy: the kind's rating is its primary path's, and it can have secondary paths (from rating 2, kept one below the primary until it reaches 5). True Faith is a single chain, with no paths.
+----Costs: 7 freebie points a dot (kind or path). With XP, a new kind is 10 and then rating × 6 (like a Caitiff's Discipline); a secondary path is 7 new and then rating × 4.
+----Only hunters learn Numina, at most two kinds, and each new kind asks for the Storyteller's permission first.
+----Anti-Psi: a psychic with it can have no other Psychic Numina, so it can't be added alongside other psychic paths, and none can be added after it.
+----The True Faith Merit gives anyone (mortal, hunter or Kindred) 1 dot of True Faith Numina; raising it with freebie points or XP asks for the Storyteller's permission. On a Kindred sheet it shows under Disciplines, and on the Disciplines tab.
+----True Faith needs the path of Humanity at 9 or higher (7 or higher for mortals and hunters): the Merit (or a hunter's True Faith Numina) can't be taken otherwise, and taking it asks for the Storyteller's permission too. If Humanity later drops below that, or the character follows another path, True Faith is grayed out and inactive (marked Inactive, and it can't be raised) until it's back.
+----Each dot of (active) True Faith adds a Willpower point, which can go past 10. They show as blue dots and boxes: after the normal Willpower dots, or, past 10 in all, in place of the first ones (the normal rating doesn't change).
+----The Embrace takes a hunter's Numina away, except True Faith with the True Faith Merit (cancelling the Embrace gives them back).
+---The Hunters Hunted II's Backgrounds (Armory, Base of Operations, Guide, Mob, Reliquary, Rank, Requisition, Artifact, Library) and its Merits and Flaws are in the lists for everyone, with their Rule Book pages. On a Kindred sheet, the ones meant for hunters (an organization's own, or ones that need Numina) get a Hunter tag and a reminder to check with the Storyteller.
+----They all have short hover summaries written for the app, and the Backgrounds describe each dot, as do every Numina path's levels (hovering a dot shows what that level does). A hunter's Status is read as the Society of Leopold's ranks, and hunters can take it.
+---The Embrace: a mortal's Active Play has an Embrace button that turns them into a Kindred through a guided step: clan and sire, +1 dot to a Primary and a Secondary Attribute, 2/2/1 Ability dots, 3 clan Discipline dots, the starting blood pool, an optional permanent Willpower dot, and any freebie points left from their mortal creation (now at Kindred prices). It can be cancelled until it's finished, putting the mortal back as they were.
+---Specialties can be added without Free-form edit: a trait that can have one but doesn't shows a "+ Specialty" link on the Sheet (pick a book suggestion or type your own). Changing one later is still done in Free-form edit.
+-Dossier:
+--Additions:
+---Colour presets can be edited: click one's swatch or name in the Dossier's settings to change its name or colour. Changing the colour can also recolour everything already in the old one (on all your boards), with a switch to leave them as they are.
+-Rule Book:
+--Fixes:
+---Text read from Lore of the Clans, Rites of the Blood and The Hunters Hunted II (on the Disciplines and Numina tabs) no longer runs words together; it's read again once.
+--Additions:
+---The Hunters Hunted II has its own tab, with its index (including each new Background, Theurgy's paths and the government's Psychic Numina). Like the other books, it downloads once and stays on this device.
